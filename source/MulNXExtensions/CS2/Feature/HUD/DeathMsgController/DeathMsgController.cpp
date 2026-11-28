@@ -4,7 +4,8 @@
 #include <unordered_map>
 
 void DeathMsgController::Menu() {
-    ImGui::SeparatorText("击杀信息控制");
+    if (!ImGui::CollapsingHeader("击杀信息控制"))return;
+
     MulNX::UI::Checkbox("覆盖击杀信息显示时间", this->bOverrideLifeTime);
     MulNX::UI::SliderFloat("目标击杀信息显示时长", this->fLifeTimeOverride, 0.01f, 1000.0f);
     MulNX::UI::Checkbox("覆盖第一人称击杀信息显示时间倍率", this->bOverrideLifeTimeMod);
@@ -74,7 +75,6 @@ void DeathMsgController::Menu() {
         ImGui::TextUnformatted(std::format("{} ({})", name, uid).c_str());
         ImGui::PopID();
     }
-    ImGui::Separator();
 }
 
 void DeathMsgController::HubPlayer(MulNX::Message* umsg) {

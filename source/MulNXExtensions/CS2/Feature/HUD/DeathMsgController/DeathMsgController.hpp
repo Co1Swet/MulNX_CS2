@@ -7,16 +7,16 @@ class DeathMsgController final :public CSModule<DeathMsgController> {
     std::unique_ptr<MulNX::Hook> hkHudDeathNotice_HandlePlayerDeath = nullptr;
     HudDeathNotice_HandlePlayerDeath_t pRawHudDeathNotice_HandlePlayerDeath = nullptr;
 
-    std::atomic<float> fLifeTimeOverride = -1.0f;
-    std::atomic<bool> bOverrideLifeTime = false;
-    std::atomic<float> fLifeTimeModOverride = -1.0f;
-    std::atomic<bool> bOverrideLifeTimeMod = false;
+    MulReflFloat(fLifeTimeOverride, -1.0f);
+    MulReflBool(bOverrideLifeTime, false);
+    MulReflFloat(fLifeTimeModOverride, -1.0f);
+    MulReflBool(bOverrideLifeTimeMod, false);
 
     // ---------- 击杀信息过滤（白名单） ----------
-    std::atomic<bool> bFilterEnabled = false;
-    std::atomic<bool> bMatchAttacker = true;
-    std::atomic<bool> bMatchVictim = false;
-    std::atomic<bool> bMatchAssister = false;
+    MulReflBool(bFilterEnabled, false);
+    MulReflBool(bMatchAttacker, true);
+    MulReflBool(bMatchVictim, false);
+    MulReflBool(bMatchAssister, false);
     std::unordered_set<Steam64UID> whitelist;
 
     void Menu();

@@ -87,6 +87,14 @@ GlowController.showWindow: false
 GlowController.disableGlow: true
 PlayerFlashController.showWindow: false
 DeathMsgController.showWindow: false
+DeathMsgController.fLifeTimeOverride: 5
+DeathMsgController.bOverrideLifeTime: false
+DeathMsgController.fLifeTimeModOverride: 1.5
+DeathMsgController.bOverrideLifeTimeMod: false
+DeathMsgController.bFilterEnabled: false
+DeathMsgController.bMatchAttacker: true
+DeathMsgController.bMatchVictim: false
+DeathMsgController.bMatchAssister: false
 SkyController.showWindow: false
 TrailsController.showWindow: false
 TrailsController.trailsEnable: false
