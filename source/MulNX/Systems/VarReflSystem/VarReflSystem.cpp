@@ -43,7 +43,10 @@ void MulNX::VarReflSystem::ProcessMsg(MulNX::Message& msg) {
     switch (msg.type) {
     case "VarRefl/Override"_hash: {
         auto pNetExt = msg.asp.get<MulNX::NetExt>();
-        if (!pNetExt)break;
+        if (!pNetExt) {
+            this->LogError(std::format("VarRefl/Override 缺乏 NetExt 负载"));
+            break;
+        }
         const auto& key = pNetExt->str1;
         const auto& strValue = pNetExt->str2;
         this->TrySetVarValue(key, strValue);
@@ -71,7 +74,7 @@ bool MulNX::VarReflSystem::Register(std::unique_ptr<IReflVar> var) {
 
 void MulNX::VarReflSystem::TrySetVarValue(const std::string& key, const std::string& value) {
     auto it = this->nameToIndex.find(key);
-    if (it == this->nameToIndex.end())return;
+    if (it == this->nameToIndex.end())return this->LogError(std::format("查找不到 key：{}", key));
     auto& pVar = this->reflVars[it->second];
     auto r = pVar->StringToValue(value);
     if (r) {
