@@ -9,9 +9,11 @@ namespace MulNX {
         ghc::filesystem::path pthCfg{};
 
         bool Init()override;
+        void ProcessMsg(MulNX::Message& msg)override;
         bool Deinit()override;
 
-        void SaveVars();
+        void TrySetVarValue(const std::string& key, const std::string& value);
+        void SaveVars()const;
     public:
         VarReflSystem();
         bool Register(std::unique_ptr<IReflVar> var);

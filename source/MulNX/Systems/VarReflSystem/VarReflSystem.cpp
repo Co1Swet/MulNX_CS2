@@ -3,11 +3,9 @@
 #include <Core/Core.hpp>
 #include <Systems/Systems.hpp>
 
-using namespace MulNX;
-
 static YAML::Node config{};
 
-VarReflSystem::VarReflSystem() {
+MulNX::VarReflSystem::VarReflSystem() {
     this->bootstraps.push_back([this]() {
         this->pthCfg = this->Path()->PathGetForShared("Config") /
             std::format("{}_Refl.yaml", this->Core->GetOriginName());
@@ -22,17 +20,43 @@ VarReflSystem::VarReflSystem() {
         });
 }
 
-bool VarReflSystem::Init() {
-    
+bool MulNX::VarReflSystem::Init() {
+
+    (*this)
+        .SubscribeAsyncEx<void>("VarRefl/Override")
+        .SubscribeAsyncEx<void>("VarRefl/Save")
+        ;
+
     this->SubscribeSync("System/Init/End", [this](auto&&...) {
         this->LogInfo(std::format("共创建 {} 个可反射变量，并从配置文件中加载初始值成功 {} 个",
             this->reflVars.size(), this->successCount));
         });
 
+    this->SendTask("Update", "MulNXMain", [this]() {
+        this->Update();
+        return true;
+        });
+
     return true;
 }
+void MulNX::VarReflSystem::ProcessMsg(MulNX::Message& msg) {
+    switch (msg.type) {
+    case "VarRefl/Override"_hash: {
+        auto pNetExt = msg.asp.get<MulNX::NetExt>();
+        if (!pNetExt)break;
+        const auto& key = pNetExt->str1;
+        const auto& strValue = pNetExt->str2;
+        this->TrySetVarValue(key, strValue);
+        break;
+    }
+    case "VarRefl/Save"_hash: {
+        this->SaveVars();
+        break;
+    }
+    }
+}
 
-bool VarReflSystem::Register(std::unique_ptr<IReflVar> var) {
+bool MulNX::VarReflSystem::Register(std::unique_ptr<IReflVar> var) {
     auto name = var->GetFullKey();
     YAML::Node node = config[name];
     if (node && node.IsDefined() && node.IsScalar()) {
@@ -45,7 +69,20 @@ bool VarReflSystem::Register(std::unique_ptr<IReflVar> var) {
     return true;
 }
 
-void VarReflSystem::SaveVars() {
+void MulNX::VarReflSystem::TrySetVarValue(const std::string& key, const std::string& value) {
+    auto it = this->nameToIndex.find(key);
+    if (it == this->nameToIndex.end())return;
+    auto& pVar = this->reflVars[it->second];
+    auto r = pVar->StringToValue(value);
+    if (r) {
+        this->LogSucc(std::format("设置 {} 值为 {}", key, value));
+    }
+    else {
+        this->LogError(std::format("设置 {} 值为 {} 时失败", key, value));
+    }
+}
+
+void MulNX::VarReflSystem::SaveVars()const {
     this->LogInfo("正在执行变量序列化");
     YAML::Node root;
     std::ofstream fout(this->pthCfg.wstring());
@@ -70,7 +107,7 @@ void VarReflSystem::SaveVars() {
     }
 }
 
-bool VarReflSystem::Deinit() {
+bool MulNX::VarReflSystem::Deinit() {
     this->SaveVars();
     return true;
 }
