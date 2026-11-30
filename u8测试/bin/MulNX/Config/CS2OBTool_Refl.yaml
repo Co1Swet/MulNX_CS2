@@ -8,7 +8,7 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: true
+UISystem.ifDrawMid: false
 TaskSystem.showWindow: false
 Logger.showWindow: false
 Debugger.showWindow: false
@@ -152,7 +152,7 @@ SpeakingController.onlyCurOBingSameTeam: false
 HitSoundFix.showWindow: false
 SoundCircleFix.showWindow: false
 SoundCircleFix.enable: true
-DemoSystem.showWindow: true
+DemoSystem.showWindow: false
 DemoFiles.showWindow: false
 DemoAnalyzer.showWindow: false
 DemoJSONReader.showWindow: false

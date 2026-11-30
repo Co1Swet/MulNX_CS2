@@ -125,7 +125,7 @@ namespace CS2 {
         uint8_t m_nRoundStartCount; // 0x0F54
         char pad_0x0F55[0x400B]; // 0x0F55
         double m_flLastPerfSampleTime; // 0x4F60
-
+    private:
         inline bool IsGameInactive() {
             try {
                 auto bIsFreeze = MulNX::MRead(&this->m_bFreezePeriod);
@@ -136,6 +136,8 @@ namespace CS2 {
                 return true;
             }
         }
+    public:
+        inline bool IsGameActive() { return !this->IsGameInactive(); }
     };
 #pragma pack(pop)
 }

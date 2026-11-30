@@ -135,7 +135,9 @@ bool CS2BootLoader::LaunchAndInject()const {
         this->LogError(std::format("创建CS2进程失败. Error: {}", GetLastError()));
         return false;
     }
-
+#ifdef _DEBUG
+    __debugbreak();
+#endif
     if (!this->pHelperController->Remoting(pi))return false;
 
     // 恢复游戏主线程

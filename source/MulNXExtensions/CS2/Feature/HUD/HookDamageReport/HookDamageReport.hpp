@@ -53,5 +53,6 @@ class HookDamageReport final :public CSModule<HookDamageReport> {
     void Menu();
     bool Init()override;
     void RefreshPool(CS2::CCSPlayerController* pObservedController, CS2::CHandleBase hObserved);
-    void UpdateDamageReport(bool isClear);
+    void UpdateDamageReport();
+    void ClearDamageReport();
 };

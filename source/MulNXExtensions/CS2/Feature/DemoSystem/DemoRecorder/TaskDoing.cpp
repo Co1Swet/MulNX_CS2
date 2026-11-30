@@ -155,7 +155,7 @@ MulNX::CoTask DemoRecorder::RecordOne(const Demo::Record::Task& rTask, bool& rec
         }
     }
     // 预留录制前钩子
-    this->PublishSync("Demo/Record/PreRecord"_hash);
+    this->PublishSync("Hook/ClearForSee"_hash);
     // 等待播放到片段起点
     for (int i = 0;;++i) {
         bool ok = false;

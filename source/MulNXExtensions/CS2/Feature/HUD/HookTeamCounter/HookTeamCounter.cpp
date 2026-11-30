@@ -70,7 +70,7 @@ void HookTeamCounter::OnClient() {
             if (this->hideEquipmentInfoWhenActive.load(std::memory_order_acquire)) {
                 auto pGameRules = this->CS2->client.dwGameRules();
                 if (!pGameRules)return MulNX::Hook::Then::Continue;
-                if (!pGameRules->IsGameInactive()) {
+                if (pGameRules->IsGameActive()) {
                     ctx->r8 = false;
                     return MulNX::Hook::Then::Continue;
                 }
@@ -103,7 +103,7 @@ void HookTeamCounter::OnClient() {
             if (this->hideNameWhenActive) {
                 auto pGameRules = this->CS2->client.dwGameRules();
                 if (!pGameRules)return MulNX::Hook::Then::Continue;
-                if (pGameRules->IsGameInactive())return MulNX::Hook::Then::Continue;
+                if (!pGameRules->IsGameActive())return MulNX::Hook::Then::Continue;
                 ctx->r8 = false;
             }
         }

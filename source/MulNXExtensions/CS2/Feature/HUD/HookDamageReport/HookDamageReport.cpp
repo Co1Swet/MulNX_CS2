@@ -71,25 +71,25 @@ bool HookDamageReport::Init() {
             }) | value_or_throw;
         this->RegisterAttachHook(this->hkFunc_UpdateDamageReport, "Func_UpdateDamageReport");
 
-        this->pFunc_DispatchClearAllPostRoundDamageReportPanels =
-            std::bit_cast<DispatchClearAllPostRoundDamageReportPanels_t>(this->CS2->client.GetTextRegion()
-                .FindRegion(CS2::Signatures::Hud::DamageReport::Pos_Call_DispatchClearAllPostRoundDamageReportPanels)
-                .TryGetCallTarget());
+        this->pFunc_DispatchClearAllPostRoundDamageReportPanels = (DispatchClearAllPostRoundDamageReportPanels_t)
+            this->CS2->client.GetTextRegion()
+            .FindRegion(CS2::Signatures::Hud::DamageReport::Pos_Call_DispatchClearAllPostRoundDamageReportPanels)
+            .TryGetCallTarget();
         });
 
     this->SubscribeSync("Hook/CSMainLoop", [this](auto&&...) {
         if (this->needUpdate == false)return;
         this->needUpdate = false;
-        this->UpdateDamageReport(false);
+        this->UpdateDamageReport();
         });
 
     this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [this](auto&&...) {
-        this->UpdateDamageReport(true);
+        this->ClearDamageReport();
         });
 
-    this->SubscribeSync("Demo/Record/PreRecord", [this](auto&&...) {
+    this->SubscribeSync("Hook/ClearForSee", [this](auto&&...) {
         // 录制前清空伤害报告
-        this->UpdateDamageReport(true);
+        this->ClearDamageReport();
         });
 
     this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {
@@ -99,16 +99,24 @@ bool HookDamageReport::Init() {
     return true;
 }
 
-void HookDamageReport::UpdateDamageReport(bool isClear) {
+void HookDamageReport::UpdateDamageReport() {
     try {
         auto pCCSGO_HudTeamCounter = this->pClientPanorama->FindHudElement("CCSGO_HudTeamCounter");
-        auto v5 = pCCSGO_HudTeamCounter - 32;
-        if (!pCCSGO_HudTeamCounter)
-            v5 = 0;
-        if (isClear)return this->pFunc_DispatchClearAllPostRoundDamageReportPanels(v5);
+        if (!pCCSGO_HudTeamCounter)return;
         auto rule = this->CS2->client.dwGameRules();
-        if (!rule->IsGameInactive())return;
-        this->pFunc_UpdateDamageReport(v5);
+        if (rule->IsGameActive())return;
+        this->pFunc_UpdateDamageReport(pCCSGO_HudTeamCounter - 32);
+    }
+    catch (const MulNX::Exception& e) {
+        this->LogError(e);
+        return;
+    }
+}
+void HookDamageReport::ClearDamageReport() {
+    try {
+        auto pCCSGO_HudTeamCounter = this->pClientPanorama->FindHudElement("CCSGO_HudTeamCounter");
+        if (!pCCSGO_HudTeamCounter)return;
+        this->pFunc_DispatchClearAllPostRoundDamageReportPanels(pCCSGO_HudTeamCounter - 32);
     }
     catch (const MulNX::Exception& e) {
         this->LogError(e);
