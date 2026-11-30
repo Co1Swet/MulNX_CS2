@@ -128,6 +128,10 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
         auto&& [index] = msg.Access<size_t>();
+        if (index >= pCampath->CameraKeyframes.size()) {
+            this->LogError(std::format("{} 没有第 {} 个关键帧", pCampath->GetName(), index));
+            break;
+        }
         pCampath->CameraKeyframes.erase(pCampath->CameraKeyframes.begin() + index);
         pCampath->Refresh();
         break;

@@ -55,21 +55,28 @@ void CampathManager::CampathShowOneLine(const FreeCameraPath* pCampath)const {
 
 void CampathManager::DebugUI(const FreeCameraPath* campath)const {
     ImGui::TextUnformatted(campath->GetBaseInfo().c_str());
-    ImGui::SeparatorText("关键帧列表");
+    ImGui::SeparatorText("关键帧列表（提示：按住Alt跳转可以跳转时间）");
 
     static int indexForReset = -1;
-    static int PreIndex = -2;
+    static int preIndex = -2;
 
-    for (size_t i = 0; i < campath->CameraKeyframes.size(); ++i) {
-        const MulNX::Math::CameraKeyframe& keyframe = campath->CameraKeyframes.at(i);
-        if (ImGui::Selectable(std::to_string(i).c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
-            indexForReset = i;
-            if (ImGui::IsMouseDoubleClicked(0)) {
-                auto pos = keyframe.GetPosition();
-                auto rot = keyframe.GetRotationEuler();
-                auto dof = keyframe.GetDOF();
-                auto fov = keyframe.GetFOV();
+    auto drawTable = [&](const FreeCameraPath* campath)->void {
+        auto t = MulNX::UI::RAIITable("关键帧表", { "索引","时间","X","Y","Z","FOV","俯仰","偏航","滚转","近模糊","近清晰","远清晰","远模糊" });
+        if (!t)return;
+        for (size_t i = 0; i < campath->CameraKeyframes.size(); ++i) {
+            const MulNX::Math::CameraKeyframe& keyframe = campath->CameraKeyframes.at(i);
+            const auto& pos = keyframe.GetPosition();
+            const auto& fov = keyframe.GetFOV();
+            const auto& rot = keyframe.GetRotationEuler();
+            const auto& dof = keyframe.GetDOF();
 
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+            if (ImGui::Button(std::format("{}", i).c_str())) {
+                indexForReset = i;
+            }
+            ImGui::SameLine();
+            if (ImGui::Button(std::format("跳转##{}", i).c_str())) {
                 this->CS2View->spec_goto_ex(pos, rot);
                 this->CS2View->SetDOF(dof);
                 this->CS2View->SetFOV(fov);
@@ -78,10 +85,45 @@ void CampathManager::DebugUI(const FreeCameraPath* campath)const {
                     this->CS2Time->SetTime(keyframe.time);
                 }
             }
+
+            ImGui::TableSetColumnIndex(1);
+            ImGui::Text("%f", keyframe.time);
+
+            ImGui::TableSetColumnIndex(2);
+            ImGui::Text("%f", pos.x);
+
+            ImGui::TableSetColumnIndex(3);
+            ImGui::Text("%f", pos.y);
+
+            ImGui::TableSetColumnIndex(4);
+            ImGui::Text("%f", pos.z);
+
+            ImGui::TableSetColumnIndex(5);
+            ImGui::Text("%f", fov);
+
+            ImGui::TableSetColumnIndex(6);
+            ImGui::Text("%f", rot.x);
+
+            ImGui::TableSetColumnIndex(7);
+            ImGui::Text("%f", rot.y);
+
+            ImGui::TableSetColumnIndex(8);
+            ImGui::Text("%f", rot.z);
+
+            ImGui::TableSetColumnIndex(9);
+            ImGui::Text("%f", dof.NearBlurry);
+
+            ImGui::TableSetColumnIndex(10);
+            ImGui::Text("%f", dof.NearCrisp);
+
+            ImGui::TableSetColumnIndex(11);
+            ImGui::Text("%f", dof.FarCrisp);
+
+            ImGui::TableSetColumnIndex(12);
+            ImGui::Text("%f", dof.FarBlurry);
         }
-        ImGui::SameLine();
-        ImGui::TextUnformatted(I18n("free_campath.fmt", i, keyframe.GetMsg()).c_str());
-    }
+        };
+    drawTable(campath);
 
     ImGui::TextUnformatted(std::format("当前轨道是否绘制：{}", campath->draw.load(std::memory_order_acquire) ? "绘制" : "不绘制").c_str());
     if (ImGui::Button("为该轨道开启绘制")) {
@@ -146,76 +188,73 @@ void CampathManager::DebugUI(const FreeCameraPath* campath)const {
         this->PublishAsync(std::move(msg));
     }
 
-    ImGui::Separator();
+    ImGui::SeparatorText("关键帧调整（提示：对滑块点击Tab可以精确输入）");
 
-    if (0 <= indexForReset && indexForReset < campath->CameraKeyframes.size()) {
-        const auto& keyframe = campath->GetKeyFrame(indexForReset);
-        ImGui::TextUnformatted(I18n("free_campath.fmt_edit", indexForReset, keyframe.GetMsg()).c_str());
-        ImGui::Separator();
+    if (indexForReset < 0 || indexForReset >= campath->CameraKeyframes.size())return;
+    const auto& keyframe = campath->GetKeyFrame(indexForReset);
 
-        static float temptime{};
-        static DirectX::XMFLOAT4 tempPositionAndFOV{};
-        static DirectX::XMFLOAT3 tempRotationEuler{};
-        if (indexForReset != PreIndex) {
-            temptime = keyframe.time;
-            tempPositionAndFOV = keyframe.GetPositionAndFOV();
-            tempRotationEuler = keyframe.GetRotationEuler();
-        }
+    static float temptime{};
+    static DirectX::XMFLOAT4 tempPositionAndFOV{};
+    static DirectX::XMFLOAT3 tempRotationEuler{};
 
-        ImGui::SliderFloat(I18n("math.time").c_str(), &temptime, 0, 20000);
-
-        ImGui::SliderFloat3(I18n("math.pos").c_str(), &tempPositionAndFOV.x, -2000.0, 2000, 0);
-        ImGui::SliderFloat(I18n("math.yaw").c_str(), &tempRotationEuler.x, -89.0, 89.0);
-        ImGui::SliderFloat(I18n("math.pitch").c_str(), &tempRotationEuler.y, -179.0, 179.0);
-        ImGui::SliderFloat(I18n("math.roll").c_str(), &tempRotationEuler.z, -179.0, 179.0);
-        ImGui::SliderFloat(I18n("math.fov").c_str(), &tempPositionAndFOV.w, 10, 170);
-
-        this->pCamDrawer->DrawCamera(DirectX::XMFLOAT3{ tempPositionAndFOV.x,tempPositionAndFOV.y ,tempPositionAndFOV.z }, tempRotationEuler, "目标摄像机关键帧");
-        if (ImGui::Button("修改选中的关键帧")) {
-            const auto dof = keyframe.GetDOF();
-            auto [del, r] = MulNX::Message::Create<MulNX::NetExt>("Campath/DeleteKeyframe"_hash);
-            r->str1 = campath->GetName();
-            auto&& [index] = del.Access<size_t>();
-            index = indexForReset;
-            this->PublishAsync(std::move(del));
-
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Campath/AddKeyframe"_hash);
-            auto&& [t, x, y, z, fov, rx, ry, rz, d1, d2, d3, d4] =
-                msg.Access<float, float, float, float, float, float, float, float, float, float, float, float>();
-            t = temptime;
-            x = tempPositionAndFOV.x;
-            y = tempPositionAndFOV.y;
-            z = tempPositionAndFOV.z;
-            fov = tempPositionAndFOV.w;
-            rx = tempRotationEuler.x;
-            ry = tempRotationEuler.y;
-            rz = tempRotationEuler.z;
-            d1 = dof.NearBlurry;
-            d2 = dof.NearCrisp;
-            d3 = dof.FarCrisp;
-            d4 = dof.FarBlurry;
-            rp->str1 = campath->GetName();
-            this->PublishAsync(std::move(msg));
-            PreIndex = -1;
-        }
-        if (ImGui::Button("删除选中的关键帧")) {
-            auto [del, r] = MulNX::Message::Create<MulNX::NetExt>("Campath/DeleteKeyframe"_hash);
-            r->str1 = campath->GetName();
-            auto&& [index] = del.Access<size_t>();
-            index = indexForReset;
-            this->PublishAsync(std::move(del));
-            PreIndex = -1;
-        }
-        if (ImGui::Button("复制选中的关键帧")) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Campath/CopyKeyframe"_hash);
-            rp->str1 = campath->GetName();
-            auto&& [index] = msg.Access<size_t>();
-            index = indexForReset;
-            this->PublishAsync(std::move(msg));
-            PreIndex = -1;
-        }
+    if (indexForReset != preIndex) {
+        preIndex = indexForReset;
+        temptime = keyframe.time;
+        tempPositionAndFOV = keyframe.GetPositionAndFOV();
+        tempRotationEuler = keyframe.GetRotationEuler();
     }
-    PreIndex = indexForReset;
+
+    ImGui::SliderFloat("目标时间", &temptime, 0, 20000);
+
+    ImGui::SliderFloat("新X", &tempPositionAndFOV.x, -2000.0, 2000, 0);
+    ImGui::SliderFloat("新Y", &tempPositionAndFOV.y, -2000.0, 2000, 0);
+    ImGui::SliderFloat("新Z", &tempPositionAndFOV.z, -2000.0, 2000, 0);
+    ImGui::SliderFloat("新俯仰角", &tempRotationEuler.x, -89.0, 89.0);
+    ImGui::SliderFloat("新偏航角", &tempRotationEuler.y, -179.0, 179.0);
+    ImGui::SliderFloat("新滚转角", &tempRotationEuler.z, -179.0, 179.0);
+    ImGui::SliderFloat("新FOV", &tempPositionAndFOV.w, 10, 170);
+
+    this->pCamDrawer->DrawCamera(DirectX::XMFLOAT3{ tempPositionAndFOV.x,tempPositionAndFOV.y ,tempPositionAndFOV.z }, tempRotationEuler, "目标摄像机关键帧");
+    if (ImGui::Button("修改选中的关键帧")) {
+        const auto dof = keyframe.GetDOF();
+        auto [del, r] = MulNX::Message::Create<MulNX::NetExt>("Campath/DeleteKeyframe"_hash);
+        r->str1 = campath->GetName();
+        auto&& [index] = del.Access<size_t>();
+        index = indexForReset;
+        this->PublishAsync(std::move(del));
+
+        auto [addKeyframe, rAddKeyframe] = MulNX::Message::Create<MulNX::NetExt>("Campath/AddKeyframe"_hash);
+        auto&& [t, x, y, z, fov, rx, ry, rz, d1, d2, d3, d4] =
+            addKeyframe.Access<float, float, float, float, float, float, float, float, float, float, float, float>();
+        t = temptime;
+        x = tempPositionAndFOV.x;
+        y = tempPositionAndFOV.y;
+        z = tempPositionAndFOV.z;
+        fov = tempPositionAndFOV.w;
+        rx = tempRotationEuler.x;
+        ry = tempRotationEuler.y;
+        rz = tempRotationEuler.z;
+        d1 = dof.NearBlurry;
+        d2 = dof.NearCrisp;
+        d3 = dof.FarCrisp;
+        d4 = dof.FarBlurry;
+        rAddKeyframe->str1 = campath->GetName();
+        this->PublishAsync(std::move(addKeyframe));
+    }
+    if (ImGui::Button("删除选中的关键帧")) {
+        auto [del, r] = MulNX::Message::Create<MulNX::NetExt>("Campath/DeleteKeyframe"_hash);
+        r->str1 = campath->GetName();
+        auto&& [index] = del.Access<size_t>();
+        index = indexForReset;
+        this->PublishAsync(std::move(del));
+    }
+    if (ImGui::Button("复制选中的关键帧")) {
+        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Campath/CopyKeyframe"_hash);
+        rp->str1 = campath->GetName();
+        auto&& [index] = msg.Access<size_t>();
+        index = indexForReset;
+        this->PublishAsync(std::move(msg));
+    }
 }
 void CampathManager::UI()const {
     std::shared_lock lock(this->smutex);
