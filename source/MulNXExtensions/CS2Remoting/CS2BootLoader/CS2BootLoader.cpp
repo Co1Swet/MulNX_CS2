@@ -5,7 +5,6 @@
 #include <MulNXExtensions/CS2Remoting/CS2HelperController/CS2HelperController.hpp>
 #include <commdlg.h>
 #include <fstream>
-#include <TlHelp32.h>
 
 VOID CS2BootLoader::Window(MulNX::UICoordinator* uico) {
     auto w = MulNX::UI::RAIIWindow("CS2 Boot Loader");
@@ -15,24 +14,10 @@ VOID CS2BootLoader::Window(MulNX::UICoordinator* uico) {
 
     std::unique_lock lock(this->smutex);
 
-    // 显示当前游戏路径
     ImGui::Text("当前游戏路径：%s", this->gamePath.load()->c_str());
 
-    if (this->environmentChecked) {
-        if (ImGui::Button(I18n("boot.launch").c_str())) {
-            this->PublishAsync("CS2BootLoader/Launch"_hash);
-        }
-    }
-    else {
-        if (ImGui::Button(I18n("boot.check_env").c_str())) {
-            this->environmentChecked = this->CheckEnvironment();
-        }
-    }
-
-
-    if (ImGui::Button(I18n("boot.game_path.select").c_str())) {
+    if (ImGui::Button("选择CS2磁盘路径")) {
         static wchar_t filePath[MAX_PATH] = {};
-
         OPENFILENAMEW ofn = {};
         ofn.lStructSize = sizeof(ofn);
         ofn.hwndOwner = GetActiveWindow();
@@ -48,27 +33,35 @@ VOID CS2BootLoader::Window(MulNX::UICoordinator* uico) {
         }
     }
 
-    ImGui::InputText(I18n("boot.launch_options").c_str(), &this->launchOptions);
+    std::shared_ptr<std::string> now = this->launchOptions.load();
+    ImGui::InputText("当前启动参数", now.get(),
+        ImGuiInputTextFlags_ReadOnly | ImGuiInputTextFlags_AutoSelectAll);
 
-    if (ImGui::Button(I18n("boot.save").c_str())) {
-        this->PublishAsync("CS2BootLoader/Save"_hash);
+    static std::string buffer = *now;
+    ImGui::InputText("启动项设置", &buffer);
+
+    if (ImGui::Button("确认修改启动项")) {
+        this->launchOptions.store(std::make_shared<std::string>(buffer));
+    }
+
+    ImGui::SeparatorText("警告");
+    ImGui::TextColored(ImColor(255.0f, 0.0f, 0.0f), "警告：在打开游戏前，请保证Steam开启并关闭了其它所有游戏平台");
+    ImGui::TextColored(ImColor(0.0f, 255.0f, 0.0f), "警告：在打开游戏前，请保证Steam开启并关闭了其它所有游戏平台");
+    ImGui::TextColored(ImColor(0.0f, 0.0f, 255.0f), "警告：在打开游戏前，请保证Steam开启并关闭了其它所有游戏平台");
+    if (ImGui::Button("启动游戏（-insecure 启动项将强制附加以使VAC关闭）")) {
+        this->PublishAsync("CS2BootLoader/Launch"_hash);
     }
 }
 
 bool CS2BootLoader::Init() {
     this->pHelperController = this->FindModule<CS2HelperController>();
 
-    auto configPath = this->PathGet("Config");
-    auto config = YAML::LoadFilePath(configPath / "config.yaml");
-    this->launchOptions = config["launchOptions"].as<std::string>();
-    this->patternsCheckDangerous = config["patternsCheckDangerous"].as<std::vector<std::string>>();
-
     (*this)
         .SubscribeAsync<void>("CS2BootLoader/Launch")
         .SubscribeAsync("CS2BootLoader/PathUpdate")
-        .SubscribeAsync("CS2BootLoader/Save")
         ;
 
+    auto configPath = this->PathGet("Config");
     auto autoCfg = YAML::LoadFilePath(configPath / "auto.yaml");
     auto autoLaunch = autoCfg["autoLaunch"].as<bool>();
 #ifdef _DEBUG
@@ -89,10 +82,8 @@ bool CS2BootLoader::Init() {
 }
 
 void CS2BootLoader::ProcessMsg(MulNX::Message& msg) {
-    std::unique_lock lock(this->smutex);
     switch (msg.type) {
     case "CS2BootLoader/Launch"_hash: {
-        if (!this->CheckEnvironment())break;
         this->LaunchAndInject();
         break;
     }
@@ -101,55 +92,19 @@ void CS2BootLoader::ProcessMsg(MulNX::Message& msg) {
         this->gamePath = std::make_shared<std::string>(pNetExt->str1);
         break;
     }
-    case "CS2BootLoader/Save"_hash: {
-        auto configPath = this->PathGet("Config");
-        YAML::Node config;
-        config["launchOptions"] = this->launchOptions;
-        config["patternsCheckDangerous"] = this->patternsCheckDangerous;
-        std::ofstream fout((configPath / "config.yaml").wstring());
-        fout << config;
-        fout.close();
-        break;
-    }
-    default:break;
     }
 }
 
-bool CS2BootLoader::CheckEnvironment() {
-    HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (hSnapshot == INVALID_HANDLE_VALUE) {
-        this->LogError(std::format("无法创建进程快照. Error: {}", GetLastError()));
-        return false;
-    }
-    PROCESSENTRY32W pe32;
-    pe32.dwSize = sizeof(pe32);
-
-    if (!Process32FirstW(hSnapshot, &pe32)) {
-        this->LogError(std::format("Process32First失败，Error: {}", GetLastError()));
-        CloseHandle(hSnapshot);
-        return false;
-    }
-
-    do {
-        std::wstring ws(pe32.szExeFile);
-        std::string exeNameUtf8 = MulNX::CharUtility::WToU8(ws);
-
-        for (const auto& pattern : patternsCheckDangerous) {
-            if (exeNameUtf8.find(pattern) != std::string::npos) {
-                this->LogError("为防止反作弊冲突，请先自行检验环境，关闭可能冲突的软件后再使用");
-                CloseHandle(hSnapshot);
-                return false;
-            }
-        }
-    } while (Process32NextW(hSnapshot, &pe32));
-
-    CloseHandle(hSnapshot);
-    return true;
-}
-
-bool CS2BootLoader::LaunchAndInject() {
+bool CS2BootLoader::LaunchAndInject()const {
     // 验证游戏路径
-    const auto& gamePath = fs::path(*this->gamePath.load());
+    ghc::filesystem::path gamePath{};
+    std::wstring launchOptions{};
+    {
+        std::unique_lock lock(this->smutex);
+        gamePath = fs::path(*this->gamePath.load());
+        launchOptions = MulNX::CharUtility::U8ToW(*this->launchOptions.load());
+    }
+    
     if (gamePath.empty() || !fs::exists(gamePath)) {
         this->LogError(std::format("无效CS2路径: {}", gamePath.string()));
         return false;
@@ -160,33 +115,22 @@ bool CS2BootLoader::LaunchAndInject() {
         return false;
     }
 
-    // 检查游戏是否已在运行
-    HWND hwnd = FindWindowW(nullptr, L"Counter-Strike 2");
-    if (hwnd != nullptr) {
-        this->LogError(std::format("CS2 已在运行，请先关闭游戏: {}", gamePath.string()));
-        return false;
-    }
-
     // 构建命令行参数
     std::wstring cmdLine = L"\"" + gamePath.wstring() + L"\"";
     cmdLine += L" -insecure ";// 强制insecure
-    cmdLine += MulNX::CharUtility::U8ToW(this->launchOptions);
+    cmdLine += launchOptions;
 
-    // 以 CREATE_SUSPENDED 方式创建游戏进程
     STARTUPINFOW si{ sizeof(si) };
     PROCESS_INFORMATION pi{};
-    BOOL ok = CreateProcessW(
-        nullptr,                // 命令行中已包含可执行文件路径
-        cmdLine.data(),
-        nullptr, nullptr, FALSE,
-        CREATE_SUSPENDED,       // 挂起主线程
-        nullptr, nullptr,
-        &si, &pi
-    );
     auto cleanup = scope_exit([&]() {
         if (pi.hThread)CloseHandle(pi.hThread);
         if (pi.hProcess)CloseHandle(pi.hProcess);
         });
+    
+    BOOL ok = CreateProcessW(nullptr, cmdLine.data(),
+        nullptr, nullptr, FALSE,
+        CREATE_SUSPENDED, // 挂起主线程
+        nullptr, nullptr, &si, &pi);
     if (!ok) {
         this->LogError(std::format("创建CS2进程失败. Error: {}", GetLastError()));
         return false;

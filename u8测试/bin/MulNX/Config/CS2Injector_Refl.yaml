@@ -26,4 +26,5 @@ CS2HelperController.showWindow: false
 CS2HelperController.injectReshade: true
 CS2BootLoader.showWindow: false
 CS2BootLoader.gamePath: C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe
+CS2BootLoader.launchOptions: -insecure -novid -allow_third_party_software -worldwide
 UIDocker.showWindow: false

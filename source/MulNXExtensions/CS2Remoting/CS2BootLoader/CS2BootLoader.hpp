@@ -5,12 +5,9 @@ class CS2BootLoader final : public MulNX::Module<CS2BootLoader> {
     class CS2HelperController* pHelperController = nullptr;
 
     MulReflStr(gamePath, "");
-    std::string launchOptions;
+    MulReflStr(launchOptions, "-insecure -novid -allow_third_party_software -worldwide");
 
-    std::vector<std::string> patternsCheckDangerous;
-    bool environmentChecked = false;
-    bool CheckEnvironment();
-    bool LaunchAndInject();
+    bool LaunchAndInject()const;
 
     void Window(MulNX::UICoordinator* uico);
     void ProcessMsg(MulNX::Message& msg);
