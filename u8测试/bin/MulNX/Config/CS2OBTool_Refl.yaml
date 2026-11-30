@@ -60,12 +60,12 @@ NameController.showWindow: false
 PlayerHub.showWindow: false
 FileInjector.showWindow: false
 FreeCameraController.showWindow: false
-FreeCameraController.moveSpeed: 100
+FreeCameraController.moveSpeed: 280.572
 CameraSystem.showWindow: false
 CamDrawer.showWindow: false
 CamPackManager.showWindow: false
 CamPackManager.shortcutEnable: true
-CampathManager.showWindow: true
+CampathManager.showWindow: false
 CampathManager.drawTargetCam: true
 CamMacroManager.showWindow: false
 CamMacroManager.shortcutEnable: true
@@ -152,7 +152,7 @@ SpeakingController.onlyCurOBingSameTeam: false
 HitSoundFix.showWindow: false
 SoundCircleFix.showWindow: false
 SoundCircleFix.enable: true
-DemoSystem.showWindow: false
+DemoSystem.showWindow: true
 DemoFiles.showWindow: false
 DemoAnalyzer.showWindow: false
 DemoJSONReader.showWindow: false
