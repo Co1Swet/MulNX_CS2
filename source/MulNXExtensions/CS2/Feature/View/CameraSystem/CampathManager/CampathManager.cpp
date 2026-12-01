@@ -128,12 +128,11 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
         auto&& [index] = msg.Access<size_t>();
-        if (index >= pCampath->CameraKeyframes.size()) {
-            this->LogError(std::format("{} 没有第 {} 个关键帧", pCampath->GetName(), index));
-            break;
+        auto res = pCampath->TryDeleteKeyframe(index);
+        if (!res.has_value()) {
+            return this->LogError(std::format("删除关键帧失败：{}，索引：{}，错误信息：{}", name, index, res.error()));
         }
-        pCampath->CameraKeyframes.erase(pCampath->CameraKeyframes.begin() + index);
-        pCampath->Refresh();
+        this->LogSucc(std::format("成功删除关键帧：{}，索引：{}", name, index));
         break;
     }
     case "Campath/CopyKeyframe"_hash: {

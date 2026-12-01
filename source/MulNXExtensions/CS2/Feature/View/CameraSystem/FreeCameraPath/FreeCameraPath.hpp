@@ -6,6 +6,7 @@
 class CamDrawer;
 
 class FreeCameraPath final {
+    std::vector<MulNX::Math::CameraKeyframe> keyframes{};
     std::string name{};
     bool dirty = false;
     // 开始时间（绝对）
@@ -14,46 +15,34 @@ class FreeCameraPath final {
     double endTime{};
     double durationTime{};
 public:
+    std::atomic<bool> draw = false;
+    
     inline bool IsDirty()const { return this->dirty; }
 
     inline double GetStartTime()const { return this->startTime; }
     inline double GetEndTime()const { return this->endTime; }
     inline double GetDurationTime()const { return this->durationTime; }
 
-    // 是否绘制（默认不绘制）
-    std::atomic<bool> draw = false;
-
-    std::vector<MulNX::Math::CameraKeyframe> CameraKeyframes{};
-    // 构造函数
     explicit FreeCameraPath(const std::string& name) :
         name(name) {}
 
-    // 刷新状态
     void Refresh();
 
-    // 获取基本信息
-    std::string GetBaseInfo()const;
-
-    // 增加关键帧
     void AddKeyframe(const MulNX::Math::CameraKeyframe& KeyFrame);
-    // 归一化关键帧时间
+    std::expected<void, std::string> TryDeleteKeyframe(const size_t& index);
     void TimeNormalize();
-    // 清空所有关键帧
     void Clear();
 
+    const std::vector<MulNX::Math::CameraKeyframe>& GetKeyframes()const { return this->keyframes; }
     const MulNX::Math::CameraKeyframe& GetKeyFrame(const size_t& index)const;// 获取特定关键帧    
 
-    // 磁盘IO
     std::expected<std::string, std::string> Save(const fs::path& folderPath);
     std::expected<std::string, std::string> Load(YAML::Node& root);
 
-    // 绘制
     bool Draw(CamDrawer* CamDrawer, const float* Matrix, const float WinWidth, const float WinHeight)const;
 
-    // 获取名字
     const std::string& GetName()const;
-    // 重设名字
-    void ResetName(const std::string& NewName);
+    void ResetName(const std::string& name);
 
     enum class CalResult :int8_t {
         Before,

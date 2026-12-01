@@ -2,14 +2,11 @@
 #include <CameraSystem/CamDrawer/CamDrawer.hpp>
 #include <fstream>
 
-std::string FreeCameraPath::GetBaseInfo()const {
-    return std::format("轨道名称：{} ，持续时长：{}", this->name, this->durationTime);
-}
 const std::string& FreeCameraPath::GetName()const {
     return this->name;
 }
-void FreeCameraPath::ResetName(const std::string& NewName) {
-    this->name = NewName;
+void FreeCameraPath::ResetName(const std::string& name) {
+    this->name = name;
 }
 
 FreeCameraPath::CalResult FreeCameraPath::CalculateFrame(CameraSystemIO* IO)const {
@@ -20,26 +17,26 @@ FreeCameraPath::CalResult FreeCameraPath::CalculateFrame(CameraSystemIO* IO)cons
     // 是与被遍历的其它call一起工作
 
     // 处理空关键帧的情况
-    if (this->CameraKeyframes.empty())return FreeCameraPath::CalResult::NoFrame;
+    if (this->keyframes.empty())return FreeCameraPath::CalResult::NoFrame;
 
     // 查找当前时间所在的关键帧区间（使用绝对时间来搜索以匹配以绝对时间存储的关键帧）
-    auto it = std::lower_bound(this->CameraKeyframes.begin(), this->CameraKeyframes.end(), IO->time,
+    auto it = std::lower_bound(this->keyframes.begin(), this->keyframes.end(), IO->time,
         [](const MulNX::Math::CameraKeyframe& k, double t) {
             return k.time < t;
         });
 
     // 确保迭代器有效并安全地计算索引
-    ptrdiff_t dist = std::distance(this->CameraKeyframes.begin(), it);
+    ptrdiff_t dist = std::distance(this->keyframes.begin(), it);
     size_t index = (dist == 0) ? 0 : static_cast<size_t>(dist - 1);
 
     // 保护：如果 index 位于最后一个，则没有下一个关键帧可用于插值
-    if (index + 1 >= this->CameraKeyframes.size()) return FreeCameraPath::CalResult::NoFrame;
+    if (index + 1 >= this->keyframes.size()) return FreeCameraPath::CalResult::NoFrame;
 
     // 获取相邻的四个关键帧用于插值
-    const auto& k1 = this->CameraKeyframes[index];
-    const auto& k2 = this->CameraKeyframes[index + 1];
-    const auto& k0 = (index > 0) ? this->CameraKeyframes[index - 1] : k1;
-    const auto& k3 = (index + 2 < this->CameraKeyframes.size()) ? this->CameraKeyframes[index + 2] : k2;
+    const auto& k1 = this->keyframes[index];
+    const auto& k2 = this->keyframes[index + 1];
+    const auto& k0 = (index > 0) ? this->keyframes[index - 1] : k1;
+    const auto& k3 = (index + 2 < this->keyframes.size()) ? this->keyframes[index + 2] : k2;
 
     // 计算当前片段的时间比例 (0~1)
     auto segmentDuration = k2.time - k1.time;
@@ -97,7 +94,7 @@ bool FreeCameraPath::Draw(CamDrawer* CamDrawer, const float* Matrix, const float
     if (!this->draw) {
         return false;
     }
-    const auto& keyframes = this->CameraKeyframes;
+    const auto& keyframes = this->keyframes;
 
     // 存储上一个关键帧的位置（用于连线）
     DirectX::XMFLOAT3 prevPosition{};
@@ -139,51 +136,59 @@ bool FreeCameraPath::Draw(CamDrawer* CamDrawer, const float* Matrix, const float
 
 void FreeCameraPath::AddKeyframe(const MulNX::Math::CameraKeyframe& keyframe) {
     //按照时间排序插入
-    auto it = std::lower_bound(this->CameraKeyframes.begin(), this->CameraKeyframes.end(), keyframe,
+    auto it = std::lower_bound(this->keyframes.begin(), this->keyframes.end(), keyframe,
         [&](const MulNX::Math::CameraKeyframe& a, const MulNX::Math::CameraKeyframe& b) {//引用捕获加速
             return a.time < b.time;
         });
-    this->CameraKeyframes.insert(it, keyframe); // 拷贝插入
+    this->keyframes.insert(it, keyframe); // 拷贝插入
+    return this->Refresh();
+}
+std::expected<void, std::string> FreeCameraPath::TryDeleteKeyframe(const size_t& index) {
+    if (index >= this->keyframes.size()) {
+        return std::unexpected("索引超出范围");
+    }
+    this->keyframes.erase(this->keyframes.begin() + index);
     this->Refresh();
+    return {};
 }
 
 void FreeCameraPath::Refresh() {
     this->dirty = true;
-    if (this->CameraKeyframes.size() == 0) {
+    if (this->keyframes.size() == 0) {
         this->startTime = 0;
         this->endTime = 0;
         this->durationTime = 0;
     }
     else {
-        this->startTime = this->CameraKeyframes.front().time;
-        this->endTime = this->CameraKeyframes.back().time;
+        this->startTime = this->keyframes.front().time;
+        this->endTime = this->keyframes.back().time;
         this->durationTime = this->endTime - this->startTime;
     }
 }
 
 void FreeCameraPath::TimeNormalize() {
-    if (this->CameraKeyframes.empty())return;
-    if (this->CameraKeyframes.front().time == 0)return;
-    size_t Size = this->CameraKeyframes.size();
+    if (this->keyframes.empty())return;
+    if (this->keyframes.front().time == 0)return;
+    size_t Size = this->keyframes.size();
     if (!Size)return;
     if (Size == 1) {
-        this->CameraKeyframes.at(0).time = 0;
+        this->keyframes.at(0).time = 0;
         return;
     }
-    float Schema = this->CameraKeyframes.front().time;
+    float Schema = this->keyframes.front().time;
     for (int i = 1; i < Size; ++i) {
-        this->CameraKeyframes.at(i).time -= Schema;
+        this->keyframes.at(i).time -= Schema;
     }
-    this->CameraKeyframes.front().time = 0;
+    this->keyframes.front().time = 0;
     this->Refresh();
     return;
 }
 
 const MulNX::Math::CameraKeyframe& FreeCameraPath::GetKeyFrame(const size_t& index)const {
-    return this->CameraKeyframes[index];
+    return this->keyframes[index];
 }
 void FreeCameraPath::Clear() {
-    this->CameraKeyframes.clear();
+    this->keyframes.clear();
     this->Refresh();
     return;
 }
@@ -198,7 +203,7 @@ std::expected<std::string, std::string> FreeCameraPath::Save(const fs::path& fol
         root["duration"] = this->durationTime;
 
         // 添加关键帧
-        for (const auto& keyframe : this->CameraKeyframes) {
+        for (const auto& keyframe : this->keyframes) {
             // 创建关键帧节点
             YAML::Node keyframeNode;
             // 时间

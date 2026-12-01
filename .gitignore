@@ -1,6 +1,8 @@
 build/*
 !build/.gitkeep
 
+/.venv/
+
 u8测试/bin/**/*.pdb
 u8测试/bin/**/*.zip
 u8测试/bin/**/*.json

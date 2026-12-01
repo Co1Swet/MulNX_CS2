@@ -9,6 +9,7 @@
 *.exe binary
 *.dll binary
 
-*.py linguist-vendored
+*.py linguist-detectable=false
+*.pyi linguist-detectable=false
 *.html linguist-vendored
 *.ps1 linguist-vendored

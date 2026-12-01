@@ -52,7 +52,8 @@ void CampathManager::CampathShowOneLine(const FreeCameraPath* pCampath)const {
 }
 
 void CampathManager::DebugUI(const FreeCameraPath* campath)const {
-    ImGui::TextUnformatted(campath->GetBaseInfo().c_str());
+    ImGui::TextUnformatted(std::format("轨道名称：{} ，持续时长：{}",
+        campath->GetName(), campath->GetDurationTime()).c_str());
     ImGui::SeparatorText("关键帧列表（提示：按住Alt跳转可以跳转时间）");
 
     static int indexForReset = -1;
@@ -61,8 +62,8 @@ void CampathManager::DebugUI(const FreeCameraPath* campath)const {
     auto drawTable = [&](const FreeCameraPath* campath)->void {
         auto t = MulNX::UI::RAIITable("关键帧表", { "索引","时间","X","Y","Z","FOV","俯仰","偏航","滚转","近模糊","近清晰","远清晰","远模糊" });
         if (!t)return;
-        for (size_t i = 0; i < campath->CameraKeyframes.size(); ++i) {
-            const MulNX::Math::CameraKeyframe& keyframe = campath->CameraKeyframes.at(i);
+        for (size_t i = 0; i < campath->GetKeyframes().size(); ++i) {
+            const MulNX::Math::CameraKeyframe& keyframe = campath->GetKeyframes().at(i);
             const auto& pos = keyframe.GetPosition();
             const auto& fov = keyframe.GetFOV();
             const auto& rot = keyframe.GetRotationEuler();
@@ -124,7 +125,7 @@ void CampathManager::DebugUI(const FreeCameraPath* campath)const {
     drawTable(campath);
 
     ImGui::SeparatorText("关键帧调整（提示：对滑块点击Tab可以精确输入）");
-    if (indexForReset < 0 || indexForReset >= campath->CameraKeyframes.size()) {
+    if (indexForReset < 0 || indexForReset >= campath->GetKeyframes().size()) {
         ImGui::Text("未选中有效关键帧");
     }
     else {
