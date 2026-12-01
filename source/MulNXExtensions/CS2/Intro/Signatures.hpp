@@ -27,6 +27,10 @@ namespace CS2::Signatures {
         inline constexpr MulNX::Memory::Pattern Func_AddEntity("48 89 74 24 10 57 48 83 EC 20 41 B9 FF 7F 00 00 41 8B C0 41 23 C1 48 8B F2 41 83 ?? ?? 48 8B F9 44 0F 45 C8 41 81 F9 ?? ?? ?? ?? 73 0D");
         inline constexpr MulNX::Memory::Pattern Func_RemoveEntity("48 89 74 24 10 57 48 83 EC 20 41 B9 FF 7F 00 00 41 8B C0 41 23 C1 48 8B F2 41 83 ?? ?? 48 8B F9 44 0F 45 C8 41 81 F9 ?? ?? ?? ?? 73 08");
     }
+    namespace World {
+        inline constexpr MulNX::Memory::Pattern Pos_LeaCCamPathfindNodeNetwork("48 8D 05 ?? ?? ?? ?? 4C 0F 44 D0 C7 41 28");
+        inline constexpr MulNX::Memory::Pattern Func_BuildCameraPathPointSet("4C 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 53 56 41 55 41 57 48 8D 6C 24 C0");
+    }
     namespace Physics {
         inline constexpr MulNX::Memory::Pattern Pos_PhysicsCreated("48 8B 4C 24 30 48 85 C9 0F 84 ?? ?? ?? ?? 48 8B 01");
     }
