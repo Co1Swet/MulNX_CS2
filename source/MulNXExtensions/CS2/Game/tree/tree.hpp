@@ -21,8 +21,8 @@ namespace CS2 {
 
         C_ClassInfo** pClassInfo() { return Schema<C_ClassInfo*>(this, 0x10); }
         CGameSceneNode** pGameSceneNode() { return Schema<CGameSceneNode*>(this, cs2_dumper::schemas::client_dll::C_BaseEntity::m_pGameSceneNode); }
-        int32_t* iHealth() { return Schema<int32_t>(this, cs2_dumper::schemas::client_dll::C_BaseEntity::m_iHealth); }
-        ui8TeamNum* iTeamNum() { return Schema<ui8TeamNum>(this, cs2_dumper::schemas::client_dll::C_BaseEntity::m_iTeamNum); }
+        int32_t* m_iHealth() { return Schema<int32_t>(this, cs2_dumper::schemas::client_dll::C_BaseEntity::m_iHealth); }
+        ui8TeamNum* m_iTeamNum() { return Schema<ui8TeamNum>(this, cs2_dumper::schemas::client_dll::C_BaseEntity::m_iTeamNum); }
         CHandle<C_BaseEntity>* m_hEffectEntity() { return Schema<CHandle<C_BaseEntity>>(this, cs2_dumper::schemas::client_dll::C_BaseEntity::m_hEffectEntity); }
         CHandle<C_BaseEntity>* m_hOwnerEntity() { return Schema<CHandle<C_BaseEntity>>(this, cs2_dumper::schemas::client_dll::C_BaseEntity::m_hOwnerEntity); }
         GameTime_t* m_flCreateTime() { return Schema<GameTime_t>(this, cs2_dumper::schemas::client_dll::C_BaseEntity::m_flCreateTime); }
@@ -64,8 +64,8 @@ namespace CS2 {
     public:
         int32_t* m_iOldHealth() { return Schema<int32_t>(this, cs2_dumper::schemas::client_dll::C_BaseModelEntity::m_iOldHealth); }
 
-        CGlowProperty* Glow() { return Schema<CGlowProperty>(this, cs2_dumper::schemas::client_dll::C_BaseModelEntity::m_Glow); }
-        DirectX::XMFLOAT3* vecViewOffset() { return reinterpret_cast<DirectX::XMFLOAT3*>(reinterpret_cast<uintptr_t>(this) + cs2_dumper::schemas::client_dll::C_BaseModelEntity::m_vecViewOffset); }
+        CGlowProperty* m_Glow() { return Schema<CGlowProperty>(this, cs2_dumper::schemas::client_dll::C_BaseModelEntity::m_Glow); }
+        DirectX::XMFLOAT3* m_vecViewOffset() { return reinterpret_cast<DirectX::XMFLOAT3*>(reinterpret_cast<uintptr_t>(this) + cs2_dumper::schemas::client_dll::C_BaseModelEntity::m_vecViewOffset); }
     };
 
     class C_BaseClientUIEntity :public C_BaseModelEntity {
@@ -122,29 +122,30 @@ namespace CS2 {
 
     class CPlayer_WeaponServices :public CPlayerPawnComponent {
     public:
-        CHandle<C_BasePlayerWeapon>* hActiveWeapon() { return reinterpret_cast<CHandle<C_BasePlayerWeapon>*>(reinterpret_cast<uintptr_t>(this) + cs2_dumper::schemas::client_dll::CPlayer_WeaponServices::m_hActiveWeapon); }
+        CHandle<C_BasePlayerWeapon>* m_hActiveWeapon() { return Schema<CHandle<C_BasePlayerWeapon>>(this, cs2_dumper::schemas::client_dll::CPlayer_WeaponServices::m_hActiveWeapon); }
     };
 
     using ObserverMode_t = uint32_t;
     class CPlayer_ObserverServices :public CPlayerPawnComponent {
     public:
-        uint8_t* iObserverMode() { return Schema<uint8_t>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_iObserverMode); }
-        CHandle<C_BaseEntity>* hObserverTarget() { return Schema<CHandle<C_BaseEntity>>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_hObserverTarget); }
-        ObserverMode_t* iObserverLastMode() { return Schema<ObserverMode_t>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_iObserverLastMode); }
-        bool* bForcedObserverMode() { return Schema<bool>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_bForcedObserverMode); }
-        float* flObserverChaseDistance() { return Schema<float>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_flObserverChaseDistance); }
-        GameTime_t* flObserverChaseDistanceCalcTime() { return Schema<GameTime_t>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_flObserverChaseDistanceCalcTime); }
+        uint8_t* m_iObserverMode() { return Schema<uint8_t>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_iObserverMode); }
+        CHandle<C_BaseEntity>* m_hObserverTarget() { return Schema<CHandle<C_BaseEntity>>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_hObserverTarget); }
+        ObserverMode_t* m_iObserverLastMode() { return Schema<ObserverMode_t>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_iObserverLastMode); }
+        bool* m_bForcedObserverMode() { return Schema<bool>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_bForcedObserverMode); }
+        float* m_flObserverChaseDistance() { return Schema<float>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_flObserverChaseDistance); }
+        GameTime_t* m_flObserverChaseDistanceCalcTime() { return Schema<GameTime_t>(this, cs2_dumper::schemas::client_dll::CPlayer_ObserverServices::m_flObserverChaseDistanceCalcTime); }
     };
 
     class CBasePlayerController;
     class C_BasePlayerPawn :public CBaseAnimGraph {
     public:
-        CPlayer_ItemServices** pItemServices() { return Schema<CPlayer_ItemServices*>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_pItemServices); }
-        CPlayer_ObserverServices** pObserverServices() { return Schema<CPlayer_ObserverServices*>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_pObserverServices); }
-        DirectX::XMFLOAT3* vOldOrigin() { return Schema<DirectX::XMFLOAT3>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_vOldOrigin); }
+        CPlayer_ItemServices** m_pItemServices() { return Schema<CPlayer_ItemServices*>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_pItemServices); }
+        CPlayer_ObserverServices** m_pObserverServices() { return Schema<CPlayer_ObserverServices*>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_pObserverServices); }
+        DirectX::XMFLOAT3* m_vOldOrigin() { return Schema<DirectX::XMFLOAT3>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_vOldOrigin); }
         uint32_t* m_iHideHUD() { return Schema<uint32_t>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_iHideHUD); }
-        CPlayer_WeaponServices** pWeaponServices() { return Schema<CPlayer_WeaponServices*>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_pWeaponServices); }
+        CPlayer_WeaponServices** m_pWeaponServices() { return Schema<CPlayer_WeaponServices*>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_pWeaponServices); }
         CHandle<CBasePlayerController>* m_hController() { return Schema<CHandle<CBasePlayerController>>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_hController); }
+        GameTime_t* m_flDeathTime() { return Schema<GameTime_t>(this, cs2_dumper::schemas::client_dll::C_BasePlayerPawn::m_flDeathTime); }
 
         CHandle<C_BasePlayerWeapon> GetHandleActiveWeapon();
         CHandle<C_BaseEntity> GetHandleObserverTarget();
@@ -174,7 +175,7 @@ namespace CS2 {
     class C_CS2HudModelArms;
     class C_CSPlayerPawn :public C_CSPlayerPawnBase {
     public:
-        DirectX::XMFLOAT3* angEyeAngles() { return Schema<DirectX::XMFLOAT3>(this, cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_angEyeAngles); }
+        DirectX::XMFLOAT3* m_angEyeAngles() { return Schema<DirectX::XMFLOAT3>(this, cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_angEyeAngles); }
         EntitySpottedState_t* m_entitySpottedState() { return Schema<EntitySpottedState_t>(this, cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_entitySpottedState); }
         int32_t* m_ArmorValue() { return Schema<int32_t>(this, cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_ArmorValue); }
         bool* m_bPrevHelmet() { return Schema<bool>(this, cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_bPrevHelmet); }

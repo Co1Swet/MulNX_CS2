@@ -10,3 +10,4 @@
 #include "HookHealthAmmoCenter/HookHealthAmmoCenter.hpp"
 #include "HookDamageReport/HookDamageReport.hpp"
 #include "RewardFix/RewardFix.hpp"
+#include "DeathFix/DeathFix.hpp"

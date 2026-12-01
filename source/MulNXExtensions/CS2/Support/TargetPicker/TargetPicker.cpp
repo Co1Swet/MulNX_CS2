@@ -21,7 +21,7 @@ void TargetPicker::ProcessMsg(MulNX::Message& msg) {
             auto pPawn = this->CS2Entitys->TryGetObservingPawn();
             if (!pPawn)break;
             auto pos = pPawn->GetEyePos();
-            auto angle = MulNX::MRead(pPawn->angEyeAngles());
+            auto angle = MulNX::MRead(pPawn->m_angEyeAngles());
             this->SetTarget(oSteam64UID.value());
             this->AsyncCommand(std::format("spec_goto {} {} {} {} {}",
                 pos.x, pos.y, pos.z, angle.x, angle.y));
@@ -46,7 +46,7 @@ bool TargetPicker::UpdateTarget() {
         auto pPawn = this->CS2Entitys->TryGetObservingPawn();
         if (!pPawn)return false;
         auto pos = pPawn->GetEyePos();
-        auto angle = MulNX::MRead(pPawn->angEyeAngles());
+        auto angle = MulNX::MRead(pPawn->m_angEyeAngles());
         this->SetTarget(oSteam64UID.value());
         this->AsyncCommand(std::format("spec_goto {} {} {} {} {}",
             pos.x, pos.y, pos.z, angle.x, angle.y));

@@ -19,8 +19,8 @@ bool HookSpotVisible::Init() {
             try {
                 auto pOBing = this->CS2Entitys->TryGetObservingPawn();
                 if (!pOBing)return MulNX::Hook::Then::Continue;
-                auto teamOBing = MulNX::MRead(pOBing->iTeamNum());
-                auto team = MulNX::MRead(pPawn->iTeamNum());
+                auto teamOBing = MulNX::MRead(pOBing->m_iTeamNum());
+                auto team = MulNX::MRead(pPawn->m_iTeamNum());
                 if (teamOBing == team)return MulNX::Hook::Then::JmpUserSettedTarget;
             }
             catch (MulNX::Exception& e) {

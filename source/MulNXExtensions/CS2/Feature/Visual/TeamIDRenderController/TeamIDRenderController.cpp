@@ -44,9 +44,9 @@ MulNX::Hook::Then TeamIDRenderController::HandleForShowTeamID(CS2::C_CSPlayerPaw
     try {
         auto pOBPawn = this->CS2Entitys->TryGetObservingPawn();
         if (!pOBPawn)return MulNX::Hook::Then::Continue;
-        auto OBTeam = MulNX::MRead(pOBPawn->iTeamNum());
+        auto OBTeam = MulNX::MRead(pOBPawn->m_iTeamNum());
 
-        auto team = MulNX::MRead(pCSPlayerPawn->iTeamNum());
+        auto team = MulNX::MRead(pCSPlayerPawn->m_iTeamNum());
         if (team == OBTeam) {
             return MulNX::Hook::Then::Continue; // 继续按照旧有距离规则进行判断
         }

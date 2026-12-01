@@ -8,7 +8,7 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: true
+UISystem.ifDrawMid: false
 TaskSystem.showWindow: false
 Logger.showWindow: false
 Debugger.showWindow: false
@@ -133,6 +133,7 @@ HookHealthAmmoCenter.hideHudSpecplayerRoot: true
 HookHealthAmmoCenter.show_Hud_HA__stroke: true
 RewardFix.showWindow: false
 RewardFix.enable: true
+DeathFix.showWindow: false
 ViewModelController.showWindow: false
 SkinConfigger.showWindow: false
 SkinController.showWindow: false

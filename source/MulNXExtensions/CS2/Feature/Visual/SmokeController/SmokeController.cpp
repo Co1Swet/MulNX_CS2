@@ -180,7 +180,7 @@ void SmokeController::MySetSmokeProps(CS2::C_SmokeGrenadeProjectile* pSmoke) {
         }
 
         // 2. 队伍自定义颜色
-        auto team = *pThrower->iTeamNum();
+        auto team = *pThrower->m_iTeamNum();
         auto itTeam = this->teamColors.find(team);
         if (itTeam != this->teamColors.end()) {
             uint32_t c = itTeam->second;

@@ -240,7 +240,7 @@ void GlowController::HandleSetGlowColor(CS2::CGlowProperty* pGlowProperty, uint3
 
     // 检查队伍颜色
     if (pPlayerPawn) {
-        auto temp = MulNX::MRead(pPlayerPawn->iTeamNum());
+        auto temp = MulNX::MRead(pPlayerPawn->m_iTeamNum());
         if (temp == CS2::ui8TeamNum::T)team = CS2::ui8TeamNum::T;
         if (temp == CS2::ui8TeamNum::CT)team = CS2::ui8TeamNum::CT;
     }

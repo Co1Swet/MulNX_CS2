@@ -22,7 +22,7 @@ bool HookSpotStyle::Init() {
             auto pOBing = this->CS2Entitys->TryGetObservingPawn();
             if (!pOBing)return MulNX::Hook::Then::Continue;
             try {
-                auto OBingTeam = MulNX::MRead(pOBing->iTeamNum());
+                auto OBingTeam = MulNX::MRead(pOBing->m_iTeamNum());
                 if (OBingTeam == CS2::ui8TeamNum::CT && Enum == T) {
                     ctx->rbx = Enemy;
                 }

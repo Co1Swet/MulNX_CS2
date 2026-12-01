@@ -94,9 +94,9 @@ void SkinConfigger::Menu()const {
         if (!pCtrl)return;
         auto steamID = MulNX::MRead(pCtrl->m_steamID());
         auto playerName = MulNX::Memory::ReadString(pCtrl->m_iszPlayerName()).value_or("读取失败");
-        auto pWeaponSv = MulNX::MRead(pPawn->pWeaponServices());
+        auto pWeaponSv = MulNX::MRead(pPawn->m_pWeaponServices());
         if (!pWeaponSv)return;
-        auto hActive = MulNX::MRead(pWeaponSv->hActiveWeapon());
+        auto hActive = MulNX::MRead(pWeaponSv->m_hActiveWeapon());
         auto pWeapon = this->CS2Entitys->GetBaseEntityFromHandle(hActive)->As<CS2::C_CSWeaponBase>();
         if (!pWeapon)return;
         auto weaponName = pWeapon->GetName();

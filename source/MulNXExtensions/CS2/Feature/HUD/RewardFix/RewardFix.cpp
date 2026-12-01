@@ -16,7 +16,7 @@ bool RewardFix::Init() {
             .FindRegion(CS2::Signatures::Hud::Chat::Func_EmitChatMsgParams).Data();
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_death", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [this](MulNX::Message& msg) {
         try {
             if (!this->enable.load(std::memory_order_acquire))return;
             auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();

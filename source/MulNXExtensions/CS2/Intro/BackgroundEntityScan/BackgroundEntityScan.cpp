@@ -40,7 +40,7 @@ void BackgroundEntityScan::Main() {
         auto* pawn = this->CS2Entitys->GetBaseEntityFromHandle(hPawn)->As<CS2::C_CSPlayerPawn>();
         if (!pawn)continue;
 
-        auto team = MulNX::MRead(pawn->iTeamNum());
+        auto team = MulNX::MRead(pawn->m_iTeamNum());
         if (team != CS2::ui8TeamNum::T && team != CS2::ui8TeamNum::CT)continue;
         ++playerNum;
 
@@ -51,12 +51,12 @@ void BackgroundEntityScan::Main() {
         if (playerNum <= 10) {
             std::unique_lock lock(this->smutex);
             auto& CS2EBEntity = this->CS2EBGameData.Players[playerNum];
-            CS2EBEntity.Position = MulNX::MRead(pawn->vOldOrigin());
-            CS2EBEntity.EyePosition = MulNX::MRead(pawn->vOldOrigin()) + MulNX::MRead(pawn->vecViewOffset());
-            CS2EBEntity.Rotation = MulNX::MRead(pawn->angEyeAngles());
-            CS2EBEntity.HP = MulNX::MRead(pawn->iHealth());
+            CS2EBEntity.Position = MulNX::MRead(pawn->m_vOldOrigin());
+            CS2EBEntity.EyePosition = pawn->GetEyePos();
+            CS2EBEntity.Rotation = MulNX::MRead(pawn->m_angEyeAngles());
+            CS2EBEntity.HP = MulNX::MRead(pawn->m_iHealth());
             CS2EBEntity.Team = static_cast<int>(team);
-            CS2EBEntity.Alive = CS2EBEntity.HP;
+            CS2EBEntity.Alive = CS2EBEntity.HP > 0;
             CS2EBEntity.IndexInMap = playerNum;
         }
     }

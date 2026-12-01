@@ -53,7 +53,7 @@ bool AutoAim::HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, boo
         if (!hPawn.Valid()) return false;
         auto pPawn = this->CS2Entitys->GetBaseEntityFromHandle(hPawn)->As<CS2::C_CSPlayerPawn>();
         if (!pPawn) return false;
-        if (MulNX::MRead(pPawn->iHealth()) == 0) return false;
+        if (MulNX::MRead(pPawn->m_iHealth()) == 0) return false;
 
         DirectX::XMFLOAT3 currentCamPos = *viewSetup->pViewOrigin();
         auto pAngle = viewSetup->pViewAngles();

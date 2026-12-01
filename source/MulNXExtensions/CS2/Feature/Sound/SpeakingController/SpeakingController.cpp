@@ -87,8 +87,8 @@ bool SpeakingController::CheckState(int index, CS2::CCSPlayerController* control
     // 仅播放当前观战者同阵营玩家的语音
     auto curOBing = this->CS2Entitys->TryGetObservingPawn();
     if (!curOBing) return false;
-    auto OBingTeam = MulNX::MRead(curOBing->iTeamNum());
-    auto team = MulNX::MRead(controller->iTeamNum());
+    auto OBingTeam = MulNX::MRead(curOBing->m_iTeamNum());
+    auto team = MulNX::MRead(controller->m_iTeamNum());
     if (team != OBingTeam) return false;
     return true;
 }

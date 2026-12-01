@@ -33,7 +33,8 @@ namespace CS2 {
 }
 
 class HookGameEvents final :public CSModule<HookGameEvents> {
-    std::unique_ptr<MulNX::Hook> hkCGameEventManager_FireEvent{};
-    std::unique_ptr<MulNX::Hook> hkPos_CGameEventManager_FireEvents_AcquiredLock{};
+    std::unique_ptr<MulNX::Hook> hkPos_FireEventsClientSide_AcquiredLock = nullptr;
+    std::unique_ptr<MulNX::Hook> hkPos_FireEventsClientSide_BeforeNormalRelease = nullptr;
+    
     bool Init()override;
 };

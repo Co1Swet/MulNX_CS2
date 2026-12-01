@@ -41,20 +41,20 @@ bool CS2::C_BaseEntity::IsPlayerPawn() {
 }
 
 CS2::CHandle<CS2::C_BasePlayerWeapon> CS2::C_BasePlayerPawn::GetHandleActiveWeapon() {
-    auto* pWeaponServices = MulNX::MRead(this->pWeaponServices());
+    auto* pWeaponServices = MulNX::MRead(this->m_pWeaponServices());
     if (!pWeaponServices) return {};
-    auto hActiveWeapon = MulNX::MRead(pWeaponServices->hActiveWeapon());
+    auto hActiveWeapon = MulNX::MRead(pWeaponServices->m_hActiveWeapon());
     return hActiveWeapon;
 }
 
 CS2::CHandle<CS2::C_BaseEntity> CS2::C_BasePlayerPawn::GetHandleObserverTarget() {
-    auto* pObserverServices = MulNX::MRead(this->pObserverServices());
+    auto* pObserverServices = MulNX::MRead(this->m_pObserverServices());
     if (!pObserverServices) return{};
-    auto hObserverTarget = MulNX::MRead(pObserverServices->hObserverTarget());
+    auto hObserverTarget = MulNX::MRead(pObserverServices->m_hObserverTarget());
     return hObserverTarget;
 }
 DirectX::XMFLOAT3 CS2::C_BasePlayerPawn::GetEyePos() {
-    auto offset = MulNX::MRead(this->vecViewOffset());
-    auto pos = MulNX::MRead(this->vOldOrigin());
+    auto offset = MulNX::MRead(this->m_vecViewOffset());
+    auto pos = MulNX::MRead(this->m_vOldOrigin());
     return pos + offset;
 }

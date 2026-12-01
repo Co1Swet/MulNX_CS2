@@ -112,6 +112,7 @@ void StartImpl(HMODULE& hModule) {
         .CreateModule<FlashRenderController>()
         .CreateModule<HookHealthAmmoCenter>()
         .CreateModule<RewardFix>()
+        .CreateModule<DeathFix>()
 
         // CS2 模型相关模块
         .CreateModule<ViewModelController>()

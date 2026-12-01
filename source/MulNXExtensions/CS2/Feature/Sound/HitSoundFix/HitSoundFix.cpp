@@ -10,7 +10,7 @@ bool HitSoundFix::Init() {
         this->EmitHurtFeedbackSound = std::bit_cast<EmitHurtFeedbackSound_t>(pFunc.Data());
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_hurt", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [this](MulNX::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         try {
             this->HandleOnPlayerHurt(pEvent);
@@ -20,7 +20,7 @@ bool HitSoundFix::Init() {
         }
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_death", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [this](MulNX::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         try {
             this->HandleOnPlayerDeath(pEvent);
@@ -47,7 +47,7 @@ void HitSoundFix::HandleOnPlayerHurt(CS2::CGameEvent* event) {
     if (pOBingPawn != pAttackerPawn)return;
 
     auto pVictimPawn = event->GetPlayerPawn(userid);
-    auto pCCSPlayer_ItemServices = static_cast<CS2::CCSPlayer_ItemServices*>(MulNX::MRead(pVictimPawn->pItemServices()));
+    auto pCCSPlayer_ItemServices = static_cast<CS2::CCSPlayer_ItemServices*>(MulNX::MRead(pVictimPawn->m_pItemServices()));
 
     auto hitgroupValue = event->GetInt(hitgroup);
     bool hasHelmet = MulNX::MRead(pVictimPawn->m_bPrevHelmet());
@@ -95,7 +95,7 @@ void HitSoundFix::HandleOnPlayerDeath(CS2::CGameEvent* event) {
     if (pOBingPawn != pAttackerPawn)return;
 
     auto pVictimPawn = event->GetPlayerPawn(userid);
-    auto pCCSPlayer_ItemServices = static_cast<CS2::CCSPlayer_ItemServices*>(MulNX::MRead(pVictimPawn->pItemServices()));
+    auto pCCSPlayer_ItemServices = static_cast<CS2::CCSPlayer_ItemServices*>(MulNX::MRead(pVictimPawn->m_pItemServices()));
 
     auto hitgroupValue = event->GetInt(hitgroup);
     bool hasHelmet = MulNX::MRead(pVictimPawn->m_bPrevHelmet());

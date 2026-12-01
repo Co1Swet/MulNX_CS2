@@ -11,10 +11,10 @@ void ESPBox::Draw() {
         auto hPawn = MulNX::MRead(pCtrl->m_hPlayerPawn());
         auto pPawn = this->CS2Entitys->GetBaseEntityFromHandle(hPawn)->As<CS2::C_CSPlayerPawn>();
         if (!pPawn)continue;
-        if (!MulNX::MRead(pPawn->iHealth()))continue;
+        if (!MulNX::MRead(pPawn->m_iHealth()))continue;
 
-        auto pos3D = MulNX::MRead(pPawn->vOldOrigin());
-        auto eyePos3D = pos3D + MulNX::MRead(pPawn->vecViewOffset());
+        auto pos3D = MulNX::MRead(pPawn->m_vOldOrigin());
+        auto eyePos3D = pos3D + MulNX::MRead(pPawn->m_vecViewOffset());
 
         DirectX::XMFLOAT2 eyePos2D{};
         DirectX::XMFLOAT2 originPos2D{};

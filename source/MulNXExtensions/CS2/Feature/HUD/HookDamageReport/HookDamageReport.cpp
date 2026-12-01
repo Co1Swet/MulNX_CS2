@@ -136,7 +136,7 @@ void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController
     auto& pool = CFakeDamageRecordPool::Get();
     pool.Clear();
 
-    auto observedTeam = MulNX::MRead(pObservedController->iTeamNum());
+    auto observedTeam = MulNX::MRead(pObservedController->m_iTeamNum());
     auto observedSteamId = MulNX::MRead(pObservedController->m_steamID());
     auto round = this->CS2->client.dwGameRules()->m_nRoundStartCount;
 
@@ -166,7 +166,7 @@ void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController
     for (const auto& [enemyId, agg] : gaveAgg) {
         auto* pEnemy = this->CS2Entitys->FindControllerBySteam64UID(enemyId);
         if (!pEnemy) continue;
-        if (MulNX::MRead(pEnemy->iTeamNum()) == observedTeam) continue;
+        if (MulNX::MRead(pEnemy->m_iTeamNum()) == observedTeam) continue;
         auto hEnemy = this->CS2Entitys->TryGetControllerHandle(pEnemy).value_or(CS2::CHandleBase());
         if (!hEnemy.Valid()) continue;
 
@@ -176,7 +176,7 @@ void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController
     for (const auto& [enemyId, agg] : tookAgg) {
         auto* pEnemy = this->CS2Entitys->FindControllerBySteam64UID(enemyId);
         if (!pEnemy) continue;
-        if (MulNX::MRead(pEnemy->iTeamNum()) == observedTeam) continue;
+        if (MulNX::MRead(pEnemy->m_iTeamNum()) == observedTeam) continue;
         auto hEnemy = this->CS2Entitys->TryGetControllerHandle(pEnemy).value_or(CS2::CHandleBase());
         if (!hEnemy.Valid()) continue;
 

@@ -11,8 +11,8 @@
 void CS2Test::UI() {
     auto pLocalPawn = this->CS2Entitys->GetLocalPlayerPawnEx();
     if (!pLocalPawn)return;
-    auto observerService = MulNX::MRead(pLocalPawn->pObserverServices());
-    auto pMode = observerService->iObserverMode();
+    auto observerService = MulNX::MRead(pLocalPawn->m_pObserverServices());
+    auto pMode = observerService->m_iObserverMode();
     auto pLocalController = this->CS2->client.dwLocalPlayerController();
     auto pDamageServices = MulNX::MRead(pLocalController->m_pDamageServices());
     auto pSize = &pDamageServices->m_DamageList.m_nSize;
@@ -49,47 +49,6 @@ bool CS2Test::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
         static MulNX::Memory::Pattern testP("F3 ?? ?? ?? ?? 8B 52 ?? E8 ?? ?? ?? ?? 48 8D ?? ?? 48 8D ?? ?? E8 ?? ?? ?? ?? 80 BE");
         auto t = this->CS2->client.GetTextRegion().FindRegion(testP).Data();
-
-        static auto hook = MulNX::Hook::Create((uint8_t*)t, [this](MulNX::Hook* hk, RegContext* ctx) {
-            auto f = ctx->xmm0.m128_f32[0];
-            ctx->xmm0.m128_f32[0] = this->CS2->CSGlobalVars->curtime - 0.2;
-            return MulNX::Hook::Then::Continue;
-            }, true) | value_or_throw;
-        hook->Attach();
-
-        static MulNX::Memory::Pattern testP2("48 8B F0 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 80 79 ?? 00 74 ?? C7 04 3B");
-        auto t2 = this->CS2->client.GetTextRegion().FindRegion(testP2).Data();
-
-        static auto hook2 = MulNX::Hook::Create((uint8_t*)t2, [this](MulNX::Hook* hk, RegContext* ctx) {
-            ctx->rax = (uint64_t)this->CS2Entitys->TryGetObservingPawn();
-            return MulNX::Hook::Then::Continue;
-            }, true) | value_or_throw;
-        hook2->Attach();
-
-        auto tp = this->CS2->client.GetBaseAddress() + 0xE89E4C;
-        static auto hookp = MulNX::Hook::Create((uint8_t*)tp, [this](MulNX::Hook* hk, RegContext* ctx) {
-            ctx->rsi = (uint64_t)this->CS2Entitys->TryGetObservingPawn();
-            return MulNX::Hook::Then::Continue;
-            }, true) | value_or_throw;
-        hookp->Attach();
-
-        auto tp2 = this->CS2->client.GetBaseAddress() + 0xE8A890;
-        static auto hookp2 = MulNX::Hook::Create((uint8_t*)tp2, [this](MulNX::Hook* hk, RegContext* ctx) {
-            ctx->rax = (uint64_t)this->CS2Entitys->TryGetObservingPawn();
-            return MulNX::Hook::Then::Continue;
-            }, true) | value_or_throw;
-        hookp2->Attach();
-
-        auto tp3 = this->CS2->client.GetBaseAddress() + 0xE8C11B;
-        static auto hookp3 = MulNX::Hook::Create((uint8_t*)tp3, [this](MulNX::Hook* hk, RegContext* ctx) {
-            ctx->rax = (uint64_t)this->CS2Entitys->TryGetObservingPawn();
-            return MulNX::Hook::Then::Continue;
-            }, true) | value_or_throw;
-        hookp3->Attach();
-
-        
-        
-
 
         // auto t = this->CS2->client.GetBaseAddress() + 0xEC0DC0;
         // static auto hook = MulNX::Hook::Create((uint8_t*)t, [this](MulNX::Hook* hk, RegContext* ctx) {

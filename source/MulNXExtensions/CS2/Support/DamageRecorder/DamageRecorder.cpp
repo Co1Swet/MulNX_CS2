@@ -4,7 +4,7 @@
 #include <Game/StaticWeapons/StaticWeapons.hpp>
 
 bool DamageRecorder::Init() {
-    this->SubscribeSync("Hook/FireEventClientSide/player_hurt", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [this](MulNX::Message& msg) {
         try {
             this->HandleOnPlayerHurt(msg);
         }

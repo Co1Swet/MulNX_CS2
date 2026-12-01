@@ -37,7 +37,7 @@ std::optional<std::pair<CS2::CCSPlayerController*, CS2::C_CSPlayerPawn*>> Client
         auto* pawn = this->GetBaseEntityFromHandle(hPawn)->As<CS2::C_CSPlayerPawn>();
         if (!pawn)return std::nullopt;
 
-        auto team = MulNX::MRead(pawn->iTeamNum());
+        auto team = MulNX::MRead(pawn->m_iTeamNum());
         if (team != CS2::ui8TeamNum::T && team != CS2::ui8TeamNum::CT)return std::nullopt;
 
         return std::make_optional(std::make_pair(controller, pawn));

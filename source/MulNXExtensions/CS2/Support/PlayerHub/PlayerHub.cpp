@@ -34,7 +34,7 @@ VOID PlayerHub::Window(MulNX::UICoordinator* uico) {
 
         ++playerNum;
         std::string displayName = std::format("玩家 {} (SteamID: {})", playerNum, SteamID);
-        auto teamNum = MulNX::MRead(playerController->iTeamNum());
+        auto teamNum = MulNX::MRead(playerController->m_iTeamNum());
 
         if (teamNum == CS2::ui8TeamNum::CT) {
             ctPlayers.push_back({ SteamID, displayName, playerController, teamNum });

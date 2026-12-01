@@ -5,10 +5,13 @@ namespace CS2::Signatures {
     namespace Memory {
         inline constexpr MulNX::Memory::Pattern engine2_Free("48 8B 05 ?? ?? ?? ?? 48 8B D1 48 8B 08 48 8B 01 48 FF 60 18");
     }
+    namespace GameEvent {
+        inline constexpr MulNX::Memory::Pattern Pos_FireEventsClientSide_AcquiredLock("C7 44 24 ?? 00 00 00 00 33 D2 48 8B CE");
+        inline constexpr MulNX::Memory::Pattern Pos_FireEventsClientSide_BeforeNormalRelease("FF 50 50 48 8B 7C 24 60 B8 FF FF 00 00 66 01 43 04 75 1E C7");
+    }
     namespace Utils {
         inline constexpr MulNX::Memory::Pattern CSHashString("48 83 EC 28 45 8B D0 4C 8B C9 48 83 FA 04 0F 82 ?? ?? ?? ?? 0F B6 09 48 89 5C 24 20 8D 41 BF 3C 19 77 03 80 C1 20");
         inline constexpr MulNX::Memory::Pattern CUtlString_Assign("48 89 5C 24 10 57 48 83 EC 20 48 8B 41 18 49 8B F8 48 8B D9 4C 3B C0 77 34");
-        inline constexpr MulNX::Memory::Pattern Pos_CGameEventManager_FireEvents_AcquiredLock("C7 44 24 ?? 00 00 00 00 33 D2 48 8B CE");
         inline constexpr MulNX::Memory::Pattern SetGlowColor("40 53 48 83 EC 20 48 8B D9 48 83 C1 40 39 11 74 02 89 11 E8 ?? ?? ?? ?? 48 8B 4B 18 48 85 C9");
         inline constexpr MulNX::Memory::Pattern GetDecoratedPlayerName("48 8B 01 FF 50 10 48 8B ?? 48 85 C0 0F 84 ?? ?? ?? ?? 80 38 00");
     }
@@ -72,6 +75,13 @@ namespace CS2::Signatures {
         inline constexpr MulNX::Memory::Pattern Pos_CheckFor_HUD__spectating_target("49 8B 86 ?? ?? 00 00 44 0F B6 C2");
         namespace Chat {
             inline constexpr MulNX::Memory::Pattern Func_EmitChatMsgParams("48 89 4C 24 08 55 41 55 41 56 48 8D AC 24 ?? ?? ?? ?? B8 ?? ?? ?? ?? E8");
+        }
+        namespace DeathPanel {
+            inline constexpr MulNX::Memory::Pattern Pos_DeathPostProcess_GetPlayerPawn("48 8B F0 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 80 79 ?? 00 74 ?? C7 04 3B");
+            inline constexpr MulNX::Memory::Pattern Pos_FillInfo_GetPlayerPawn("48 85 F6 0F 84 ?? ?? ?? ?? 48 39 ?? ?? ?? ?? ?? 0F 85 ?? ?? ?? ?? 44");
+            inline constexpr MulNX::Memory::Pattern Pos_SetShow_GetPlayerPawn("4C 8B F0 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 00 49 8B CE FF 90 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 49 8B 06");
+            inline constexpr MulNX::Memory::Pattern Pos_OnThink_GetPlayerPawn("48 8B F8 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 00 48 8B CF FF 90 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 48 8B 57 ?? 48");
+            inline constexpr MulNX::Memory::Pattern Func_ShowDeathPanel("40 57 41 56 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 8B F9");
         }
     }
     namespace ViewModel {

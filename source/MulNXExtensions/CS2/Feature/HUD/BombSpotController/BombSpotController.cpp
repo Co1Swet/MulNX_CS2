@@ -14,7 +14,7 @@ bool BombSpotController::Init() {
             auto pOBing = this->CS2Entitys->TryGetObservingPawn();
             if (!pOBing)return MulNX::Hook::Then::Continue;
             try {
-                if (MulNX::MRead(pOBing->iTeamNum()) == CS2::ui8TeamNum::CT) {
+                if (MulNX::MRead(pOBing->m_iTeamNum()) == CS2::ui8TeamNum::CT) {
                     *(int*)ctx->rdx = IM_COL32(255, 0, 0, 255);// -16776961 red
                 }
             }

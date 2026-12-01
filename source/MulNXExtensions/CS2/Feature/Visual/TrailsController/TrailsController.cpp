@@ -149,7 +149,7 @@ std::optional<TrailsController::ParticleColor> TrailsController::FindColor(CS2::
             return it->second;   // 直接使用 0-255 范围的颜色
         }
     }
-    auto team = MulNX::MRead(pPawn->iTeamNum());
+    auto team = MulNX::MRead(pPawn->m_iTeamNum());
     return (team == CS2::ui8TeamNum::T) ? this->TColor : this->CTColor;
 }
 

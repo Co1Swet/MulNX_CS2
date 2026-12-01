@@ -4,7 +4,7 @@
 #include <nlohmann/json.hpp>
 
 bool HSI::Init() {
-    this->SubscribeSync("Hook/FireEventClientSide/player_death", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [this](MulNX::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         this->OnDeathEvent(pEvent);
         });
