@@ -34,6 +34,7 @@ namespace MulNX {
             Region FindFuncStart();
 
             uint8_t* TryGetCallTarget();
+            uint8_t* TryGetLeaTarget()const;   // Win64: LEA reg, [rip + disp32]
         };
     }
 }

@@ -9,5 +9,6 @@ add_library(CS2Support STATIC
     ImGuiBinder/ImGuiBinder.cpp
     DamageRecorder/DamageRecorder.cpp
     ClientPanorama/ClientPanorama.cpp
+    SpatialProbeService/SpatialProbeService.cpp
 )
 target_link_libraries(CS2Support PUBLIC CS2Mirror)

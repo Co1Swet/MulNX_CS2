@@ -100,3 +100,19 @@ uint8_t* MulNX::Memory::Region::TryGetCallTarget() {
     return reinterpret_cast<uint8_t*>(
         static_cast<int64_t>(this->Base) + 5 + rel);
 }
+uint8_t* MulNX::Memory::Region::TryGetLeaTarget()const {
+    if (!this->IsValid()) return nullptr;
+    if (this->Size < 6) return nullptr;
+    const uint8_t* p = this->Begin();
+    size_t i = 0;
+    if ((p[i] & 0xF0) == 0x40) ++i;
+    if (i + 2 > this->Size || p[i] != 0x8D) return nullptr;
+    const uint8_t modrm = p[i + 1];
+    if ((modrm & 0xC7) != 0x05) return nullptr;
+    const size_t dispOff = i + 2;
+    if (dispOff + 4 > this->Size) return nullptr;
+    int32_t rel = 0;
+    std::memcpy(&rel, p + dispOff, sizeof(rel));
+    const uint8_t* next = p + dispOff + 4;
+    return const_cast<uint8_t*>(next + rel);
+}

@@ -9,3 +9,4 @@
 #include "ImGuiBinder/ImGuiBinder.hpp"
 #include "ClientPanorama/ClientPanorama.hpp"
 #include "DamageRecorder/DamageRecorder.hpp"
+#include "SpatialProbeService/SpatialProbeService.hpp"

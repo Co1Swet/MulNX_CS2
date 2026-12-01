@@ -66,6 +66,7 @@ void StartImpl(HMODULE& hModule) {
         .CreateModule<NameController>()
         .CreateModule<PlayerHub>()
         .CreateModule<FileInjector>()
+        .CreateModule<SpatialProbeService>()
 
         // CS2 低优先级视角控制模块
         .CreateModule<FreeCameraController>()

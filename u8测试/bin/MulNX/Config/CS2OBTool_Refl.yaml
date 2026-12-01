@@ -8,7 +8,7 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: false
+UISystem.ifDrawMid: true
 TaskSystem.showWindow: false
 Logger.showWindow: false
 Debugger.showWindow: false
@@ -65,7 +65,7 @@ CameraSystem.showWindow: false
 CamDrawer.showWindow: false
 CamPackManager.showWindow: false
 CamPackManager.shortcutEnable: true
-CampathManager.showWindow: false
+CampathManager.showWindow: true
 CampathManager.drawTargetCam: true
 CamMacroManager.showWindow: false
 CamMacroManager.shortcutEnable: true
