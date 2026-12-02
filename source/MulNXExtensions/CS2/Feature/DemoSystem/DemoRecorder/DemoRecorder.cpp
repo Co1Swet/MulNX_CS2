@@ -101,6 +101,7 @@ void DemoRecorder::Window()const {
 }
 
 bool DemoRecorder::Init() {
+    this->pRecordingScheduler = this->FindModule<RecordingScheduler>();
     this->dirOutput = this->Path()->PathGetForShared("Output");
     (*this)
         .SubscribeAsync("Demo/Pass/Commit")
@@ -108,7 +109,7 @@ bool DemoRecorder::Init() {
         .SubscribeAsync("Demo/Pass/Clear")
         .SubscribeAsync("Demo/Pass/Stop")
         .SubscribeAsync("Demo/Pass/SetOutput")
-        .SubscribeAsync("Demo/GotoTick/Complete")
+        .SubscribeAsyncEx<bool>("Record/Unit/State")
         ;
 
     this->Main().Fire();

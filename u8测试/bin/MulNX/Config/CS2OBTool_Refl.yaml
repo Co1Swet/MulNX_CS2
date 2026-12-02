@@ -8,7 +8,7 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: true
+UISystem.ifDrawMid: false
 TaskSystem.showWindow: false
 Logger.showWindow: false
 Debugger.showWindow: false
@@ -66,7 +66,7 @@ CameraSystem.showWindow: false
 CamDrawer.showWindow: false
 CamPackManager.showWindow: false
 CamPackManager.shortcutEnable: true
-CampathManager.showWindow: true
+CampathManager.showWindow: false
 CampathManager.drawTargetCam: true
 CamMacroManager.showWindow: false
 CamMacroManager.shortcutEnable: true
@@ -154,7 +154,7 @@ SpeakingController.onlyCurOBingSameTeam: false
 HitSoundFix.showWindow: false
 SoundCircleFix.showWindow: false
 SoundCircleFix.enable: true
-DemoSystem.showWindow: false
+DemoSystem.showWindow: true
 DemoFiles.showWindow: false
 DemoAnalyzer.showWindow: false
 DemoJSONReader.showWindow: false
@@ -245,4 +245,5 @@ AdTimeFix.showWindow: false
 PlayProtect.showWindow: false
 PlayProtect.preventEndOfMatch: true
 PlayProtect.forceDemoPauseAtEnd: true
+RecordingScheduler.showWindow: false
 UIDocker.showWindow: false

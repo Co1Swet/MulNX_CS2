@@ -4,3 +4,4 @@
 #include "RecordFileRedirect/RecordFileRedirect.hpp"
 #include "AdTimeFix/AdTimeFix.hpp"
 #include "PlayProtect/PlayProtect.hpp"
+#include "RecordingScheduler/RecordingScheduler.hpp"

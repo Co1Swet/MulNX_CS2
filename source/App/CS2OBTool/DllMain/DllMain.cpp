@@ -202,6 +202,7 @@ void StartImpl(HMODULE& hModule) {
         .CreateModule<AdvancedRecord>()
         .CreateModule<AdTimeFix>()
         .CreateModule<PlayProtect>()
+        .CreateModule<RecordingScheduler>()
 
         .CreateModule<UIDocker>()
         ;

@@ -1,6 +1,56 @@
 #include "DemoRecorder.hpp"
 #include <Support/TimeController/TimeController.hpp>
 
+MulNX::CoTask DemoRecorder::Main() {
+    while (true) {
+        co_await this->WaitUntil([&]()->bool { return this->moduleActive.load(std::memory_order_acquire); });
+        while (this->moduleActive.load(std::memory_order_acquire)) {
+            co_await this->OnLoop();
+        }
+    }
+}
+MulNX::CoTask DemoRecorder::OnLoop() {
+    std::optional<std::pair<std::shared_ptr<const Demo::Record::Pass>, size_t>> o = std::nullopt;
+    co_await this->GoNextTask(o);
+    if (!o.has_value()) {
+        this->LogWarning("没有更多的录制任务，模块将自动关闭");
+        this->moduleActive.store(false, std::memory_order_release);
+        co_return;
+    }
+    const auto& [pass, index] = *o;
+    const auto& rTask = pass->rTasks.at(index);
+    fs::path outputDir{};
+    {
+        std::shared_lock lock(this->smutex);
+        outputDir = this->dirOutput / this->subOutput;
+    }
+    MulNX::Message msg("Demo/Record/Task/End"_hash);
+    auto&& [recordSucc, pPass, iIndex, drop, pOutputDir] =
+        msg.Access<bool, const Demo::Record::Pass*, size_t, bool, const fs::path*>();
+    recordSucc = false;
+    pPass = pass.get();
+    iIndex = index;
+    drop = false;
+    pOutputDir = &outputDir;
+
+    // 检验窗口安全
+    if (rTask.tickStart < 151) {
+        this->LogError(std::format("错误的录制窗口起点：{} ，已丢弃：{}", rTask.tickStart, rTask.desc));
+        drop = true;
+        this->PublishSync(msg);
+        co_return;
+    }
+    this->LogInfo("进行新片段录制");
+
+    try {
+        co_await this->RecordOne(rTask, recordSucc, outputDir);
+    }
+    catch (const std::exception& e) {
+        this->LogError(std::format("录制过程中出现异常 {} ，已丢弃一个片段：{}", e.what(), rTask.desc));
+    }
+    this->PublishSync(msg);
+}
+
 MulNX::CoTask DemoRecorder::EnsurePassChange() {
     std::shared_ptr<Demo::Record::Pass> tryPass = nullptr;
     {
@@ -103,5 +153,37 @@ MulNX::CoTask DemoRecorder::GoNextTask(std::optional<std::pair<std::shared_ptr<c
         this->currentPass.store(nullptr, std::memory_order_release);
         this->indexTask.store(-1, std::memory_order_release);
         curPass = nullptr;
+    }
+}
+
+MulNX::CoTask DemoRecorder::RecordOne(const Demo::Record::Task& rTask, bool& recordSucc, const fs::path& outputDir)const {
+    auto [unit, rUnit] = MulNX::Message::Create<MulNX::NetExt>("Record/Unit/Request"_hash);
+    auto&& [startTick, endTick, uid] = unit.Access<int, int, Steam64UID>();
+
+    startTick = rTask.tickStart;
+    endTick = rTask.tickEnd;
+    uid = rTask.uid;
+
+    rUnit->str1 = outputDir.string();
+    rUnit->str2 = rTask.fileNameNoExt;
+    rUnit->str3 = {};
+
+    co_await this->WaitUntil([&]() {
+        return !this->pRecordingScheduler->IsBusy();
+        });
+    this->PublishAsync(std::move(unit));
+
+    while(true) {
+        MulNX::Message* pState = nullptr;
+        co_await this->WaitMsgForever("Record/Unit/State"_hash, pState);
+        auto pExt = pState->asp.get<MulNX::NetExt>();
+        if(!pExt) {
+            this->LogError("Record/Unit/State消息缺少NetExt");
+            continue;
+        }
+        if(pExt->str1 != outputDir.string() || pExt->str2 != rTask.fileNameNoExt)continue;
+        auto&& [succ] = pState->Access<bool>();
+        recordSucc = succ;
+        co_return;
     }
 }

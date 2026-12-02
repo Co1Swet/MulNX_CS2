@@ -1,7 +1,7 @@
-#include "DemoRecorder.hpp"
+#include "RecordingScheduler.hpp"
 #include <Support/TimeController/TimeController.hpp>
 
-MulNX::CoTask DemoRecorder::CoSetOBTarget(bool& ok, Steam64UID target)const {
+MulNX::CoTask RecordingScheduler::CoSetOBTarget(bool& ok, Steam64UID target)const {
     ok = false;
     // 设置观战目标
     for (int i = 0;i < 3;++i) {
@@ -23,40 +23,65 @@ MulNX::CoTask DemoRecorder::CoSetOBTarget(bool& ok, Steam64UID target)const {
     }
 }
 
-MulNX::CoTask DemoRecorder::PreEnterPlayer(bool& ok, const Demo::Record::Task& rTask)const {
-    co_await this->CoSetOBTarget(ok, rTask.uid);
+MulNX::CoTask RecordingScheduler::RecordPOVUnit(const RecordUnit& unit, bool& recordSucc)const {
+    bool ok = false;
+    co_await this->BasePrepare(unit, ok);
+    if (!ok) {
+        this->LogError(std::format("录制预准备失败，丢弃片段：{}", unit.fileNameNoExt));
+        co_return;
+    }
+    co_await this->CoSetOBTarget(ok, unit.uid);
     if (!ok) {
         this->LogError("多次尝试设置观战失败！丢弃一个片段");
         co_return;
     }
-    this->LogInfo(std::format("已经设置观战目标：{}", rTask.uid));
-}
-
-MulNX::CoTask DemoRecorder::OnRecordingPlayer(const Demo::Record::Task& curRecordTask, bool& recordSucc)const {
+    this->LogInfo(std::format("已经设置观战目标：{}", unit.uid));
+    co_await this->BaseBegin(unit, ok);
+    if (!ok) {
+        this->LogError(std::format("录制预开始失败，丢弃片段：{}", unit.fileNameNoExt));
+        co_return;
+    }
+    auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Media/Record/Start"_hash);
+    // str1为绝对文件夹路径，str2为无扩展的文件名
+    rp->str1 = unit.outputDir.string();
+    rp->str2 = unit.fileNameNoExt;
+    this->PublishAsync(std::move(msg));
+    auto StopRecord = scope_exit([&]() {
+        // 停止录制
+        this->PublishAsync("Media/Record/Stop"_hash);
+        if (recordSucc) {
+            this->LogSucc(std::format("{} 录制正常结束", unit.fileNameNoExt));
+        }
+        else {
+            this->LogError(std::format("{} 录制异常结束", unit.fileNameNoExt));
+        }
+        });
+    
+    // 输出提示信息
+    this->LogSucc(std::format("已经请求录制玩家第一人称POV：{}", unit.fileNameNoExt));
     std::optional<int> observingMismatchSinceTick;
     co_await this->WaitUntil([&] {
-        return !this->OnRecordingPlayer(curRecordTask, recordSucc, observingMismatchSinceTick);
+        return !this->OnRecordingPlayer(unit, recordSucc, observingMismatchSinceTick);
         });
 }
 
-// 返回true以表示保持录制状态，返回false以表示录制结束
-bool DemoRecorder::OnRecordingPlayer(const Demo::Record::Task& curRecordTask, bool& recordSucc,
+bool RecordingScheduler::OnRecordingPlayer(const RecordUnit& unit, bool& recordSucc,
     std::optional<int>& observingMismatchSinceTick)const {
     
     const int curTick = this->CS2Time->GetDemoTick();
-    if (curRecordTask.uid != 0) {
+    if (unit.uid != 0) {
         auto obUID = this->CS2Entitys->TryGetObservingSteam64UID();
-        if (!obUID || *obUID != curRecordTask.uid) {
+        if (!obUID || *obUID != unit.uid) {
             constexpr int mismatchTimeoutTicks = 2.25f * 64;
             if (!observingMismatchSinceTick) {
                 observingMismatchSinceTick = curTick;
                 this->LogWarning(std::format("当前观战目标={}，意外地不等于录制目标={}，等待目标恢复（超时{} tick）",
-                    obUID ? std::to_string(*obUID) : "无", curRecordTask.uid, mismatchTimeoutTicks));
+                    obUID ? std::to_string(*obUID) : "无", unit.uid, mismatchTimeoutTicks));
             }
             else if (curTick - *observingMismatchSinceTick >= mismatchTimeoutTicks) {
                 this->LogError(std::format("当前观战目标持续不等于录制目标超过{} tick，当前目标={}，录制目标={}，结束当前片段录制",
                     mismatchTimeoutTicks,
-                    obUID ? std::to_string(*obUID) : "无", curRecordTask.uid));
+                    obUID ? std::to_string(*obUID) : "无", unit.uid));
                 return false;
             }
         }
@@ -64,6 +89,5 @@ bool DemoRecorder::OnRecordingPlayer(const Demo::Record::Task& curRecordTask, bo
             observingMismatchSinceTick.reset();
         }
     }
-
-    return this->BaseRecordingCheck(curRecordTask, recordSucc);
+    return this->BaseKeepRecordCheck(unit, recordSucc);
 }

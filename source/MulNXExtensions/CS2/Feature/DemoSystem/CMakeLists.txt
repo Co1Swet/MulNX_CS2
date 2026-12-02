@@ -7,8 +7,6 @@ add_library(DemoSystem STATIC
     RecordTaskConfiger/RecordTaskConfiger.cpp
 
     DemoRecorder/DemoRecorder.cpp
-    DemoRecorder/TaskDoing.cpp
-    DemoRecorder/TaskPicking.cpp
 
     DemRecordPassManager/DemRecordPassManager.cpp
     DemRecordPassManager/DemMergePass/DemMergePass.cpp
@@ -25,7 +23,7 @@ add_library(DemoSystem STATIC
     RecordMaking/DemoRecordMaker/DemoRecordMaker.cpp
     RecordMaking/AutoRecordRule/AutoRecordRule.cpp
     RecordMaking/PassRecordMaker/PassRecordMaker.cpp
-    DemoRecorder/ImplPlayerRecord.cpp
+    DemoRecorder/DemoRecording.cpp
 )
 
 target_link_libraries(DemoSystem PUBLIC
