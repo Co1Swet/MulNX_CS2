@@ -59,6 +59,7 @@ TimeController.showWindow: false
 NameController.showWindow: false
 PlayerHub.showWindow: false
 FileInjector.showWindow: false
+SpatialProbeService.showWindow: false
 FreeCameraController.showWindow: false
 FreeCameraController.moveSpeed: 280.572
 CameraSystem.showWindow: false

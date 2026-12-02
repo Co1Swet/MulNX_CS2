@@ -1,5 +1,7 @@
 #pragma once
 #include <MulNX/Common/FixedString.hpp>
+#include <magic_enum/magic_enum.hpp>
+#include <stdexcept>
 
 namespace MulNX {
     class IReflVar {
@@ -45,6 +47,25 @@ namespace MulNX {
                 out = tmp;
                 return true;
             }
+        }
+    };
+
+    template <typename T>
+        requires std::is_enum_v<T>
+    struct ReflCodec<T> {
+        static std::string ToString(T value) {
+            const auto name = magic_enum::enum_name(value);
+            if (name.empty()) {
+                throw std::invalid_argument("Cannot serialize an enum value without a reflected name");
+            }
+            return std::string(name);
+        }
+
+        static bool FromString(std::string_view str, T& out) {
+            const auto value = magic_enum::enum_cast<T>(str);
+            if (!value) return false;
+            out = *value;
+            return true;
         }
     };
 
@@ -157,6 +178,10 @@ namespace MulNX {
 
 #define MulReflFloat(name, defaultValue) \
     std::atomic<float> name{defaultValue}; \
+    MulNX::RegisterVar<#name> _mulrefl_##name##_register{this, &this->name};
+
+#define MulReflEnum(name, defaultValue) \
+    std::atomic<decltype(defaultValue)> name{defaultValue}; \
     MulNX::RegisterVar<#name> _mulrefl_##name##_register{this, &this->name};
 
 #define MulReflStr(name, defaultValue) \

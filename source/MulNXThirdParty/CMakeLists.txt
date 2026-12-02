@@ -14,6 +14,13 @@ add_library(MulNXThirdParty
     hlae/binutils.cpp
 )
 
+add_library(magic_enum INTERFACE)
+add_library(magic_enum::magic_enum ALIAS magic_enum)
+target_compile_features(magic_enum INTERFACE cxx_std_17)
+target_include_directories(magic_enum INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/magic_enum/include
+)
+
 include(GenerateExportHeader)
 add_library(miniz STATIC
     miniz/miniz.c
@@ -45,6 +52,7 @@ set(AV_ENABLE_SHARED OFF CACHE BOOL "Disable shared" FORCE)
 add_subdirectory("avcpp-3.0.1")
 
 target_link_libraries(MulNXThirdParty PUBLIC
+    magic_enum::magic_enum
     nlohmann_json::nlohmann_json
     yaml-cpp::yaml-cpp
     Zydis::Zydis
