@@ -25,11 +25,8 @@ std::vector<DirectX::XMFLOAT3> SpatialProbeService::GetPathfindNodePositions(
     }
     auto r = this->pBuildCameraPathPointSet(this->pCCamPathfindNodeNetwork,
         &start, &end, &path);
-    if (!r) {
-        this->LogError("BuildCameraPathPointSet 失败");
-        return {};
-    }
-
+    if (!r)return {}; // 所以empty表示不连通
+    
     std::vector<DirectX::XMFLOAT3> copied;
     copied.reserve(path.vec.size);
     for (int i = 0; i < path.vec.size; ++i)
