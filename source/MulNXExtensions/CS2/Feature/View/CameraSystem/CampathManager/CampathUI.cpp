@@ -238,6 +238,12 @@ void CampathManager::DebugUI(const FreeCameraPath* campath)const {
         rp->str1 = campath->GetName();
         this->PublishAsync(std::move(msg));
     }
+    ImGui::SameLine();
+    if (ImGui::Button("根据首尾关键帧生成轨迹")) {
+        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Campath/GeneratePath"_hash);
+        rp->str1 = campath->GetName();
+        this->PublishAsync(std::move(msg));
+    }
     static auto kPreview = this->Shortcut()->GetButton("preview").value();
     if (ImGui::Button("预览运镜（或双击R）") || this->pInputSystem->CheckWithPack(kPreview)) {
         auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Campath/Preview"_hash);

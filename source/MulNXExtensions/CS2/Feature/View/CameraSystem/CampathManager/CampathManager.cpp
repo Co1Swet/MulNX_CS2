@@ -4,6 +4,7 @@
 
 bool CampathManager::Init() {
     this->pCamDrawer = this->FindModule<CamDrawer>();
+    this->pSpatialProbeService = this->FindModule<SpatialProbeService>();
 
     this->SendUIRoot(this->GetName(), [this](auto&&...) {return this->UI();});
 
@@ -26,6 +27,7 @@ bool CampathManager::Init() {
         .SubscribeAsync("Campath/DeleteKeyframe")
         .SubscribeAsync("Campath/CopyKeyframe")
         .SubscribeAsync("Campath/ClearOne")
+        .SubscribeAsync("Campath/GeneratePath")
         .SubscribeAsyncEx<double>("Campath/Preview")
         .SubscribeAsyncEx<double>("Campath/PreviewAt")
         .SubscribeAsyncEx<void>("Campath/Active")
@@ -99,63 +101,9 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
         this->showWindow.store(true, std::memory_order_release);
         break;
     }
-    case "Campath/AddKeyframe"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
-        std::unique_lock lock(this->smutex);
-        auto pCampath = this->FindCampath(name);
-        if (!pCampath)break;
-        auto&& [t, x, y, z, fov, rx, ry, rz, d1, d2, d3, d4] =
-            msg.Access<float, float, float, float, float, float, float, float, float, float, float, float>();
-        MulNX::Math::View view{};
-        view.position = { x,y,z };
-        view.rotation = { rx,ry,rz };
-        view.FOV = fov;
-        view.dof.NearBlurry = d1;
-        view.dof.NearCrisp = d2;
-        view.dof.FarCrisp = d3;
-        view.dof.FarBlurry = d4;
-        MulNX::Math::CameraKeyframe keyframe{};
-        keyframe.PositionAndFOV = view.ToPositionAndFOV();
-        keyframe.RotationQuat = view.ToRotationQuat();
-        keyframe.dof = view.ToDOFPack();
-        keyframe.time = t;
-        pCampath->AddKeyframe(std::move(keyframe));
-        break;
-    }
-    case "Campath/DeleteKeyframe"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
-        std::unique_lock lock(this->smutex);
-        auto pCampath = this->FindCampath(name);
-        if (!pCampath)break;
-        auto&& [index] = msg.Access<size_t>();
-        auto res = pCampath->TryDeleteKeyframe(index);
-        if (!res.has_value()) {
-            return this->LogError(std::format("删除关键帧失败：{}，索引：{}，错误信息：{}", name, index, res.error()));
-        }
-        this->LogSucc(std::format("成功删除关键帧：{}，索引：{}", name, index));
-        break;
-    }
-    case "Campath/CopyKeyframe"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
-        std::unique_lock lock(this->smutex);
-        auto pCampath = this->FindCampath(name);
-        if (!pCampath)break;
-        auto&& [index] = msg.Access<size_t>();
-        pCampath->AddKeyframe(pCampath->GetKeyFrame(index));
-        break;
-    }
-    case "Campath/ClearOne"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
-        std::unique_lock lock(this->smutex);
-        auto pCampath = this->FindCampath(name);
-        if (!pCampath)break;
-        pCampath->Clear();
-        break;
-    }
     case "Campath/Preview"_hash: {
         std::shared_lock lock(this->smutex);
         auto& name = msg.asp.get<MulNX::NetExt>()->str1;
-        
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
         auto&& [previewOffset] = msg.Access<double>();
@@ -214,6 +162,7 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
         pCampath->draw = false;
         break;
     }
+    default: return this->ProcessModifyMsg(msg);
     }
 }
 

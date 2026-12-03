@@ -16,6 +16,7 @@ add_library(CameraSystem
 
     CamPlayScheduler/CamPlayScheduler.cpp
     CamPlayScheduler/CamPlayUI.cpp
+    CampathManager/CamPathModify.cpp
 )
 
 target_link_libraries(CameraSystem PUBLIC

@@ -66,12 +66,12 @@ CameraSystem.showWindow: false
 CamDrawer.showWindow: false
 CamPackManager.showWindow: false
 CamPackManager.shortcutEnable: true
-CampathManager.showWindow: false
+CampathManager.showWindow: true
 CampathManager.drawTargetCam: true
 CamMacroManager.showWindow: false
 CamMacroManager.shortcutEnable: true
 CamPlayScheduler.showWindow: false
-CamPlayScheduler.drawCam: false
+CamPlayScheduler.drawCam: true
 CamPlayScheduler.camOverride: true
 AdvancedViewController.showWindow: false
 ObserverController.showWindow: false
