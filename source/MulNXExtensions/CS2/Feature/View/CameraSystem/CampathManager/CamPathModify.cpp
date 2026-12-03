@@ -115,15 +115,6 @@ void CampathManager::CampathGeneratePath(const std::string& name) {
     this->CampathGenerateKeyframes(*pCampath, startFrame, endFrame, positions);
 }
 
-#include "CampathManager.hpp"
-#include <Intro/HookView/HookView.hpp>
-#include <algorithm>
-#include <cmath>
-#include <functional>
-#include <numeric>
-#include <vector>
-#include <string>
-
 void CampathManager::CampathGenerateKeyframes(FreeCameraPath& campath,
     const MulNX::Math::CameraKeyframe& startFrame,
     const MulNX::Math::CameraKeyframe& endFrame,
@@ -135,17 +126,15 @@ void CampathManager::CampathGenerateKeyframes(FreeCameraPath& campath,
     // =========================================================
     // 常量区
     // =========================================================
-    constexpr double dsTarget = 32.0;        // 输入重采样间距
-    constexpr double dsOut = 32.0;           // 输出重采样间距
-    constexpr double epsDup = 1.0;           // 去重阈值
-    constexpr double epsGeom = 20.0;         // VADP 几何阈值
-    constexpr double Wmerge = 80.0;          // 拐角聚类弧长距离
-    constexpr double Rmin = 5.0;             // 低于此半径保留尖角
-    constexpr double Rdesign = 120.0;        // 设计圆角半径
-    constexpr float  inflateMax = 100.0f;    // 外推上限
-    constexpr float  inflateStep = 20.0f;
-    constexpr int    samplesPerSeg = 16;     // Catmull-Rom 采样
+    // 位置生成
+    constexpr double dsSample = 20.0;  // 重采样间距
+    constexpr double epsDup = 1.0;   // 去重阈值
+    constexpr float  maxProbeDist = 60.0f; // 侧向最大探测距离
+    constexpr float  targetDist = 50.0f; // 期望离墙距离
+    constexpr int    rayIter = 6;     // 射线二分次数
+    constexpr int    smoothIter = 15;    // 横向偏移量平滑次数
 
+    // 朝向（引力源模型）
     constexpr double lookaheadFrac = 0.05;
     constexpr double lookaheadMin = 50.0;
     constexpr double lookaheadMax = 300.0;
@@ -156,63 +145,7 @@ void CampathManager::CampathGenerateKeyframes(FreeCameraPath& campath,
     constexpr double anchorDistAdd = 200.0;
     constexpr float  anchorWeight = 4.0f;
     constexpr double anchorSigma = 0.05;
-
     constexpr int    smoothWin = 3;
-
-    // =========================================================
-    // 几何工具
-    // =========================================================
-    auto sub3 = [](const XMFLOAT3& a, const XMFLOAT3& b) -> XMFLOAT3 {
-        return { a.x - b.x, a.y - b.y, a.z - b.z }; };
-    auto add3 = [](const XMFLOAT3& a, const XMFLOAT3& b) -> XMFLOAT3 {
-        return { a.x + b.x, a.y + b.y, a.z + b.z }; };
-    auto mul3 = [](const XMFLOAT3& a, float s) -> XMFLOAT3 {
-        return { a.x * s, a.y * s, a.z * s }; };
-    auto dot3 = [](const XMFLOAT3& a, const XMFLOAT3& b) -> float {
-        return a.x * b.x + a.y * b.y + a.z * b.z; };
-    auto len3 = [](const XMFLOAT3& a) -> float {
-        return std::sqrt(a.x * a.x + a.y * a.y + a.z * a.z); };
-    auto dist3 = [&](const XMFLOAT3& a, const XMFLOAT3& b) -> float {
-        return len3(sub3(a, b)); };
-    auto norm3 = [&](const XMFLOAT3& a) -> XMFLOAT3 {
-        float l = len3(a);
-        if (l < 1e-9f) return { 1.0f, 0.0f, 0.0f };
-        return { a.x / l, a.y / l, a.z / l }; };
-    auto lerp3 = [](const XMFLOAT3& a, const XMFLOAT3& b, double t) -> XMFLOAT3 {
-        return { (float)(a.x + (b.x - a.x) * t),
-                 (float)(a.y + (b.y - a.y) * t),
-                 (float)(a.z + (b.z - a.z) * t) }; };
-    auto ptSegDistSq = [&](const XMFLOAT3& p, const XMFLOAT3& a, const XMFLOAT3& b) -> float {
-        auto ab = sub3(b, a); auto ap = sub3(p, a);
-        float abLenSq = dot3(ab, ab);
-        if (abLenSq < 1e-9f) return dot3(ap, ap);
-        float t = std::clamp(dot3(ap, ab) / abLenSq, 0.0f, 1.0f);
-        XMFLOAT3 proj{ a.x + ab.x * t, a.y + ab.y * t, a.z + ab.z * t };
-        auto d = sub3(p, proj);
-        return dot3(d, d); };
-
-    auto slerpDir = [](const XMFLOAT3& u1, const XMFLOAT3& u2, float t, float theta) -> XMFLOAT3 {
-        float s = std::sin(theta);
-        if (s < 1e-6f) return u1;
-        float w1 = std::sin((1.0f - t) * theta) / s;
-        float w2 = std::sin(t * theta) / s;
-        return { w1 * u1.x + w2 * u2.x,
-                 w1 * u1.y + w2 * u2.y,
-                 w1 * u1.z + w2 * u2.z }; };
-
-    // segmentFree：短弦短路 + 长弦失败兜底
-    // silent=true 时不打印失败日志（MIA 试探用）
-    auto segmentFree = [&](const XMFLOAT3& a, const XMFLOAT3& b, bool silent = false) -> bool {
-        float d = dist3(a, b);
-        if (d < 24.0f) return true;
-        auto path = this->pSpatialProbeService->GetPathfindNodePositions(a, b);
-        if (path.empty()) {
-            if (!silent)
-                this->LogError(std::format("segmentFree 查询失败: 距离={:.1f}", d));
-            return d < 48.0f;
-        }
-        return path.size() == 2;
-        };
 
     // =========================================================
     // 入口检查
@@ -225,285 +158,186 @@ void CampathManager::CampathGenerateKeyframes(FreeCameraPath& campath,
     const XMVECTOR endDOF = endFrame.dof;
 
     // =========================================================
-    // L0+L1: 去重 + 等弧长重采样 → uniform
+    // 几何工具
+    // =========================================================
+    auto sub3 = [](const XMFLOAT3& a, const XMFLOAT3& b) -> XMFLOAT3 { return { a.x - b.x, a.y - b.y, a.z - b.z }; };
+    auto add3 = [](const XMFLOAT3& a, const XMFLOAT3& b) -> XMFLOAT3 { return { a.x + b.x, a.y + b.y, a.z + b.z }; };
+    auto mul3 = [](const XMFLOAT3& a, float s) -> XMFLOAT3 { return { a.x * s, a.y * s, a.z * s }; };
+    auto len3 = [](const XMFLOAT3& a) -> float { return std::sqrt(a.x * a.x + a.y * a.y + a.z * a.z); };
+    auto dist3 = [&](const XMFLOAT3& a, const XMFLOAT3& b) -> float { return len3(sub3(a, b)); };
+    auto norm3 = [&](const XMFLOAT3& a) -> XMFLOAT3 {
+        float l = len3(a); if (l < 1e-6f) return { 0, 0, 0 };
+        return { a.x / l, a.y / l, a.z / l }; };
+    auto lerp3 = [](const XMFLOAT3& a, const XMFLOAT3& b, double t) -> XMFLOAT3 {
+        return { (float)(a.x + (b.x - a.x) * t), (float)(a.y + (b.y - a.y) * t), (float)(a.z + (b.z - a.z) * t) }; };
+
+    // =========================================================
+    // 可见性预言机
+    // =========================================================
+    auto segmentFree = [&](const XMFLOAT3& a, const XMFLOAT3& b) -> bool {
+        if (dist3(a, b) < 0.1f) return true;
+        auto path = this->pSpatialProbeService->GetPathfindNodePositions(a, b);
+        return !path.empty() && path.size() == 2;
+        };
+
+    // =========================================================
+    // Phase 1: 去重 + 等弧长重采样
     // =========================================================
     std::vector<XMFLOAT3> dedup;
-    dedup.reserve(positions.size());
     dedup.push_back(positions.front());
     for (size_t i = 1; i < positions.size(); ++i)
         if (dist3(dedup.back(), positions[i]) > (float)epsDup)
             dedup.push_back(positions[i]);
     if (dedup.size() < 2) { this->LogError("去重后点不足"); return; }
 
-    std::vector<double> dedupCum(dedup.size(), 0.0);
+    std::vector<double> cum(dedup.size(), 0.0);
     for (size_t i = 1; i < dedup.size(); ++i)
-        dedupCum[i] = dedupCum[i - 1] + dist3(dedup[i - 1], dedup[i]);
-    const double totalLen = dedupCum.back();
-    if (totalLen <= 1e-6) { this->LogError("轨迹长度无效"); return; }
+        cum[i] = cum[i - 1] + dist3(dedup[i - 1], dedup[i]);
+    const double totalLen = cum.back();
+    if (totalLen <= 1e-6) return;
 
-    int N = (int)std::clamp(std::ceil(totalLen / dsTarget), 4.0, 4096.0);
-    std::vector<XMFLOAT3> uniform;
-    uniform.reserve(N + 1);
+    const int N = (int)std::clamp(std::ceil(totalLen / dsSample), 4.0, 1024.0);
+    std::vector<XMFLOAT3> P(N + 1);
     {
         size_t seg = 1;
         for (int i = 0; i <= N; ++i) {
             double s = totalLen * i / N;
-            while (seg < dedup.size() - 1 && dedupCum[seg] < s) ++seg;
-            double segLen = dedupCum[seg] - dedupCum[seg - 1];
-            double t = segLen > 1e-9 ? (s - dedupCum[seg - 1]) / segLen : 0.0;
-            uniform.push_back(lerp3(dedup[seg - 1], dedup[seg],
-                std::clamp(t, 0.0, 1.0)));
-        }
-    }
-    const size_t M = uniform.size();
-
-    // =========================================================
-    // L2: VADP（DP + 射线判据）
-    // =========================================================
-    struct Kept { XMFLOAT3 p; bool isCorner; float dev; };
-    std::vector<Kept> kept;
-
-    std::function<void(size_t, size_t)> dpRec = [&](size_t a, size_t b) {
-        if (b <= a + 1) return;
-        float maxDev = -1.0f; size_t maxDi = a;
-        for (size_t i = a + 1; i < b; ++i) {
-            float d = ptSegDistSq(uniform[i], uniform[a], uniform[b]);
-            if (d > maxDev) { maxDev = d; maxDi = i; }
-        }
-        bool chordFree = segmentFree(uniform[a], uniform[b]);
-        if (chordFree && maxDev <= (float)(epsGeom * epsGeom)) return;
-        dpRec(a, maxDi);
-        kept.push_back({ uniform[maxDi], !chordFree, std::sqrt(std::max(0.0f, maxDev)) });
-        dpRec(maxDi, b);
-        };
-    kept.push_back({ uniform.front(), false, 0.0f });
-    dpRec(0, M - 1);
-    kept.push_back({ uniform.back(), false, 0.0f });
-
-    if (kept.size() < 2) { this->LogError("VADP 后点不足"); return; }
-    const size_t K = kept.size();
-
-    // =========================================================
-    // L3: 拐角聚类
-    // =========================================================
-    std::vector<double> keptCum(K, 0.0);
-    for (size_t i = 1; i < K; ++i)
-        keptCum[i] = keptCum[i - 1] + dist3(kept[i - 1].p, kept[i].p);
-
-    std::vector<size_t> cornerReps;
-    for (size_t i = 0; i < K; ++i) {
-        if (!kept[i].isCorner) continue;
-        if (cornerReps.empty() || keptCum[i] - keptCum[cornerReps.back()] > Wmerge)
-            cornerReps.push_back(i);
-        else if (kept[i].dev > kept[cornerReps.back()].dev)
-            cornerReps.back() = i;
-    }
-
-    // =========================================================
-    // L4: MIA 圆角（含外推）
-    // =========================================================
-    std::vector<XMFLOAT3> finalPoints;
-    finalPoints.reserve(K * 8);
-
-    std::vector<bool> isRep(K, false);
-    for (size_t ci : cornerReps) isRep[ci] = true;
-
-    size_t inflationCount = 0;
-
-    for (size_t i = 0; i < K; ++i) {
-        if (!isRep[i] || i == 0 || i + 1 >= K) {
-            finalPoints.push_back(kept[i].p);
-            continue;
-        }
-
-        const XMFLOAT3& C = kept[i].p;
-        const XMFLOAT3& Pprev = kept[i - 1].p;
-        const XMFLOAT3& Pnext = kept[i + 1].p;
-
-        XMFLOAT3 v1 = norm3(sub3(C, Pprev));
-        XMFLOAT3 v2 = norm3(sub3(Pnext, C));
-        float beta = std::acos(std::clamp(dot3(v1, v2), -1.0f, 1.0f));
-        if (beta < 0.05f || beta > DirectX::XM_PI - 0.05f) {
-            finalPoints.push_back(C); continue;
-        }
-        float theta = DirectX::XM_PI - beta;
-        float tanHalf = std::tan(theta * 0.5f);
-        float sinHalf = std::sin(theta * 0.5f);
-        if (tanHalf < 1e-3f || sinHalf < 1e-3f) {
-            finalPoints.push_back(C); continue;
-        }
-
-        XMFLOAT3 bis = norm3(add3(mul3(v1, -1.0f), v2));  // 拐弯外侧方向
-
-        // ---- 外推 C（Clearance Inflation）----
-        XMFLOAT3 Cc = C;
-        {
-            float tUse = 0.0f;
-            for (float t = inflateStep; t <= inflateMax; t += inflateStep) {
-                XMFLOAT3 cand = add3(C, mul3(bis, t));
-                if (segmentFree(Pprev, cand, true) && segmentFree(cand, Pnext, true))
-                    tUse = t;
-                else break;
-            }
-            if (tUse > 1.0f) {
-                Cc = add3(C, mul3(bis, tUse));
-                ++inflationCount;
-            }
-        }
-
-        float segIn = dist3(Pprev, Cc);
-        float segOut = dist3(Cc, Pnext);
-
-        // ---- 圆弧验证 ----
-        auto arcOk = [&](float R) -> bool {
-            float d = R / tanHalf;
-            if (d > 0.4f * std::min(segIn, segOut)) return false;
-            XMFLOAT3 P1 = sub3(Cc, mul3(v1, d));
-            XMFLOAT3 P2 = add3(Cc, mul3(v2, d));
-            XMFLOAT3 O = add3(Cc, mul3(bis, R / sinHalf));
-            XMFLOAT3 u1 = norm3(sub3(P1, O));
-            XMFLOAT3 u2 = norm3(sub3(P2, O));
-            float arcTheta = std::acos(std::clamp(dot3(u1, u2), -1.0f, 1.0f));
-            XMFLOAT3 mid = add3(O, mul3(slerpDir(u1, u2, 0.5f, arcTheta), R));
-            return segmentFree(P1, mid, true) && segmentFree(mid, P2, true);
-            };
-
-        // ---- 二分 R ----
-        float Rmax = std::min((float)Rdesign, 0.4f * std::min(segIn, segOut) * tanHalf);
-        float Rlo = 0.0f, Rhi = Rmax;
-        for (int it = 0; it < 8; ++it) {
-            float Rm = 0.5f * (Rlo + Rhi);
-            if (arcOk(Rm)) Rlo = Rm;
-            else           Rhi = Rm;
-            if (Rhi - Rlo < 2.0f) break;
-        }
-        float R = Rlo;
-
-        if (R < (float)Rmin) {
-            finalPoints.push_back(Cc);   // 保留（可能已外推的）尖角
-            continue;
-        }
-
-        // ---- 生成圆弧采样点 ----
-        float d = R / tanHalf;
-        XMFLOAT3 P1 = sub3(Cc, mul3(v1, d));
-        XMFLOAT3 P2 = add3(Cc, mul3(v2, d));
-        XMFLOAT3 O = add3(Cc, mul3(bis, R / sinHalf));
-        XMFLOAT3 u1 = norm3(sub3(P1, O));
-        XMFLOAT3 u2 = norm3(sub3(P2, O));
-        float arcTheta = std::acos(std::clamp(dot3(u1, u2), -1.0f, 1.0f));
-        double arcLen = (double)R * arcTheta;
-        int nSegs = std::max(2, (int)std::ceil(arcLen / dsTarget));
-        for (int kk = 0; kk <= nSegs; ++kk) {
-            float t = (float)kk / (float)nSegs;
-            XMFLOAT3 dir = slerpDir(u1, u2, t, arcTheta);
-            finalPoints.push_back(add3(O, mul3(dir, R)));
-        }
-    }
-
-    if (finalPoints.size() < 2) { this->LogError("圆角后点不足"); return; }
-    const size_t F0 = finalPoints.size();
-
-    // =========================================================
-    // L5: 输出重采样（限制 Catmull-Rom 过冲）
-    // =========================================================
-    std::vector<XMFLOAT3> keyPositions;
-    {
-        std::vector<double> cum(F0, 0.0);
-        for (size_t i = 1; i < F0; ++i)
-            cum[i] = cum[i - 1] + dist3(finalPoints[i - 1], finalPoints[i]);
-        double total = cum.back();
-        int Nout = (int)std::clamp(std::ceil(total / dsOut), 4.0, 8192.0);
-        keyPositions.reserve(Nout + 1);
-        size_t seg = 1;
-        for (int i = 0; i <= Nout; ++i) {
-            double s = total * i / Nout;
-            while (seg < F0 - 1 && cum[seg] < s) ++seg;
+            while (seg < dedup.size() - 1 && cum[seg] < s) ++seg;
             double segLen = cum[seg] - cum[seg - 1];
-            double r = segLen > 1e-9 ? (s - cum[seg - 1]) / segLen : 0.0;
-            keyPositions.push_back(lerp3(finalPoints[seg - 1], finalPoints[seg],
-                std::clamp(r, 0.0, 1.0)));
+            double t = segLen > 1e-9 ? (s - cum[seg - 1]) / segLen : 0.0;
+            P[i] = lerp3(dedup[seg - 1], dedup[seg], std::clamp(t, 0.0, 1.0));
         }
     }
-    const size_t F = keyPositions.size();
-    if (F < 2) { this->LogError("重采样后点不足"); return; }
+    P.front() = dedup.front();
+    P.back() = dedup.back();
 
     // =========================================================
-    // L6: 时间（Catmull-Rom 真实弧长）
+    // Phase 2: 二维侧向法线计算 (严格遵循 X前、Y左、Z上)
     // =========================================================
-    std::vector<double> keyArc(F, 0.0);
-    for (size_t i = 1; i < F; ++i)
-        keyArc[i] = keyArc[i - 1] + dist3(keyPositions[i - 1], keyPositions[i]);
-    const double finalTotal = keyArc.back();
-    if (finalTotal <= 1e-6) { this->LogError("最终路径长度无效"); return; }
+    std::vector<XMFLOAT3> normals(N + 1);
+    for (int k = 0; k <= N; ++k) {
+        XMFLOAT3 tangent{ 1, 0, 0 };
+        if (k == 0)       tangent = norm3(sub3(P[1], P[0]));
+        else if (k == N)  tangent = norm3(sub3(P[N], P[N - 1]));
+        else              tangent = norm3(sub3(P[k + 1], P[k - 1]));
 
-    std::vector<double> keyTime(F, 0.0);
-    {
-        std::vector<double> sCurve(F, 0.0);
-        for (size_t i = 0; i + 1 < F; ++i) {
-            XMVECTOR p0 = DirectX::XMLoadFloat3(&keyPositions[i > 0 ? i - 1 : i]);
-            XMVECTOR p1 = DirectX::XMLoadFloat3(&keyPositions[i]);
-            XMVECTOR p2 = DirectX::XMLoadFloat3(&keyPositions[i + 1]);
-            XMVECTOR p3 = DirectX::XMLoadFloat3(&keyPositions[i + 2 < F ? i + 2 : i + 1]);
-            XMFLOAT3 prev = keyPositions[i];
-            double segLen = 0.0;
-            for (int s = 1; s <= samplesPerSeg; ++s) {
-                float u = (float)s / (float)samplesPerSeg;
-                XMVECTOR v = DirectX::XMVectorCatmullRom(p0, p1, p2, p3, u);
-                XMFLOAT3 cur{}; DirectX::XMStoreFloat3(&cur, v);
-                segLen += dist3(prev, cur);
-                prev = cur;
-            }
-            sCurve[i + 1] = sCurve[i] + segLen;
-        }
-        double sTotal = sCurve.back();
-        for (size_t k = 0; k < F; ++k) {
-            double ratio = sTotal > 1e-6 ? sCurve[k] / sTotal : keyArc[k] / finalTotal;
-            keyTime[k] = startTime + duration * ratio;
-        }
+        tangent.z = 0.0f;
+        if (len3(tangent) < 1e-4f) tangent = { 1, 0, 0 };
+        else tangent = norm3(tangent);
+
+        // Z_axis (0,0,1) × (x,y,0) = (-y, x, 0)
+        normals[k] = { -tangent.y, tangent.x, 0.0f };
     }
 
     // =========================================================
-    // L7: 朝向（基础 lookahead + 双锚定）
+    // Phase 3: 双侧射线探测找可用空间，计算一维横向偏移量
     // =========================================================
-    const double lookaheadDist =
-        std::clamp(finalTotal * lookaheadFrac, lookaheadMin, lookaheadMax);
+    std::vector<float> offset(N + 1, 0.0f);
 
-    auto lookaheadAt = [&](size_t k) -> XMFLOAT3 {
-        double targetArc = keyArc[k] + lookaheadDist;
-        if (targetArc >= finalTotal) return keyPositions.back();
-        auto it = std::lower_bound(keyArc.begin(), keyArc.end(), targetArc);
-        size_t j = (size_t)std::distance(keyArc.begin(), it);
-        if (j == 0) j = 1;
-        if (j >= F) j = F - 1;
-        double segLen = keyArc[j] - keyArc[j - 1];
-        double r = segLen > 1e-9 ? (targetArc - keyArc[j - 1]) / segLen : 0.0;
-        return lerp3(keyPositions[j - 1], keyPositions[j], std::clamp(r, 0.0, 1.0));
+    auto getMaxFreeDist = [&](const XMFLOAT3& origin, const XMFLOAT3& dir) -> float {
+        float lo = 0.0f, hi = maxProbeDist;
+        if (segmentFree(origin, add3(origin, mul3(dir, hi)))) return hi;
+        for (int i = 0; i < rayIter; ++i) {
+            float mid = 0.5f * (lo + hi);
+            if (segmentFree(origin, add3(origin, mul3(dir, mid)))) lo = mid;
+            else hi = mid;
+        }
+        return lo;
         };
 
+    for (int k = 1; k < N; ++k) {
+        XMFLOAT3 nL = normals[k];
+        XMFLOAT3 nR = mul3(nL, -1.0f);
+        float dL = getMaxFreeDist(P[k], nL);
+        float dR = getMaxFreeDist(P[k], nR);
+
+        if (dL < targetDist && dR < targetDist) continue;
+
+        if (dL > dR) {
+            offset[k] = std::clamp(dL - targetDist, 0.0f, maxProbeDist * 0.5f);
+        }
+        else {
+            offset[k] = -std::clamp(dR - targetDist, 0.0f, maxProbeDist * 0.5f);
+        }
+    }
+    offset.front() = 0.0f;
+    offset.back() = 0.0f;
+
+    // =========================================================
+    // Phase 4: 一维偏移量平滑 + 连通性兜底校验
+    // =========================================================
+    for (int iter = 0; iter < smoothIter; ++iter) {
+        std::vector<float> next = offset;
+        for (int k = 1; k < N; ++k)
+            next[k] = 0.25f * offset[k - 1] + 0.5f * offset[k] + 0.25f * offset[k + 1];
+        offset.swap(next);
+    }
+
+    std::vector<XMFLOAT3> finalPts(N + 1);
+    for (int k = 0; k <= N; ++k)
+        finalPts[k] = add3(P[k], mul3(normals[k], offset[k]));
+
+    // 兜底校验
+    for (int pass = 0; pass < 10; ++pass) {
+        bool fixed = false;
+        for (int k = 0; k < N; ++k) {
+            if (!segmentFree(finalPts[k], finalPts[k + 1])) {
+                offset[k] *= 0.5f;
+                offset[k + 1] *= 0.5f;
+                finalPts[k] = add3(P[k], mul3(normals[k], offset[k]));
+                finalPts[k + 1] = add3(P[k + 1], mul3(normals[k + 1], offset[k + 1]));
+                fixed = true;
+            }
+        }
+        if (!fixed) break;
+    }
+
+    // =========================================================
+    // Phase 5: 弧长计算
+    // =========================================================
+    std::vector<double> arc(N + 1, 0.0);
+    for (int k = 1; k <= N; ++k) arc[k] = arc[k - 1] + dist3(finalPts[k - 1], finalPts[k]);
+    const double totalArc = arc.back();
+    if (totalArc <= 1e-6) { this->LogError("优化后路径无效"); return; }
+
+    // =========================================================
+    // Phase 6: 朝向规划 (引力源模型)
+    // =========================================================
+    const double lookaheadDist = std::clamp(totalArc * lookaheadFrac, lookaheadMin, lookaheadMax);
+    auto lookaheadAt = [&](int k) -> XMFLOAT3 {
+        double target = arc[k] + lookaheadDist;
+        if (target >= totalArc) return finalPts.back();
+        int j = (int)(std::lower_bound(arc.begin(), arc.end(), target) - arc.begin());
+        if (j <= 0) j = 1;
+        if (j > N)  j = N;
+        double segLen = arc[j] - arc[j - 1];
+        double r = segLen > 1e-9 ? (target - arc[j - 1]) / segLen : 0.0;
+        return lerp3(finalPts[j - 1], finalPts[j], std::clamp(r, 0.0, 1.0));
+        };
+
+    // 1. 计算首尾朝向投射出的锚点
     struct AnchorSrc { XMFLOAT3 pos; double center; double sigma; float weight; };
     std::vector<AnchorSrc> anchors;
     {
         XMFLOAT3 fs{}, fe{};
-        DirectX::XMStoreFloat3(&fs, DirectX::XMVector3Rotate(
-            DirectX::XMVectorSet(1, 0, 0, 0), startFrame.RotationQuat));
-        DirectX::XMStoreFloat3(&fe, DirectX::XMVector3Rotate(
-            DirectX::XMVectorSet(1, 0, 0, 0), endFrame.RotationQuat));
+        // CS2 中 X 轴向前
+        XMVECTOR forwardVec = DirectX::XMVectorSet(1, 0, 0, 0);
+        DirectX::XMStoreFloat3(&fs, DirectX::XMVector3Rotate(forwardVec, startFrame.RotationQuat));
+        DirectX::XMStoreFloat3(&fe, DirectX::XMVector3Rotate(forwardVec, endFrame.RotationQuat));
 
-        double anchorDist = std::min(anchorDistMax,
-            finalTotal * anchorDistFrac + anchorDistAdd);
-        anchors.push_back({ add3(keyPositions.front(), mul3(fs, (float)anchorDist)),
-                            0.0, anchorSigma, anchorWeight });
-        anchors.push_back({ add3(keyPositions.back(), mul3(fe, (float)anchorDist)),
-                            1.0, anchorSigma, anchorWeight });
+        double anchorDist = std::min(anchorDistMax, totalArc * anchorDistFrac + anchorDistAdd);
+        anchors.push_back({ add3(finalPts.front(), mul3(fs, (float)anchorDist)), 0.0, anchorSigma, anchorWeight });
+        anchors.push_back({ add3(finalPts.back(), mul3(fe, (float)anchorDist)), 1.0, anchorSigma, anchorWeight });
     }
 
-    std::vector<XMFLOAT3> pLook(F);
-    for (size_t k = 0; k < F; ++k) {
-        const XMFLOAT3& P = keyPositions[k];
-        const double u_s = keyArc[k] / finalTotal;
+    // 2. 混合引力源：基准前瞻点 + 首尾锚点（高斯权重）
+    std::vector<XMFLOAT3> pLook(N + 1);
+    for (int k = 0; k <= N; ++k) {
+        const XMFLOAT3& P = finalPts[k];
+        const double u_s = arc[k] / totalArc;
         XMFLOAT3 accum = mul3(lookaheadAt(k), baseWeight);
         double wTotal = baseWeight;
+
         for (const auto& a : anchors) {
             double du = (u_s - a.center) / std::max(a.sigma, 1e-6);
             double wT = std::exp(-du * du);
@@ -514,64 +348,59 @@ void CampathManager::CampathGenerateKeyframes(FreeCameraPath& campath,
         pLook[k] = mul3(accum, (float)(1.0 / std::max(wTotal, 1e-6)));
     }
 
-    // 时域平滑
-    std::vector<XMFLOAT3> pLookSmooth(F);
+    // 3. 滑动窗口平滑引力源轨迹
+    std::vector<XMFLOAT3> pLookSmooth(N + 1);
     int half = smoothWin / 2;
-    for (size_t k = 0; k < F; ++k) {
-        XMFLOAT3 sum{ 0,0,0 }; int cnt = 0;
+    for (int k = 0; k <= N; ++k) {
+        XMFLOAT3 sum{ 0, 0, 0 }; int cnt = 0;
         for (int d = -half; d <= half; ++d) {
-            int j = (int)k + d;
-            if (j < 0 || j >= (int)F) continue;
+            int j = k + d;
+            if (j < 0 || j > N) continue;
             sum = add3(sum, pLook[j]); ++cnt;
         }
         pLookSmooth[k] = mul3(sum, 1.0f / std::max(cnt, 1));
     }
 
-    // 生成四元数
-    std::vector<XMVECTOR> rotQuats(F);
-    XMVECTOR prevQuat = DirectX::XMQuaternionIdentity();
-    for (size_t k = 0; k < F; ++k) {
-        XMFLOAT3 dir = sub3(pLookSmooth[k], keyPositions[k]);
+    // 4. 转换为四元数（包含半球对齐）
+    std::vector<XMVECTOR> quats(N + 1);
+    XMVECTOR prevQ = startFrame.RotationQuat;
+    for (int k = 0; k <= N; ++k) {
+        XMFLOAT3 dir = sub3(pLookSmooth[k], finalPts[k]);
         float dl = len3(dir);
         if (dl < 1e-3f) {
-            if (k + 1 < F) dir = sub3(keyPositions[k + 1], keyPositions[k]);
-            else if (k > 0) dir = sub3(keyPositions[k], keyPositions[k - 1]);
-            else dir = { 1,0,0 };
-            dl = len3(dir);
-            if (dl < 1e-3f) dir = { 1,0,0 };
-            else dir = mul3(dir, 1.0f / dl);
+            dir = (k < N) ? sub3(finalPts[k + 1], finalPts[k]) : sub3(finalPts[k], finalPts[k - 1]);
+            dir = len3(dir) < 1e-3f ? XMFLOAT3{ 1, 0, 0 } : norm3(dir);
         }
         else dir = mul3(dir, 1.0f / dl);
 
         XMFLOAT3 euler{};
         MulNX::Math::CSDirToEuler(dir, euler);
         euler.z = 0.0f;
-        XMVECTOR q = DirectX::XMQuaternionNormalize(
-            MulNX::Math::CSEulerToQuatVec(euler));
+        XMVECTOR q = DirectX::XMQuaternionNormalize(MulNX::Math::CSEulerToQuatVec(euler));
         if (k > 0) {
-            float dot = DirectX::XMVectorGetX(DirectX::XMQuaternionDot(prevQuat, q));
+            float dot = DirectX::XMVectorGetX(DirectX::XMQuaternionDot(prevQ, q));
             if (dot < 0.0f) q = DirectX::XMVectorNegate(q);
         }
-        prevQuat = q;
-        rotQuats[k] = q;
+        prevQ = q;
+        quats[k] = q;
     }
 
     // =========================================================
-    // L8: 写关键帧
+    // Phase 7: 写入关键帧
     // =========================================================
     std::vector<MulNX::Math::CameraKeyframe> generated;
-    generated.reserve(F);
+    generated.reserve(N + 1);
     const float startFOV = startFrame.GetFOV();
     const float endFOV = endFrame.GetFOV();
-    for (size_t k = 0; k < F; ++k) {
-        const float arcRatio = (float)(keyArc[k] / finalTotal);
+    for (int k = 0; k <= N; ++k) {
+        const float arcRatio = (float)(arc[k] / totalArc);
         MulNX::Math::CameraKeyframe kf{};
         kf.PositionAndFOV = DirectX::XMVectorSet(
-            keyPositions[k].x, keyPositions[k].y, keyPositions[k].z,
+            finalPts[k].x, finalPts[k].y, finalPts[k].z,
             startFOV + (endFOV - startFOV) * arcRatio);
-        kf.RotationQuat = rotQuats[k];
+        kf.RotationQuat = quats[k];
         kf.dof = DirectX::XMVectorLerp(startDOF, endDOF, arcRatio);
-        kf.time = keyTime[k];
+        kf.time = startTime + duration * arcRatio;
         generated.push_back(std::move(kf));
     }
 
@@ -579,7 +408,6 @@ void CampathManager::CampathGenerateKeyframes(FreeCameraPath& campath,
     for (const auto& kf : generated) campath.AddKeyframe(kf);
 
     this->LogSucc(std::format(
-        "运镜轨迹：{}，原始点：{}，去重：{}，重采样：{}，VADP：{}，拐角：{}，外推成功：{}，圆角后点：{}，最终关键帧：{}",
-        campath.GetName(), positions.size(), dedup.size(), M,
-        K, cornerReps.size(), inflationCount, F0, F));
+        "运镜轨迹：{}，输入点：{}，重采样：{}，最终关键帧：{}",
+        campath.GetName(), positions.size(), N + 1, generated.size()));
 }
