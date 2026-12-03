@@ -18,10 +18,11 @@ void AdvancedRecord::Menu() {
 
     if (ImGui::Button("开始录制")) {
         auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Media/Record/Start"_hash);
-        rp->str1 = this->dirVideos.string();
         const auto name = this->outputFile.load(std::memory_order_acquire);
-        rp->str2 = this->useTimeStamp.load(std::memory_order_acquire) ?
+        auto fileName = this->useTimeStamp.load(std::memory_order_acquire) ?
             std::format("{}_{}", *name, MulNX::Time::GetTimestamp()) : *name;
+        rp->str1 = (this->dirVideos /
+            (fileName + *this->pMediaState->fileSuffix.load(std::memory_order_acquire))).string();
         this->PublishAsync(std::move(msg));
     }
     ImGui::SameLine();

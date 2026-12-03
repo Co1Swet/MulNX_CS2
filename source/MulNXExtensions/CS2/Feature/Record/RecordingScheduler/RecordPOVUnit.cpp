@@ -42,9 +42,7 @@ MulNX::CoTask RecordingScheduler::RecordPOVUnit(const RecordUnit& unit, bool& re
         co_return;
     }
     auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Media/Record/Start"_hash);
-    // str1为绝对文件夹路径，str2为无扩展的文件名
-    rp->str1 = unit.outputDir.string();
-    rp->str2 = unit.fileNameNoExt;
+    rp->str1 = (unit.outputDir / (unit.fileNameNoExt + *this->pMediaState->fileSuffix.load(std::memory_order_acquire))).string();
     this->PublishAsync(std::move(msg));
     auto StopRecord = scope_exit([&]() {
         // 停止录制

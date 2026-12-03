@@ -8,7 +8,7 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: false
+UISystem.ifDrawMid: true
 TaskSystem.showWindow: false
 Logger.showWindow: false
 Debugger.showWindow: false
@@ -154,7 +154,7 @@ SpeakingController.onlyCurOBingSameTeam: false
 HitSoundFix.showWindow: false
 SoundCircleFix.showWindow: false
 SoundCircleFix.enable: true
-DemoSystem.showWindow: true
+DemoSystem.showWindow: false
 DemoFiles.showWindow: false
 DemoAnalyzer.showWindow: false
 DemoJSONReader.showWindow: false
@@ -197,6 +197,7 @@ CS2Test.showWindow: false
 MediaSystem.showWindow: false
 MediaRunningState.showWindow: false
 MediaRunningState.nextStartUseAdvancedMode: false
+MediaRunningState.fileSuffix: .mp4
 MediaParamManager.showWindow: false
 MediaParamManager.bitrate: 80000000
 MediaParamManager.maxBFrames: 0

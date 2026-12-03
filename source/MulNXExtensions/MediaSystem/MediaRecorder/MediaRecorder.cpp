@@ -56,7 +56,8 @@ bool MediaRecorder::Init() {
 
     (*this)
         .SubscribeAsync("Media/Record/Start")
-        .SubscribeAsync("Media/Record/Stop");
+        .SubscribeAsync("Media/Record/Stop")
+        ;
 
     this->SendTask("Main", "AVEncoding", [this]() {
         this->Main();
@@ -78,7 +79,7 @@ void MediaRecorder::ProcessMsg(MulNX::Message& msg) {
     switch (msg.type) {
     case "Media/Record/Start"_hash: {
         auto* ext = msg.asp.get<MulNX::NetExt>();
-        this->StartRecording(ext->str1, ext->str2, this->pMediaState->nextStartUseAdvancedMode.load());
+        this->StartRecording(ext->str1, this->pMediaState->nextStartUseAdvancedMode.load());
         break;
     }
     case "Media/Record/Stop"_hash:
@@ -87,7 +88,7 @@ void MediaRecorder::ProcessMsg(MulNX::Message& msg) {
     }
 }
 
-bool MediaRecorder::StartRecording(const std::string& dirPath, const std::string& fileName, bool advance) {
+bool MediaRecorder::StartRecording(const std::string& fullPath, bool advance) {
     if (this->pMediaState->recordState.load() != RecordState::Free) {
         this->LogWarning("音视频系统忙碌中，忽略录制请求！");
         return false;
@@ -97,9 +98,9 @@ bool MediaRecorder::StartRecording(const std::string& dirPath, const std::string
         this->LogWarning("高级录制需要大于 0 的捕获帧率");
         return false;
     }
-    fs::path outputDir = fs::path(dirPath);
-    fs::path outputFile = outputDir / (fileName + ".mp4");
-    std::string outFile = outputFile.string();
+    fs::path outputDir = fs::path(fullPath).parent_path();
+    const auto& outFile = fullPath;
+    const auto& fileName = fs::path(fullPath).stem().string();
 
     std::error_code ec;
     fs::create_directories(outputDir, ec);

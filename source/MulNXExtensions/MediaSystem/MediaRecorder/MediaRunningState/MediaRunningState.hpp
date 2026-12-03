@@ -15,12 +15,12 @@ public:
     // 该标记位使得在录制核心仍忙碌时，位于其它线程上的模块可以安全暂停
     // 该暂停的目的一部分是为了防止队列雪崩导致持续阻塞
     std::atomic<bool> MediaSystemGlobalWorkFlag = false;
-    MulReflBool(nextStartUseAdvancedMode, false);
-    std::atomic<bool> encodingOverload = false;
-
     std::atomic<RecordState> recordState = RecordState::Free;
-
     std::atomic<std::shared_ptr<fs::path>> pCurrentOutputDir{};
+    std::atomic<bool> encodingOverload = false;
+    MulReflBool(nextStartUseAdvancedMode, false);
+    // 文件后缀
+    MulReflStr(fileSuffix, ".mp4");
 
     bool IsBusy()const;
 };

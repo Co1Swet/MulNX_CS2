@@ -17,7 +17,7 @@ class MediaRecorder final :public MediaModule<MediaRecorder> {
 
     void ReportCtxState();
 
-    bool StartRecording(const std::string& dirPath, const std::string& fileName, bool advance);
+    bool StartRecording(const std::string& fullPath, bool advance);
     bool StopRecording();
     void CaptureCallback();
     void Encode();
