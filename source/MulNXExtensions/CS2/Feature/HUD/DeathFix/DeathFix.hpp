@@ -4,7 +4,8 @@
 #include <Support/ClientPanorama/ClientPanorama.hpp>
 
 class DeathFix final :public CSModule<DeathFix> {
-    bool needUpdate = false;
+    std::optional<int> needShowAndTick = std::nullopt;
+    bool gameWantHideDeathPanel = false;
     ClientPanorama* pClientPanorama = nullptr;
     std::unique_ptr<MulNX::Hook> hkPos_DeathPostProcess_GetPlayerPawn = nullptr;
     std::unique_ptr<MulNX::Hook> hkPos_FillInfo_GetPlayerPawn = nullptr;
@@ -13,6 +14,8 @@ class DeathFix final :public CSModule<DeathFix> {
 
     using DeathPanel_Show_t = void(*)(uintptr_t);
     DeathPanel_Show_t pDeathPanel_Show = nullptr;
+    using DeathPanel_Hide_t = void(*)(uintptr_t);
+    std::unique_ptr<MulNX::Hook> hkDeathPanel_Hide_t = nullptr;
 
     bool Init()override;
 
@@ -21,4 +24,5 @@ class DeathFix final :public CSModule<DeathFix> {
     MulNX::Hook::Then OnPos_SetShow_GetPlayerPawn(RegContext* ctx);
     MulNX::Hook::Then OnPos_OnThink_GetPlayerPawn(RegContext* ctx);
     void OnPlayerDeath(CS2::CGameEvent* pEvent);
+    void OnMainLoop();
 };
