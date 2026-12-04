@@ -25,23 +25,27 @@ jobs:
         with:
           fetch-depth: 0      # 获取完整历史，确保标签对象被下载
 
-      # 2. 配置 CMake（强制 UTF-8 编码，避免 MSVC 中文警告）
+      # 2. 检查 _hash 字面量是否存在哈希碰撞
+      - name: Check _hash collisions
+        run: python u8测试/CheckHashCollisions.py
+
+      # 3. 配置 CMake（强制 UTF-8 编码，避免 MSVC 中文警告）
       - name: Configure CMake
         run: cmake -B build -A x64 -DCMAKE_CXX_FLAGS="/utf-8"
 
-      # 3. 构建 Release 版本（并行编译）
+      # 4. 构建 Release 版本（并行编译）
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      # 4. 安装 Python 依赖：py7zr（用于创建 7z 压缩包）
+      # 5. 安装 Python 依赖：py7zr（用于创建 7z 压缩包）
       - name: Install Python dependencies
         run: pip install py7zr
 
-      # 5. 运行 Python 打包脚本（失败则终止流程，避免发布无附件的 Release）
+      # 6. 运行 Python 打包脚本（失败则终止流程，避免发布无附件的 Release）
       - name: Run Python helper scripts
         run: python u8测试/bin/Pack.py
 
-      # 6. 上传构建产物（仅当推送的是标签或 main 分支）
+      # 7. 上传构建产物（仅当推送的是标签或 main 分支）
       #    包含 Output 目录、MulNX.7z 和 MulNX 原始目录
       - name: Upload artifacts
         if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
@@ -54,7 +58,7 @@ jobs:
             u8测试/bin/MulNX/
           if-no-files-found: warn
 
-      # 7. 如果是标签推送，准备 Release 信息（包含时间戳和标签消息）
+      # 8. 如果是标签推送，准备 Release 信息（包含时间戳和标签消息）
       - name: Prepare release info
         if: github.ref_type == 'tag'
         id: release_info
@@ -79,7 +83,7 @@ jobs:
           printf '%s\n' "$MSG" > tag_body.txt
           printf '\n构建时间：%s\n' "$TS" >> tag_body.txt
 
-      # 8. 如果是标签推送，创建 GitHub Release 并上传 MulNX.7z
+      # 9. 如果是标签推送，创建 GitHub Release 并上传 MulNX.7z
       - name: Create GitHub Release (only for tags)
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2

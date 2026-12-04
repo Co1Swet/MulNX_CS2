@@ -5,6 +5,9 @@ from pathlib import Path
 import time
 from collections import defaultdict
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = SCRIPT_DIR.parent
+
 # ---------- 树构建 ----------
 def _make_node():
     return {"children": {}, "lines": 0, "is_file": False}
@@ -48,7 +51,8 @@ def render_tree(node, prefix="", out=None):
 # ---------- 主统计 ----------
 def count_cpp_lines():
     current_dir = Path.cwd()
-    parent_dir = current_dir.parent
+    parent_dir = PROJECT_ROOT
+    relative_target_dir = os.path.relpath(parent_dir, SCRIPT_DIR)
 
     main_extensions = ('.cpp', '.hpp')
     third_party_extensions = ('.cpp', '.hpp', '.h', '.c')
@@ -64,7 +68,8 @@ def count_cpp_lines():
     error_files = []
 
     print(f"当前工作目录: {current_dir}")
-    print(f"统计目标目录: {parent_dir}")
+    print(f"脚本所在目录: {SCRIPT_DIR}")
+    print(f"统计目标目录: {relative_target_dir} (相对脚本目录)")
     print(f"主项目统计扩展名: {', '.join(main_extensions)}")
     print(f"第三方统计扩展名: {', '.join(third_party_extensions)}")
     print(f"排除关键字: {', '.join(excluded_keyword)}")
@@ -135,19 +140,6 @@ def main():
          excluded_total_lines, excluded_file_count, excluded_files_info,
          error_files, dir_count, elapsed_time) = count_cpp_lines()
 
-        print(f"\n{'='*60}")
-        print("统计摘要")
-        print(f"{'='*60}")
-        print(f"统计目录          : {parent_dir}")
-        print(f"扫描目录数量      : {dir_count}")
-        print(f"扫描耗时          : {elapsed_time:.2f} 秒")
-        print(f"{'─'*60}")
-        print(f"【主项目代码】")
-        print(f"  文件总数        : {total_files}")
-        print(f"  总代码行数      : {total_lines:,}")
-        if total_files > 0:
-            print(f"  平均每文件行数  : {total_lines / total_files:,.2f}")
-
         # ---- 主项目：树状展开 ----
         if processed_files:
             tree_root = build_tree(processed_files)
@@ -181,6 +173,19 @@ def main():
                 print(f"      错误: {msg}")
             if len(error_files) > 10:
                 print(f"  ... 以及 {len(error_files) - 10} 个其他错误")
+
+        print(f"\n{'='*60}")
+        print("统计摘要")
+        print(f"{'='*60}")
+        print(f"统计目录          : {os.path.relpath(parent_dir, SCRIPT_DIR)} (相对脚本目录)")
+        print(f"扫描目录数量      : {dir_count}")
+        print(f"扫描耗时          : {elapsed_time:.2f} 秒")
+        print(f"{'─'*60}")
+        print("【主项目代码】")
+        print(f"  文件总数        : {total_files}")
+        print(f"  总代码行数      : {total_lines:,}")
+        if total_files > 0:
+            print(f"  平均每文件行数  : {total_lines / total_files:,.2f}")
 
         print(f"\n{'='*60}")
         print("统计完成！")
