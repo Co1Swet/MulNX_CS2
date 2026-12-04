@@ -27,25 +27,7 @@ bool CamPlayScheduler::Init() {
 
 void CamPlayScheduler::ProcessMsg(MulNX::Message& msg) {
     switch (msg.type) {
-    case "CamPlay/Request"_hash: {
-        auto ext = msg.asp.get<MulNX::NetExt>();
-        auto&& [offsetTime, isActiveMode, preRoll] = msg.Access<double, bool, bool>();
-        auto& name = ext->str1;
-        std::shared_ptr<const FreeCameraPath> pCampath = this->pCampathManager->FindCampath(name);
-        if (!pCampath) {
-            this->LogError(std::format("请求播放运镜 \"{}\" 而未查找到！", name));
-            break;
-        }
-        PlaySlot slot{};
-        slot.pCampath = std::move(pCampath);
-        slot.offsetTime = offsetTime;
-        slot.isActiveMode = isActiveMode;
-        slot.preRoll = preRoll;
-        this->playslots.push_back(std::move(slot));
-        this->LogSucc(std::format("已添加运镜到播放阵列：{} ，时间偏移为：{}",
-            name, offsetTime));
-        break;
-    }
+    case "CamPlay/Request"_hash:return this->OnCamPlayRequest(msg);
     case "CamPlay/Clear"_hash: {
         for (auto it = this->playslots.begin();it != this->playslots.end();) {
             if (it->isActiveMode) {
@@ -118,4 +100,43 @@ bool CamPlayScheduler::HandleUpdate(CameraSystemIO* IO) {
     }
     ret = ret && this->camOverride.load(std::memory_order_acquire);
     return ret;
+}
+
+void CamPlayScheduler::OnCamPlayRequest(MulNX::Message& msg) {
+    auto pExt = msg.asp.get<MulNX::NetExt>();
+    if (!pExt)return this->LogError("播放请求无有效载荷");
+
+    auto& name = pExt->str1;
+    auto fail = [&]()->void {
+        auto [error, rError] = MulNX::Message::Create<MulNX::NetExt>("CamPlay/Request/Notify"_hash);
+        rError->str1 = name;
+        auto&& [succ] = error.Access<bool>();
+        succ = false;
+        this->PublishAsync(std::move(error));
+        };
+    try {
+        auto&& [offsetTime, isActiveMode, preRoll] = msg.Access<double, bool, bool>();
+        std::shared_ptr<const FreeCameraPath> pCampath = this->pCampathManager->FindCampath(name);
+        if (!pCampath) {
+            this->LogError(std::format("请求播放运镜 \"{}\" 而未查找到！", name));
+            return fail();
+        }
+        PlaySlot slot{};
+        slot.pCampath = std::move(pCampath);
+        slot.offsetTime = offsetTime;
+        slot.isActiveMode = isActiveMode;
+        slot.preRoll = preRoll;
+        this->playslots.push_back(std::move(slot));
+        this->LogSucc(std::format("已添加运镜到播放阵列：{} ，时间偏移为：{}",
+            name, offsetTime));
+        auto [ok, rOK] = MulNX::Message::Create<MulNX::NetExt>("CamPlay/Request/Notify"_hash);
+        rOK->str1 = name;
+        auto&& [succ] = ok.Access<bool>();
+        succ = true;
+        return this->PublishAsync(succ);
+    }
+    catch (const std::exception& e) {
+        this->LogError(e.what());
+    }
+    return fail();
 }

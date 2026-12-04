@@ -25,6 +25,8 @@ class CamPlayScheduler final :public CamSysModule<CamPlayScheduler> {
     void DrawPlayCamera();
     bool Init()override;
     void ProcessMsg(MulNX::Message& msg);
+    
+    void OnCamPlayRequest(MulNX::Message& msg);
 public:
     void Menu();
     bool HandleUpdate(CameraSystemIO* IO);
