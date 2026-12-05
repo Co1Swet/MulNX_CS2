@@ -40,8 +40,12 @@ void GFuncBind::HandleOnTier0Load() {
     CS2::CBufferString::pFuncExtractFileExtension = this->FindTier0Func
         <CS2::CBufferString::ExtractFileExtension_t>("?ExtractFileExtension@CBufferString@@QEAAPEBDPEBD@Z");
 
+    CS2::CKeyValues_Data::pInternal_GetString = this->FindTier0Func
+        <CS2::CKeyValues_Data::Internal_GetString_t>("?Internal_GetString@CKeyValues_Data@@IEAAPEBDPEBDPEAD_K@Z");
     CS2::KeyValues::pFuncFindKey = this->FindTier0Func
-        <CS2::KeyValues::FindKey_t>("?FindKey@KeyValues@@QEAAPEAV1@PEBD_N@Z");
+        <CS2::KeyValues::FindKey_t>("?FindKey@KeyValues@@QEBAPEBV1@PEBD@Z");
+    CS2::KeyValues::pFuncFindKey2 = this->FindTier0Func
+        <CS2::KeyValues::FindKey2_t>("?FindKey@KeyValues@@QEAAPEAV1@PEBD_N@Z");
     CS2::KeyValues::pFuncSetString = this->FindTier0Func
         <CS2::KeyValues::SetString_t>("?SetString@KeyValues@@QEAAXPEBD0@Z");
 

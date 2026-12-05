@@ -154,6 +154,7 @@ SpeakingController.onlyCurOBingSameTeam: false
 HitSoundFix.showWindow: false
 SoundCircleFix.showWindow: false
 SoundCircleFix.enable: true
+ThrowableVoiceFix.showWindow: false
 DemoSystem.showWindow: true
 DemoFiles.showWindow: false
 DemoAnalyzer.showWindow: false

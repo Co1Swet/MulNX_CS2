@@ -133,6 +133,7 @@ void StartImpl(HMODULE& hModule) {
         .CreateModule<SpeakingController>()
         .CreateModule<HitSoundFix>()
         .CreateModule<SoundCircleFix>()
+        .CreateModule<ThrowableVoiceFix>()
 
         // CS2 Demo 相关模块
         .CreateModule<DemoSystem>()

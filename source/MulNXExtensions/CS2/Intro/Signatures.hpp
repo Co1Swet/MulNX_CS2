@@ -180,5 +180,10 @@ namespace CS2::Signatures {
             inline constexpr MulNX::Memory::Pattern GetEconItemViewFromItemID("40 53 48 83 EC 20 48 8B D9 48 8B 0D ?? ?? ?? ?? 48 85 C9 74 0D 48 8B D3");
             inline constexpr MulNX::Memory::Pattern GetVData("48 83 EC 28 48 85 C9 74 0A E8");
         }
+        namespace CResponseCriteriaSet {
+            inline constexpr MulNX::Memory::Pattern Ctor("48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8D 05 ?? ?? ?? ?? 33 F6 48 89 01 48 8B F9 89 71 08 33 D2");
+            inline constexpr MulNX::Memory::Pattern Dtor("48 89 5C 24 10 57 48 83 EC 20 48 8B F9 33 DB 48 63 49 24");
+            inline constexpr MulNX::Memory::Pattern SetStr("48 89 5C 24 08 57 48 83 EC 50 49 8B D8 0F");
+        }
     }
 }

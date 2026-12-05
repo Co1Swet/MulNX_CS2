@@ -4,3 +4,4 @@
 #include "SoundCircleFix/SoundCircleFix.hpp"
 #include "AntiVoiceBan/AntiVoiceBan.hpp"
 #include "ReShowSpeaker/ReShowSpeaker.hpp"
+#include "ThrowableVoiceFix/ThrowableVoiceFix.hpp"

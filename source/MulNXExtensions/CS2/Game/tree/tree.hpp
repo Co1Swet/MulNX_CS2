@@ -202,6 +202,7 @@ namespace CS2 {
         CCSPlayerController_DamageServices** m_pDamageServices() { return Schema<CCSPlayerController_DamageServices*>(this, cs2_dumper::schemas::client_dll::CCSPlayerController::m_pDamageServices); }
         CHandle<C_CSPlayerPawn>* m_hPlayerPawn() { return Schema<CHandle<C_CSPlayerPawn>>(this, cs2_dumper::schemas::client_dll::CCSPlayerController::m_hPlayerPawn); }
         CUtlSymbolLarge* m_szCrosshairCodes() { return Schema<CUtlSymbolLarge>(this, cs2_dumper::schemas::client_dll::CCSPlayerController::m_szCrosshairCodes); }
+        uint16_t* m_nPawnCharacterDefIndex() { return Schema<uint16_t>(this, cs2_dumper::schemas::client_dll::CCSPlayerController::m_nPawnCharacterDefIndex); }
     };
 
     // 源于武器装备继承树

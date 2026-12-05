@@ -4,6 +4,7 @@ add_library(CS2Sound STATIC
     SoundCircleFix/SoundCircleFix.cpp
     AntiVoiceBan/AntiVoiceBan.cpp
     ReShowSpeaker/ReShowSpeaker.cpp
+    ThrowableVoiceFix/ThrowableVoiceFix.cpp
 )
 target_link_libraries(CS2Sound PUBLIC
     CS2Support
