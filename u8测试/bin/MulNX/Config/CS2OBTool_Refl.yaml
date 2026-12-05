@@ -8,10 +8,10 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: true
+UISystem.ifDrawMid: false
 TaskSystem.showWindow: false
 Logger.showWindow: false
-Debugger.showWindow: false
+Debugger.showWindow: true
 Debugger.maxMsgCount: 1000
 Debugger.showWhenError: true
 Debugger.autoScroll: true
@@ -154,7 +154,7 @@ SpeakingController.onlyCurOBingSameTeam: false
 HitSoundFix.showWindow: false
 SoundCircleFix.showWindow: false
 SoundCircleFix.enable: true
-DemoSystem.showWindow: false
+DemoSystem.showWindow: true
 DemoFiles.showWindow: false
 DemoAnalyzer.showWindow: false
 DemoJSONReader.showWindow: false

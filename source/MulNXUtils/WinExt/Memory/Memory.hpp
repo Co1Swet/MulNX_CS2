@@ -45,15 +45,17 @@ namespace MulNX {
                     return target;
                 }
             }
-            template<MulNX::Pod T>
-            T MRead(T* address, std::source_location where = std::source_location::current()) {
-                T target;
+            template<typename T>
+                requires MulNX::Pod<std::remove_cv_t<T>>
+            auto MRead(T* address, std::source_location where = std::source_location::current())
+                -> std::remove_cv_t<T> {
+                std::remove_cv_t<T> target;
                 if (!ReadImpl(reinterpret_cast<uintptr_t>(address), target)) {
-                    throw bad_memory_read(std::format("read error at: 0x{:X}", reinterpret_cast<uintptr_t>(address)), where);
+                    throw bad_memory_read(
+                        std::format("read error at: 0x{:X}", reinterpret_cast<uintptr_t>(address)),
+                        where);
                 }
-                else {
-                    return target;
-                }
+                return target;
             }
 
             template<MulNX::Pod T>

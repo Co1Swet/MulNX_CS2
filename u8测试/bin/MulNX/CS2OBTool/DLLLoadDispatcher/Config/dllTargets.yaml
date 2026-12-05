@@ -11,3 +11,5 @@ targets:
   - resourcesystem.dll
   - particles.dll
   - filesystem_stdio.dll
+  - server.dll
+  - scenefilecache.dll

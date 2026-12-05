@@ -14,6 +14,12 @@ bool RewardFix::Init() {
             .FindRegion(CS2::Signatures::Econ::CEconItemView::GetVData).Data();
         this->pFunc_EmitChatMsgParams = (Func_EmitChatMsgParams_t)this->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::Chat::Func_EmitChatMsgParams).Data();
+
+        static auto hook = MulNX::Hook::Create((uint8_t*)this->pFunc_EmitChatMsgParams, [this](MulNX::Hook* hk, RegContext* ctx) {
+
+            return MulNX::Hook::Then::Return;
+            }) | value_or_throw;
+        //hook->Attach();
         });
 
     this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [this](MulNX::Message& msg) {
