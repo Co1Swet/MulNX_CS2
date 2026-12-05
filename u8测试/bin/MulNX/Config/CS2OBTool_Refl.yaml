@@ -50,6 +50,7 @@ ParticleSystemMgr.showWindow: false
 VFileSystem.showWindow: false
 CSDemoController.showWindow: false
 CCStrike15ItemSystem.showWindow: false
+CSInventoryManager.showWindow: false
 ClientPanorama.showWindow: false
 DamageRecorder.showWindow: false
 ImGuiBinder.showWindow: false

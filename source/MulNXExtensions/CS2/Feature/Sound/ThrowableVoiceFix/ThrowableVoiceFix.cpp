@@ -3,13 +3,9 @@
 #include <Game/tree/Econ.hpp>
 
 bool ThrowableVoiceFix::Init() {
+    this->pCSInventoryManager = this->FindModule<CSInventoryManager>();
 
     static MulNX::Memory::DllModule server{};
-    static MulNX::Memory::DllModule scenefilecache{};
-
-    this->SubscribeSync("Hook/LoadLibraryExW/scenefilecache.dll", [&](auto&&...) {
-        scenefilecache = MulNX::Memory::DllModule(L"scenefilecache.dll");
-        });
 
     this->SubscribeSync("Hook/LoadLibraryExW/server.dll", [&](auto&&...) {
         server = MulNX::Memory::DllModule(L"server.dll");
@@ -25,28 +21,7 @@ bool ThrowableVoiceFix::Init() {
         auto clientBase = (uint8_t*)this->CS2->client.GetBaseAddress();
 
         if (this->pInputSystem->CheckComboClick('O', 2)) {
-            auto* srv = (uint8_t*)server.GetBaseAddress();
-            auto* sfc = (uint8_t*)scenefilecache.GetBaseAddress();
             auto* cli = (uint8_t*)this->CS2->client.GetBaseAddress();
-
-            using Fn_Get = uintptr_t(__fastcall*)(void*);                                      // vtable[+16]
-            using Fn_Query = bool(__fastcall*)(void*, void*, void*, void*);                 // vtable[+8]
-            using Fn_Manager = uintptr_t(__fastcall*)();                                           // sub_180839930
-            using Fn_ByDef = CS2::C_EconItemView*(__fastcall*)(void*, uint16_t, int, uint8_t);              // sub_1811381E0
-
-            // ---- 1. client 静态根：off_18221E3C8 ----------------------------------
-            //   sub_1800B80B0 注册桩写死 qword_182531CC0 = &off_18221E3C8
-            //   sub_18096D860 里 (*off_18221E3C8)[2](off_18221E3C8) 按「直接对象指针」用
-            //   兼容一层「指针的指针」形态（p_p____7... 那种），不靠猜
-            const uintptr_t rootSlot = (uintptr_t)(cli + 0x221E3C8);
-            uintptr_t pMgr = *(uintptr_t*)rootSlot;
-
-            // ---- 2. 唯一一次 getter：pMgr vtable[+16] -> CResponseSystem* ---------
-            uintptr_t pResp = 0;
-            auto g = *(Fn_Get*)(*(uintptr_t*)pMgr + 16);   // 与 sub_18096D860 的 (*off)[2] 同一步
-            pResp = g((void*)pMgr);
-
-            uintptr_t vtResp = MulNX::MRead((uintptr_t*)pResp);
             
             auto* pOBingPawn = this->CS2Entitys->TryGetObservingPawn();
             if (!pOBingPawn)return;
@@ -59,8 +34,8 @@ bool ThrowableVoiceFix::Init() {
             this->LogInfo(std::format("[RR] defIdx(+0x942)={}", defIdx));
             if (!defIdx)return;
 
-            uintptr_t mgr = ((Fn_Manager)(cli + 0x839930))();                        // sub_180839930
-            auto view = ((Fn_ByDef)(cli + 0x11381E0))((void*)mgr, defIdx, 0, 0); // sub_1811381E0
+
+            auto view = this->pCSInventoryManager->FindEconItemViewByDefinitionIndex(defIdx); // sub_1811381E0
             if (MulNX::MRead(view->m_iItemDefinitionIndex()) != defIdx)return;
 
             auto pDef = view->GetEconItemDefinition();
@@ -99,6 +74,23 @@ bool ThrowableVoiceFix::Init() {
             set.SetStr("concept", concept_, 5.0f, 0);
             set.SetStr("model", model.c_str(), 1.0f, 0);
 
+
+            // ---- 1. client 静态根：off_18221E3C8 ----------------------------------
+            //   sub_1800B80B0 注册桩写死 qword_182531CC0 = &off_18221E3C8
+            //   sub_18096D860 里 (*off_18221E3C8)[2](off_18221E3C8) 按「直接对象指针」用
+            //   兼容一层「指针的指针」形态（p_p____7... 那种），不靠猜
+            const uintptr_t rootSlot = (uintptr_t)(cli + 0x221E3C8);
+            uintptr_t pMgr = *(uintptr_t*)rootSlot;
+
+            using Fn_Get = uintptr_t(__fastcall*)(void*);                                      // vtable[+16]
+            using Fn_Query = bool(__fastcall*)(void*, void*, void*, void*);                 // vtable[+8]
+            
+
+            // ---- 2. 唯一一次 getter：pMgr vtable[+16] -> CResponseSystem* ---------
+            auto g = *(Fn_Get*)(*(uintptr_t*)pMgr + 16);   // 与 sub_18096D860 的 (*off)[2] 同一步
+            auto pResp = g((void*)pMgr);
+
+            uintptr_t vtResp = MulNX::MRead((uintptr_t*)pResp);
             auto fnQuery = *(Fn_Query*)(vtResp + 8);
             alignas(16) uint8_t out[512]{};
             const bool ok = fnQuery((void*)pResp, &set, out, nullptr);   // R9 = nullptr

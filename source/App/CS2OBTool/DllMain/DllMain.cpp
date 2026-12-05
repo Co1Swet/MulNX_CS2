@@ -55,6 +55,7 @@ void StartImpl(HMODULE& hModule) {
         .CreateModule<VFileSystem>()
         .CreateModule<CSDemoController>()
         .CreateModule<CCStrike15ItemSystem>()
+        .CreateModule<CSInventoryManager>()
 
         // CS2 自定义支持
         .CreateModule<ClientPanorama>()

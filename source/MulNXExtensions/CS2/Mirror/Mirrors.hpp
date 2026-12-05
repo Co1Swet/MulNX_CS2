@@ -8,3 +8,4 @@
 #include "VFileSystem/VFileSystem.hpp"
 #include "CSDemoController/CSDemoController.hpp"
 #include "CCStrike15ItemSystem/CCStrike15ItemSystem.hpp"
+#include "CSInventoryManager/CSInventoryManager.hpp"

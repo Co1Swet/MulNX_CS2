@@ -8,5 +8,6 @@ add_library(CS2Mirror STATIC
     VFileSystem/VFileSystem.cpp
     CSDemoController/CSDemoController.cpp
     CCStrike15ItemSystem/CCStrike15ItemSystem.cpp
+    CSInventoryManager/CSInventoryManager.cpp
 )
 target_link_libraries(CS2Mirror PUBLIC CS2Intro)
