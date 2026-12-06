@@ -92,7 +92,7 @@ bool HookDamageReport::Init() {
         this->ClearDamageReport();
         });
 
-    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {
+    this->UIRegisterCallback("UI.HUDTeamCounter", [this](auto&&...) {
         this->Menu();
         });
 

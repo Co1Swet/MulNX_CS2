@@ -112,6 +112,18 @@ void GameSettingsManager::UIRegister() {
             uico->CallbackCall("UI.HUDRadar"_hash, nullptr);
         }
         });
+    
+    this->UIRegisterCallback("UI.2DVision", [this](MulNX::UICoordinator* uico, auto&&...) {
+        if (ImGui::CollapsingHeader("HUD聊天区控制")) {
+            uico->CallbackCall("UI.HUDChat"_hash, nullptr);
+        }
+        });
+
+    this->UIRegisterCallback("UI.2DVision", [this](MulNX::UICoordinator* uico, auto&&...) {
+        if (ImGui::CollapsingHeader("HUD TeamCounter控制（最上方团队信息）")) {
+            uico->CallbackCall("UI.HUDTeamCounter"_hash, nullptr);
+        }
+        });
 }
 
 bool GameSettingsManager::Init() {

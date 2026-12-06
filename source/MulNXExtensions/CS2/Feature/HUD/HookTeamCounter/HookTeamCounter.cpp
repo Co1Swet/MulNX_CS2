@@ -25,15 +25,13 @@ using TeamCounter_UpdatePlayerCache = bool (*) (
     float unk20); // 20 一个随不同Demo时间全员一致的浮点数，在0到1000变化
 
 void HookTeamCounter::Menu() {
-    if (ImGui::CollapsingHeader("TeamCounter(HUD上方玩家信息)")) {
-        MulNX::UI::Checkbox("隐藏敌方血条", this->hideEnemyHP);
-        MulNX::UI::Checkbox("隐藏敌方拆弹器/炸弹", this->hideEnemyDefuseOrKit);
-        MulNX::UI::Checkbox("显示装备信息", this->showEquipmentInfo);
-        MulNX::UI::Checkbox("隐藏敌方装备信息", this->hideEnemyEquipmentInfo);
-        MulNX::UI::Checkbox("当回合活跃时隐藏装备信息", this->hideEquipmentInfoWhenActive);
-        MulNX::UI::Checkbox("显示玩家名", this->showName);
-        MulNX::UI::Checkbox("当回合活跃时隐藏名字", this->hideNameWhenActive);
-    }
+    MulNX::UI::Checkbox("隐藏敌方血条", this->hideEnemyHP);
+    MulNX::UI::Checkbox("隐藏敌方拆弹器/炸弹", this->hideEnemyDefuseOrKit);
+    MulNX::UI::Checkbox("显示装备信息", this->showEquipmentInfo);
+    MulNX::UI::Checkbox("隐藏敌方装备信息", this->hideEnemyEquipmentInfo);
+    MulNX::UI::Checkbox("当回合活跃时隐藏装备信息", this->hideEquipmentInfoWhenActive);
+    MulNX::UI::Checkbox("显示玩家名", this->showName);
+    MulNX::UI::Checkbox("当回合活跃时隐藏名字", this->hideNameWhenActive);
 }
 
 bool HookTeamCounter::Init() {
@@ -41,7 +39,7 @@ bool HookTeamCounter::Init() {
         this->OnClient();
         });
 
-    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.HUDTeamCounter", [this](auto&&...) {return this->Menu();});
 
     return true;
 }
