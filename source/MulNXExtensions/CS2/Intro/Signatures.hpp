@@ -79,6 +79,7 @@ namespace CS2::Signatures {
         inline constexpr MulNX::Memory::Pattern Pos_CheckFor_HUD__spectating_target("49 8B 86 ?? ?? 00 00 44 0F B6 C2");
         namespace Chat {
             inline constexpr MulNX::Memory::Pattern Func_EmitChatMsgParams("48 89 4C 24 08 55 41 55 41 56 48 8D AC 24 ?? ?? ?? ?? B8 ?? ?? ?? ?? E8");
+            inline constexpr MulNX::Memory::Pattern Func_EmitRadioMsgParams("48 89 5C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 70 F3 FF FF");
         }
         namespace DeathPanel {
             inline constexpr MulNX::Memory::Pattern Pos_DeathPostProcess_GetPlayerPawn("48 8B F0 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 80 79 ?? 00 74 ?? C7 04 3B");

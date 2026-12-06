@@ -1,4 +1,6 @@
 #include "ThrowableTextFix.hpp"
+#include <Mirror/CS2Hash/CS2Hash.hpp>
+#include <Game/StaticWeapons/StaticWeapons.hpp>
 
 // ===== 1. 就地结构：按七条原生 CCSUsrMsg_RadioText 的 client wrapper dump 对齐 =====
 struct RTP_ParamRep {
@@ -70,23 +72,53 @@ struct RTP_Msg {
 };
 
 bool ThrowableTextFix::Init() {
-    this->SubscribeSync("Hook/CSMainLoop", [&](auto&&...) {
-        if (!this->pInputSystem->CheckComboClick('P', 2)) return;
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
+        this->pEmitRadioMsgParams = (EmitRadioMsgParams_t)this->CS2->client.GetTextRegion()
+            .FindRegion(CS2::Signatures::Hud::Chat::Func_EmitRadioMsgParams).Data();
+        });
 
-        auto tr = this->CS2->client.GetBaseAddress() + 0x11AA290;
-
-        // 照抄 dump #7（原生 Molotov）：slot 0 / OutsideLong / 中文 ID
-        RTP_Msg msg{
-            5,
-            "最喜欢CS了",
-            "OutsideLong",
-            "#SFUI_TitlesTXT_Molotov_in_the_hole",
-            true
-        };
-
-        using Fn_EmitRadioText_t = void(__fastcall*)(void*, void*);
-        ((Fn_EmitRadioText_t)tr)(nullptr, &msg);   // &msg.a == &msg
+    this->SubscribeSync("Hook/FireEventClientSide/weapon_fire/Pre", [this](MulNX::Message& msg) {
+        auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
+        return this->OnWeaponFire(pEvent);
         });
 
     return true;
+}
+void ThrowableTextFix::OnWeaponFire(CS2::CGameEvent* pEvent) {
+    static CS2::CKV3MemberName userid{ this->CS2Hashs->userid, -1, nullptr };
+    static CS2::CKV3MemberName weapon{ this->CS2Hashs->weapon, -1, nullptr };
+
+    auto pWeaponName = pEvent->GetString(weapon);
+    if (!pWeaponName || pWeaponName[0] == '\0') {
+        this->LogWarning("无武器的weapon_fire事件，已丢弃");
+        return;
+    }
+    auto pThrower = pEvent->GetPlayerController(userid);
+    if (!pThrower)return;
+    auto name = pThrower->GetPlayerName();
+    auto pThrowerPawn = pEvent->GetPlayerPawn(userid);
+    if (!pThrowerPawn)return;
+
+    auto* pStaticWeapon = CS2::FindWeapon(pWeaponName);
+    if (!pStaticWeapon)return;
+    if (pStaticWeapon->grenade == CS2::GrenadeKind::None)return;
+
+    const char* type = nullptr;
+    switch (pStaticWeapon->grenade) {
+    case CS2::GrenadeKind::Molotov:type = "#SFUI_TitlesTXT_Molotov_in_the_hole";break;
+    case CS2::GrenadeKind::Incendiary:type = "#SFUI_TitlesTXT_Incendiary_in_the_hole";break;
+    case CS2::GrenadeKind::Smoke:type = "#SFUI_TitlesTXT_Smoke_in_the_hole";break;
+    case CS2::GrenadeKind::Flash:type = "#SFUI_TitlesTXT_Flashbang_in_the_hole";break;
+    case CS2::GrenadeKind::HE:type = "#SFUI_TitlesTXT_Fire_in_the_hole";break;
+    case CS2::GrenadeKind::Decoy:type = "#SFUI_TitlesTXT_Decoy_in_the_hole";break;
+    }
+
+    if (!type)return;
+    const char* place = *pThrowerPawn->m_szLastPlaceName();
+    auto o = this->CS2Entitys->GetEntityIndex(pThrower);
+    if (!o)return;
+    auto slot = *o - 1;
+
+    RTP_Msg msg{ slot,name,place,type,true };    
+    this->pEmitRadioMsgParams(nullptr, &msg);   // &msg.a == &msg
 }

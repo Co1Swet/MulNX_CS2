@@ -141,3 +141,9 @@ std::optional<Steam64UID> ClientEntitySystem::GetWeaponOwnerSteamID(CS2::C_CSWea
     }
     return std::nullopt;
 }
+std::optional<int> ClientEntitySystem::GetEntityIndex(CS2::C_BaseEntity* pEntity) {
+    for (int i = 0;i < this->CS2->client.dwGameEntitySystem_highestEntityIndex();++i) {
+        if (pEntity == this->GetBaseEntity(i))return i;
+    }
+    return std::nullopt;
+}

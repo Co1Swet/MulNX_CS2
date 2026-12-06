@@ -37,4 +37,7 @@ class HookGameEvents final :public CSModule<HookGameEvents> {
     std::unique_ptr<MulNX::Hook> hkPos_FireEventsClientSide_BeforeNormalRelease = nullptr;
     
     bool Init()override;
+
+    MulNX::Hook::Then OnPre(CS2::CGameEvent* event);
+    MulNX::Hook::Then OnPost(CS2::CGameEvent* event);
 };

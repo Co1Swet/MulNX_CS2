@@ -4,7 +4,7 @@
 class NameController final :public CSModule<NameController> {
     std::array<char[128], 64>nameReplace{};
     std::map<uint64_t, int>nameReplaceInfo{};
-    std::atomic<bool>noClantag = false;
+    MulReflBool(noClantag, false);
 
     std::unique_ptr<MulNX::Hook>hkGetDecoratedPlayerName = nullptr;
     std::unique_ptr<MulNX::Hook>hkGetPlayerName = nullptr;

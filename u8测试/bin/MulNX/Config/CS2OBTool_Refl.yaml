@@ -8,7 +8,7 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: true
+UISystem.ifDrawMid: false
 TaskSystem.showWindow: false
 Logger.showWindow: false
 Debugger.showWindow: false
@@ -59,6 +59,7 @@ ConsoleOutput.showWindow: false
 TargetPicker.showWindow: false
 TimeController.showWindow: false
 NameController.showWindow: false
+NameController.noClantag: false
 PlayerHub.showWindow: false
 FileInjector.showWindow: false
 SpatialProbeService.showWindow: false
@@ -158,7 +159,7 @@ HitSoundFix.showWindow: false
 SoundCircleFix.showWindow: false
 SoundCircleFix.enable: true
 ThrowableVoiceFix.showWindow: false
-DemoSystem.showWindow: true
+DemoSystem.showWindow: false
 DemoFiles.showWindow: false
 DemoAnalyzer.showWindow: false
 DemoJSONReader.showWindow: false

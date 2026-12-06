@@ -186,6 +186,9 @@ namespace CS2 {
         float* m_flViewmodelOffsetY() { return Schema<float>(this, cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_flViewmodelOffsetY); }
         float* m_flViewmodelOffsetZ() { return Schema<float>(this, cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_flViewmodelOffsetZ); }
         float* m_flViewmodelFOV() { return Schema<float>(this, cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_flViewmodelFOV); }
+
+        using char18 = const char[18];
+        char18* m_szLastPlaceName() { return Schema<char18>(this, cs2_dumper::schemas::client_dll::C_CSPlayerPawn::m_szLastPlaceName); }
     };
 
     class CBasePlayerController :public C_BaseEntity {
@@ -203,6 +206,8 @@ namespace CS2 {
         CHandle<C_CSPlayerPawn>* m_hPlayerPawn() { return Schema<CHandle<C_CSPlayerPawn>>(this, cs2_dumper::schemas::client_dll::CCSPlayerController::m_hPlayerPawn); }
         CUtlSymbolLarge* m_szCrosshairCodes() { return Schema<CUtlSymbolLarge>(this, cs2_dumper::schemas::client_dll::CCSPlayerController::m_szCrosshairCodes); }
         uint16_t* m_nPawnCharacterDefIndex() { return Schema<uint16_t>(this, cs2_dumper::schemas::client_dll::CCSPlayerController::m_nPawnCharacterDefIndex); }
+
+        auto GetPlayerName() { return IVClass::Assume(this)->GetVFunc<const char* ()>(230)(); }
     };
 
     // 源于武器装备继承树
