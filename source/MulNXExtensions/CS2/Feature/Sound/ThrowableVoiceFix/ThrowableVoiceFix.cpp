@@ -3,6 +3,10 @@
 #include <Game/StaticWeapons/StaticWeapons.hpp>
 #include <Mirror/CS2Hash/CS2Hash.hpp>
 
+void ThrowableVoiceFix::Menu() {
+    MulNX::UI::Checkbox("投掷物声音修复", this->enable);
+}
+
 bool ThrowableVoiceFix::Init() {
     this->pCSInventoryManager = this->FindModule<CSInventoryManager>();
     this->pResponseSystemMgr = this->FindModule<ResponseSystemMgr>();
@@ -15,7 +19,11 @@ bool ThrowableVoiceFix::Init() {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         return this->OnWeaponFire(pEvent);
         });
-    
+
+    this->UIRegisterCallback("UI.Sound", [this](auto&&...) {
+        return this->Menu();
+        });
+
     return true;
 }
 void ThrowableVoiceFix::OnWeaponFire(CS2::CGameEvent* pEvent) {
@@ -29,6 +37,8 @@ void ThrowableVoiceFix::OnWeaponFire(CS2::CGameEvent* pEvent) {
     }
     auto pThrower = pEvent->GetPlayerController(userid);
     if (!pThrower)return;
+    auto pOBing = this->CS2Entitys->TryGetObservingPawn();
+    if (pOBing && MulNX::MRead(pOBing->m_iTeamNum()) != MulNX::MRead(pThrower->m_iTeamNum()))return;
     auto pThrowerPawn = pEvent->GetPlayerPawn(userid);
     if (!pThrowerPawn)return;
 
@@ -39,16 +49,13 @@ void ThrowableVoiceFix::OnWeaponFire(CS2::CGameEvent* pEvent) {
     const char* queryConcept = nullptr;
     switch (pStaticWeapon->grenade) {
     case CS2::GrenadeKind::Molotov:queryConcept = "Radio.Molotov";break;
-    case CS2::GrenadeKind::Incendiary:queryConcept = "Radio.Incendiary​";break;
+    case CS2::GrenadeKind::Incendiary:queryConcept = "Radio.Incendiary";break;
     case CS2::GrenadeKind::Smoke:queryConcept = "Radio.Smoke";break;
     case CS2::GrenadeKind::Flash:queryConcept = "Radio.Flashbang";break;
     case CS2::GrenadeKind::HE:queryConcept = "Radio.FireInTheHole";break;
     case CS2::GrenadeKind::Decoy:queryConcept = "Radio.Decoy";break;
     }
     if (!queryConcept)return;
-
-    // auto* pOBingPawn = this->CS2Entitys->TryGetObservingPawn();
-    // if (!pOBingPawn)return;
 
     const uint16_t defIdx = MulNX::MRead(pThrower->m_nPawnCharacterDefIndex());
     if (!defIdx)return;

@@ -139,6 +139,7 @@ RewardFix.showWindow: false
 RewardFix.enable: true
 DeathFix.showWindow: false
 ThrowableTextFix.showWindow: false
+ThrowableTextFix.enable: true
 ViewModelController.showWindow: false
 SkinConfigger.showWindow: false
 SkinController.showWindow: false
@@ -159,6 +160,7 @@ HitSoundFix.showWindow: false
 SoundCircleFix.showWindow: false
 SoundCircleFix.enable: true
 ThrowableVoiceFix.showWindow: false
+ThrowableVoiceFix.enable: true
 DemoSystem.showWindow: false
 DemoFiles.showWindow: false
 DemoAnalyzer.showWindow: false
