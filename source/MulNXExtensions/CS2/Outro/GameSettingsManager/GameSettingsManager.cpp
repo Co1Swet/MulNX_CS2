@@ -88,17 +88,30 @@ bool GameSettingsManager::GameHudMenu() {
     ConvarSliderInt<"cl_showfps">("展示FPS", 0, 3);
     ConvarSliderInt<"cl_showtick">("展示Tick", 0, 3);
     ConvarSliderInt<"cl_trueview_show_status">("TrueView控制", 0, 2);
-    ConvarSliderInt<"spec_show_xray">("观战X光", 0, 100);
-
-    ConvarCheckbox<"cl_drawhud_force_radar">("强制雷达渲染");
-    ConvarCheckbox<"cl_radar_square_when_spectating">("在观战时使用方形雷达");
-    ConvarCheckbox<"cl_radar_square_always">("永远使用方形雷达");
+    ConvarSliderInt<"spec_show_xray">("观战X光", 0, 10);
 
     ConvarCheckbox<"crosshair">("准星");
     if (ImGui::Button("切换Demo进度条UI显示")) {
         this->AsyncCommand("demoui");
     }
     return true;
+}
+
+void GameSettingsManager::UIRegister() {
+    this->UIRegisterCallback("UI.MulNXControl", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.Sound", [this](auto&&...) {return this->SoundMenu();});
+    this->UIRegisterCallback("UI.CameraSetting", [this](auto&&...) {return this->DofMenu();});
+
+    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {return this->GameHudMenu();});
+
+    this->UIRegisterCallback("UI.2DVision", [this](MulNX::UICoordinator* uico,auto&&...) {
+        if (ImGui::CollapsingHeader("HUD雷达控制")) {
+            ConvarSliderInt<"cl_drawhud_force_radar">("强制雷达渲染", -1, 1);
+            ConvarCheckbox<"cl_radar_square_when_spectating">("在观战时使用方形雷达");
+            ConvarCheckbox<"cl_radar_square_always">("永远使用方形雷达");
+            uico->CallbackCall("UI.HUDRadar"_hash, nullptr);
+        }
+        });
 }
 
 bool GameSettingsManager::Init() {
@@ -115,10 +128,7 @@ bool GameSettingsManager::Init() {
         *this->CS2Con->GetCVarByName("cl_demo_predict")->GetPtr<bool>() = false;
         *this->CS2Con->GetCVarByName("cl_spec_show_bindings")->GetPtr<bool>() = false;
 
-        this->UIRegisterCallback("UI.MulNXControl", [this](auto&&...) {return this->Menu();});
-        this->UIRegisterCallback("UI.Sound", [this](auto&&...) {return this->SoundMenu();});
-        this->UIRegisterCallback("UI.CameraSetting", [this](auto&&...) {return this->DofMenu();});
-        this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {return this->GameHudMenu();});
+        this->UIRegister();
         });
 
     return true;

@@ -9,6 +9,6 @@ class HookSpotVisible :public CSModule<HookSpotVisible> {
     MulReflBool(forceTeammateDraw, true);
     MulReflBool(noAllVisible, true);
 
-    void Menu(MulNX::UICoordinator* uico);
+    void Menu();
     bool Init()override;
 };

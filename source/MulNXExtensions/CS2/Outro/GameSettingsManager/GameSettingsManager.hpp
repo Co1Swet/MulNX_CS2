@@ -17,4 +17,5 @@ class GameSettingsManager final :public CSModule<GameSettingsManager> {
     bool DofMenu();
     bool GameHudMenu();
     bool Init()override;
+    void UIRegister();
 };
