@@ -8,10 +8,10 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: false
+UISystem.ifDrawMid: true
 TaskSystem.showWindow: false
 Logger.showWindow: false
-Debugger.showWindow: true
+Debugger.showWindow: false
 Debugger.maxMsgCount: 1000
 Debugger.showWhenError: true
 Debugger.autoScroll: true
@@ -137,6 +137,7 @@ HookHealthAmmoCenter.show_Hud_HA__stroke: true
 RewardFix.showWindow: false
 RewardFix.enable: true
 DeathFix.showWindow: false
+ThrowableTextFix.showWindow: false
 ViewModelController.showWindow: false
 SkinConfigger.showWindow: false
 SkinController.showWindow: false
@@ -195,7 +196,7 @@ GameCfgManager.showWindow: false
 GameSettingsManager.showWindow: false
 HSI.showWindow: false
 AutoCfgLoad.showWindow: false
-EntityListScanner.showWindow: false
+EntityListScanner.showWindow: true
 CS2Test.showWindow: false
 MediaSystem.showWindow: false
 MediaRunningState.showWindow: false

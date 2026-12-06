@@ -13,6 +13,7 @@ add_library(CS2HUD STATIC
     HookDamageReport/HookDamageReport.cpp
     RewardFix/RewardFix.cpp
     DeathFix/DeathFix.cpp
+    ThrowableTextFix/ThrowableTextFix.cpp
 )
 
 target_link_libraries(CS2HUD PUBLIC

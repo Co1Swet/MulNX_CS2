@@ -59,12 +59,10 @@ bool CS2Test::Init() {
 
         auto tr = this->CS2->client.GetBaseAddress() + 0x11AA290;
         static auto hookr = MulNX::Hook::Create((uint8_t*)tr, [this](MulNX::Hook* hk, RegContext* ctx) {
-
-            return MulNX::Hook::Then::Return;
+            
+            return MulNX::Hook::Then::Continue;
             }) | value_or_throw;
         hookr->Attach();
-
-        
 
         // auto t2 = this->CS2->client.GetBaseAddress() + 0xBE47D0;
         // static auto hook2 = MulNX::Hook::Create((uint8_t*)t2, [this](MulNX::Hook* hk, RegContext* ctx) {

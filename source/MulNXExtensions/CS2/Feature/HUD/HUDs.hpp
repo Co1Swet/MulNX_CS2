@@ -11,3 +11,4 @@
 #include "HookDamageReport/HookDamageReport.hpp"
 #include "RewardFix/RewardFix.hpp"
 #include "DeathFix/DeathFix.hpp"
+#include "ThrowableTextFix/ThrowableTextFix.hpp"
