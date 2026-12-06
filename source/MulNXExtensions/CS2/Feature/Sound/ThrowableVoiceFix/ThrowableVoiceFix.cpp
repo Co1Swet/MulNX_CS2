@@ -7,8 +7,6 @@ bool ThrowableVoiceFix::Init() {
     this->pResponseSystemMgr = this->FindModule<ResponseSystemMgr>();
 
     this->SubscribeSync("Hook/CSMainLoop", [&](auto&&...) {
-        auto clientBase = (uint8_t*)this->CS2->client.GetBaseAddress();
-
         if (this->pInputSystem->CheckComboClick('O', 2)) {
             auto* cli = (uint8_t*)this->CS2->client.GetBaseAddress();
             
@@ -22,7 +20,7 @@ bool ThrowableVoiceFix::Init() {
             const uint16_t defIdx = MulNX::MRead(pCtrl->m_nPawnCharacterDefIndex());
             if (!defIdx)return;
 
-            auto view = this->pCSInventoryManager->FindEconItemViewByDefinitionIndex(defIdx); // sub_1811381E0
+            auto view = this->pCSInventoryManager->FindEconItemViewByDefinitionIndex(defIdx);
             if (MulNX::MRead(view->m_iItemDefinitionIndex()) != defIdx)return;
 
             auto pDef = view->GetEconItemDefinition();
@@ -60,11 +58,11 @@ bool ThrowableVoiceFix::Init() {
             set.SetStr("concept", concept_, 5.0f, 0);
             set.SetStr("model", model.c_str(), 1.0f, 0); 
             
-            alignas(16) uint8_t out[512]{};
             auto pResponseSystem = this->pResponseSystemMgr->GetResponseSystem();
-            const bool ok = pResponseSystem->Query(&set, out, nullptr);   // R9 = nullptr
+            CS2::CResponseQueryResult queryResult{};
+            const bool ok = pResponseSystem->Query(&set, &queryResult);
 
-            this->FindModule<HitSoundFix>()->EmitHurtFeedbackSound(pOBingPawn, nullptr, (const char*)(out + 1));
+            this->FindModule<HitSoundFix>()->EmitHurtFeedbackSound(pOBingPawn, nullptr, queryResult.str1);
         }
         });
 

@@ -9,6 +9,11 @@ bool ResponseSystemMgr::Init() {
             .FindRegion(CS2::Signatures::Econ::CResponseCriteriaSet::Dtor).Data();
         CS2::CResponseCriteriaSet::pSetStr = (CS2::CResponseCriteriaSet::SetStr_t)server.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CResponseCriteriaSet::SetStr).Data();
+
+        CS2::CResponseQueryResult::pCtor = (CS2::CResponseQueryResult::Ctor_t)server.GetTextRegion()
+            .FindRegion(CS2::Signatures::Econ::CResponseQueryResult::Ctor).Data();
+        CS2::CResponseQueryResult::pDtor = (CS2::CResponseQueryResult::Dtor_t)server.GetTextRegion()
+            .FindRegion(CS2::Signatures::Econ::CResponseQueryResult::Dtor).Data();
         });
 
     this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {

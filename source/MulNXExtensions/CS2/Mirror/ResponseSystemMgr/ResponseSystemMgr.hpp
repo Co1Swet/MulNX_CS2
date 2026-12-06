@@ -39,8 +39,8 @@ namespace CS2 {
 
         using Ctor_t = CResponseCriteriaSet * (*)(CResponseCriteriaSet*);
         inline static Ctor_t pCtor = nullptr;
-        using Dtor_t = CResponseCriteriaSet * (*)(CResponseCriteriaSet*);
-        inline static Ctor_t pDtor = nullptr;
+        using Dtor_t = void (*)(CResponseCriteriaSet*);
+        inline static Dtor_t pDtor = nullptr;
         using SetStr_t = void(*)(CResponseCriteriaSet*, const char*, const char*, float, int);
         inline static SetStr_t pSetStr = nullptr;
 
@@ -56,10 +56,29 @@ namespace CS2 {
         }
     };
 
+    struct CResponseQueryResult {
+        using Ctor_t = CResponseQueryResult * (*)(CResponseQueryResult*);
+        inline static Ctor_t pCtor = nullptr;
+        using Dtor_t = void (*)(CResponseQueryResult*);
+        inline static Dtor_t pDtor = nullptr;
+
+        uint8_t unk;           // 也许是类型/状态码
+        char    str1[192];      // [Out + 1]   内联字符串 1 (容纳 191 字符 + 1个\0)
+        char    str2[192];      // [Out + 193] 内联字符串 2 (容纳 191 字符 + 1个\0)
+        uint8_t pad[127]; // 我猜测其实没有这么大，但是可以这么大
+
+        CResponseQueryResult() {
+            this->pCtor(this);
+        }
+        ~CResponseQueryResult() {
+            this->pDtor(this);
+        }
+    };
+
     class ResponseSystem {
     public:
         virtual ~ResponseSystem() = delete;
-        virtual bool Query(CS2::CResponseCriteriaSet*, void*, void*) = 0;
+        virtual bool Query(CS2::CResponseCriteriaSet*, CResponseQueryResult*, void* unk3 = nullptr) = 0;
     };
 
     class CResponseSystemManager {

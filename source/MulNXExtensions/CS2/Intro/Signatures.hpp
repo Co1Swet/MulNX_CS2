@@ -186,6 +186,10 @@ namespace CS2::Signatures {
             inline constexpr MulNX::Memory::Pattern Dtor("48 89 5C 24 10 57 48 83 EC 20 48 8B F9 33 DB 48 63 49 24");
             inline constexpr MulNX::Memory::Pattern SetStr("48 89 5C 24 08 57 48 83 EC 50 49 8B D8 0F");
         }
+        namespace CResponseQueryResult {
+            inline constexpr MulNX::Memory::Pattern Ctor("48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 33 F6 48 8D 99");
+            inline constexpr MulNX::Memory::Pattern Dtor("48 89 5C 24 08 57 48 83 EC 20 48 8B 91 ?? ?? ?? ?? 33 FF 48 8B D9 48 85 D2 74 17 48 8B 05");
+        }
         namespace CSInventoryManager {
             inline constexpr MulNX::Memory::Pattern Pos_Call_Get("E8 ?? ?? ?? ?? 0F B7 53 10 45 33 C9");
             inline constexpr MulNX::Memory::Pattern FindEconItemViewByDefinitionIndex("48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 30 41 0F B6 D9");
