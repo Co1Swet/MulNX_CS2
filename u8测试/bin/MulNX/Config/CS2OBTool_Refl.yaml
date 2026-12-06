@@ -51,6 +51,7 @@ VFileSystem.showWindow: false
 CSDemoController.showWindow: false
 CCStrike15ItemSystem.showWindow: false
 CSInventoryManager.showWindow: false
+ResponseSystemMgr.showWindow: false
 ClientPanorama.showWindow: false
 DamageRecorder.showWindow: false
 ImGuiBinder.showWindow: false

@@ -116,3 +116,36 @@ uint8_t* MulNX::Memory::Region::TryGetLeaTarget()const {
     const uint8_t* next = p + dispOff + 4;
     return const_cast<uint8_t*>(next + rel);
 }
+uint8_t* MulNX::Memory::Region::TryGetMovRipTarget()const {
+    if (!this->IsValid()) return nullptr;
+
+    const uint8_t* p = this->Begin();
+    const size_t    n = this->Size;
+    size_t          i = 0;
+
+    // 跳过所有前缀：段前缀(cs:等) / 操作数大小 / 地址大小 / LOCK / REP / REX
+    while (i < n) {
+        const uint8_t b = p[i];
+        const bool isLegacyPrefix =
+            b == 0x2E || b == 0x36 || b == 0x3E || b == 0x26 ||   // 段前缀（含 cs:）
+            b == 0x64 || b == 0x65 ||                             // FS/GS
+            b == 0x66 || b == 0x67 ||                             // operand/address size
+            b == 0xF0 || b == 0xF2 || b == 0xF3;                  // LOCK / REP
+        const bool isRex = (b & 0xF0) == 0x40;                    // REX.W/R/X/B
+        if (isLegacyPrefix || isRex) { ++i; continue; }
+        break;
+    }
+
+    // opcode(1) + ModRM(1) + disp32(4) = 6 字节
+    if (i + 6 > n)               return nullptr;
+    if (p[i] != 0x8B)            return nullptr;   // MOV r64, r/m64
+
+    const uint8_t modrm = p[i + 1];
+    if ((modrm & 0xC7) != 0x05)  return nullptr;   // mod=00 且 r/m=101 (RIP相对)
+
+    int32_t rel = 0;
+    std::memcpy(&rel, p + i + 2, sizeof(rel));
+
+    const uint8_t* next = p + i + 2 + 4;           // 下一条指令地址
+    return const_cast<uint8_t*>(next + rel);       // RIP + disp32
+}

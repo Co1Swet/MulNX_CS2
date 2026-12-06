@@ -164,6 +164,7 @@ namespace CS2::Signatures {
     }
     namespace Econ {
         inline constexpr MulNX::Memory::Pattern RegenerateWeaponSkins("48 83 EC ?? E8 ?? ?? ?? ?? 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B 10");
+        inline constexpr MulNX::Memory::Pattern Pos_GetResponseSystemManager("48 8B 0D ?? ?? ?? ?? 48 85 C9 74 08 48 8B 01 FF 50 10");
 
         namespace CCStrike15ItemSystem {
             inline constexpr MulNX::Memory::Pattern GetInner("48 83 EC 28 48 8B 05 ?? ?? ?? ?? 48 85 C0 0F 85 87 00 00 00");
