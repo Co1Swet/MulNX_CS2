@@ -127,7 +127,7 @@ namespace CS2::Signatures {
         inline constexpr MulNX::Memory::Pattern GetVoiceStatus("48 8B 05 ?? ?? ?? ?? C3 CC CC CC CC CC CC CC CC 48 8D 05");
         inline constexpr MulNX::Memory::Pattern UpdateSpeakerStatus("48 89 5C 24 08 55 56 57 48 83 EC 30 48 8B 05");
 
-        inline constexpr MulNX::Memory::Pattern EmitHurtFeedbackSound("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 81 EC ?? ?? ?? ?? 49 8B E8");
+        inline constexpr MulNX::Memory::Pattern PlayEntitySound("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 81 EC ?? ?? ?? ?? 49 8B E8");
         inline constexpr MulNX::Memory::Pattern Pos_CallGetPawnUpdateCirclePos("48 85 C0 0F 84 ?? ?? 00 00 48 89 6C 24 ?? 48 8D 54 24 ?? 48 89 74 24 ?? 48 8B C8");
         inline constexpr MulNX::Memory::Pattern Pos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque("48 3B D8 75 39 0F 28 DE");
         inline constexpr MulNX::Memory::Pattern Pos_CallGetPawnMaybeOtherAsyncSoundEnque("48 3B F8 0F 85 ?? ?? ?? ?? 0F 28 DE 40");

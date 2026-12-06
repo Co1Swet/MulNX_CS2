@@ -50,7 +50,7 @@ void TimeLiner::Menu() {
         float ratio = (mouse.x - this->currentLeftX) / (this->currentRightX - this->currentLeftX);
         ratio = std::clamp(ratio, 0.0f, 1.0f);
         float time = minTime + ratio * (maxTime - minTime);
-        if (this->pActiveTimeAdapter->SetTime(time)) {
+        if (this->pActiveTimeAdapter.load()->SetTime(time)) {
             m_clickRatio = ratio;  // 立即更新显示位置
         }
     }
@@ -59,7 +59,7 @@ void TimeLiner::Menu() {
     ImGui::SetCursorScreenPos(ImVec2(this->currentLeftX, this->currentBaseY + 15.0f));
     ImGui::Text("时间: %.2f / %.2f", curTime.load(), maxTime.load());
 
-    this->pActiveTimeAdapter->TimeRend(this, draw);
+    this->pActiveTimeAdapter.load()->TimeRend(this, draw);
 
     for (auto* pModule : this->timeLineModules) {
         ImGui::PushID(pModule);
@@ -92,23 +92,22 @@ void TimeLiner::ProcessMsg(MulNX::Message& msg) {
 }
 
 void TimeLiner::UpdateTime() {
-
     ITimeAdapter* pAdapterNext = nullptr;
     if (this->pActiveTimeAdapter == this->pTimeAdapter1)pAdapterNext = this->pTimeAdapter2;
     else pAdapterNext = this->pTimeAdapter1;
 
     MulNX::KeyCheckPack kcp{ true,false,false,true,'C',1 };
     if (this->pInputSystem->CheckWithPack(kcp)) {
-        auto now = this->pActiveTimeAdapter->GetTime();
-        this->pActiveTimeAdapter->OnSetOff();
+        auto now = this->pActiveTimeAdapter.load()->GetTime();
+        this->pActiveTimeAdapter.load()->OnSetOff();
         pAdapterNext->OnSetOn(now);
         this->pActiveTimeAdapter = pAdapterNext;
     }
 
     // 从适配器获取范围与当前时间，计算比例
-    this->curTime = this->pActiveTimeAdapter->GetTime();
-    this->minTime = this->pActiveTimeAdapter->GetMinTime();
-    this->maxTime = this->pActiveTimeAdapter->GetMaxTime();
+    this->curTime = this->pActiveTimeAdapter.load()->GetTime();
+    this->minTime = this->pActiveTimeAdapter.load()->GetMinTime();
+    this->maxTime = this->pActiveTimeAdapter.load()->GetMaxTime();
 }
 
 void TimeLiner::UpdatePos() {
@@ -135,7 +134,7 @@ ImVec2 TimeLiner::Map(double time, int layer) const {
 }
 
 double TimeLiner::GetTime()const {
-    return this->pActiveTimeAdapter->GetTime();
+    return this->pActiveTimeAdapter.load()->GetTime();
 }
 
 void TimeLiner::SetTime(double time)const {
@@ -143,5 +142,5 @@ void TimeLiner::SetTime(double time)const {
         this->LogError("输入了非法的时间");
         return;
     }
-    this->pActiveTimeAdapter->SetTime(time);
+    this->pActiveTimeAdapter.load()->SetTime(time);
 }

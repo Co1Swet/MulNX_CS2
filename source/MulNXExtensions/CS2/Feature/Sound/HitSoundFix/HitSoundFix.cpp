@@ -5,9 +5,9 @@
 
 bool HitSoundFix::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto pFunc = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::EmitHurtFeedbackSound);
-        if (!pFunc.IsValid())MulNX::ErrorTerminate("无法找到 EmitHurtFeedbackSound 函数的签名！");
-        this->EmitHurtFeedbackSound = std::bit_cast<EmitHurtFeedbackSound_t>(pFunc.Data());
+        auto pFunc = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::PlayEntitySound);
+        if (!pFunc.IsValid())MulNX::ErrorTerminate("无法找到 PlayEntitySount 函数的签名！");
+        this->pPlayEntitySound = std::bit_cast<CS2::PlayEntitySound_t>(pFunc.Data());
         });
 
     this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [this](MulNX::Message& msg) {
@@ -76,7 +76,7 @@ void HitSoundFix::HandleOnPlayerHurt(CS2::CGameEvent* event) {
     auto soundName = PraseSoundName();
 
     if (soundName) {
-        this->EmitHurtFeedbackSound(pVictimPawn, nullptr, soundName);
+        this->pPlayEntitySound(pVictimPawn, nullptr, soundName);
     }
 
     return;
@@ -122,7 +122,7 @@ void HitSoundFix::HandleOnPlayerDeath(CS2::CGameEvent* event) {
     auto soundName = PraseSoundName();
 
     if (soundName) {
-        this->EmitHurtFeedbackSound(pVictimPawn, nullptr, soundName);
+        this->pPlayEntitySound(pVictimPawn, nullptr, soundName);
     }
-    this->EmitHurtFeedbackSound(pVictimPawn, nullptr, "UI.KillCard.1");
+    this->pPlayEntitySound(pVictimPawn, nullptr, "UI.KillCard.1");
 }

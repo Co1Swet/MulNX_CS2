@@ -19,7 +19,7 @@ class TimeLiner :public MulNX::Module<TimeLiner> {
     void ProcessMsg(MulNX::Message& msg)override;
     void UpdateTime();
     void UpdatePos();
-    ITimeAdapter* pActiveTimeAdapter = nullptr;
+    std::atomic<ITimeAdapter*> pActiveTimeAdapter = nullptr;
 public:
     ITimeAdapter* pTimeAdapter1 = nullptr;
     ITimeAdapter* pTimeAdapter2 = nullptr;
