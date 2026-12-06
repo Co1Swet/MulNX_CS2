@@ -27,6 +27,7 @@ bool ThrowableVoiceFix::Init() {
     return true;
 }
 void ThrowableVoiceFix::OnWeaponFire(CS2::CGameEvent* pEvent) {
+    if (this->enable.load() == false)return;
     static CS2::CKV3MemberName userid{ this->CS2Hashs->userid, -1, nullptr };
     static CS2::CKV3MemberName weapon{ this->CS2Hashs->weapon, -1, nullptr };
 
