@@ -4,6 +4,15 @@
 VOID PlayerHub::Window(MulNX::UICoordinator* uico) {
     auto w = MulNX::UI::RAIIWindow("玩家信息管理", this->showWindow);
     if (!w || !w.ShouldDraw())return;
+    try {
+        this->Menu(uico);
+    }
+    catch (const std::exception& e) {
+        this->LogWarning(std::format("在绘制玩家信息时捕获到异常：{}", e.what()));
+    }
+}
+
+void PlayerHub::Menu(MulNX::UICoordinator* uico) {
     std::shared_lock lock(this->smutex);
 
     // ---------- 玩家列表区域 ----------
@@ -130,7 +139,26 @@ VOID PlayerHub::Window(MulNX::UICoordinator* uico) {
     ImGui::EndChild();
 }
 
+void PlayerHub::TimeRend(const TimeLiner* timeline, ImDrawList*) {
+    ImGui::SameLine();
+    if (ImGui::Button("玩家信息")) {
+        ImGui::OpenPopup("##PlayerHubTimelinePopup");
+    }
+
+    if (ImGui::BeginPopup("##PlayerHubTimelinePopup")) {
+        try {
+            this->Menu(this->pUico);
+        }
+        catch (const std::exception& e) {
+            this->LogWarning(std::format("在绘制玩家信息时捕获到异常：{}", e.what()));
+        }
+        ImGui::EndPopup();
+    }
+}
+
 bool PlayerHub::Init() {
+    this->pUico = this->FindModule<MulNX::UICoordinator>();
+
     this->SendUIRoot(this->GetName(), [this](auto* uico, auto&&...) {
         try {
             this->Window(uico);

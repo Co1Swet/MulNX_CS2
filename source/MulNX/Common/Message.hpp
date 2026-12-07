@@ -3,6 +3,7 @@
 #include <MulNX/Common/Type.hpp>
 #include <string>
 #include <functional>
+#include <memory>
 
 namespace MulNX {
     using MsgType = size_t;
@@ -19,18 +20,6 @@ namespace MulNX {
     public:
         size_t type;
         MulNX::any_shared_ptr asp = nullptr;
-
-        Message() = default;
-        Message(size_t Type) : type(Type) {}
-
-        template<typename T, typename... Args>
-        static std::pair<Message, T*> Create(size_t type, Args&&... args) {
-            Message msg(type);
-            auto [p, rp] = MulNX::make_any_shared<T>(std::forward<Args>(args)...);
-            msg.asp = std::move(p);
-            return std::make_pair(std::move(msg), rp);
-        }
-
     private:
         alignas(8) unsigned char extra[48] = {};
 
@@ -62,6 +51,17 @@ namespace MulNX {
         }
 
     public:
+        Message() = default;
+        Message(size_t type) : type(type) {}
+
+        template<typename T, typename... Args>
+        static std::pair<Message, T*> Create(size_t type, Args&&... args) {
+            Message msg(type);
+            auto [p, rp] = MulNX::make_any_shared<T>(std::forward<Args>(args)...);
+            msg.asp = std::move(p);
+            return std::make_pair(std::move(msg), rp);
+        }
+        
         template <Pod... Ts>
         auto Access() & noexcept {
             return AccessImpl<false, Ts...>(reinterpret_cast<unsigned char*>(extra));
@@ -73,6 +73,4 @@ namespace MulNX {
         }
     };
     static_assert(sizeof(Message) == 64, "Message size must be 64 bytes");
-
-    using SyncMsgCallback = std::function<void(MulNX::Message& msg)>;
 }

@@ -24,7 +24,7 @@ namespace MulNX {
         std::unordered_map<MulNX::MsgType, std::vector<MessageChannel*>>asyncMap{};
         std::unordered_map<MulNXHandle, std::unique_ptr<MessageChannel>>asyncChannels;
         mutable moodycamel::BlockingConcurrentQueue<MulNX::Message> asyncMsgBuffer;
-        std::unordered_map<MulNX::MsgType, std::vector<SyncMsgCallback>>syncMap{};
+        std::unordered_map<MulNX::MsgType, std::vector<std::move_only_function<void(MulNX::Message&)>>>syncMap{};
 
         bool Init()override;
         bool AddMsgMeta(const std::string& type, size_t hashed, const bool isAsync = false,
@@ -41,7 +41,7 @@ namespace MulNX {
         bool DispatchAsyncMsg()const;// 单次派发，返回true意味着还有消息
         bool HandleDispatch()const;
 
-        bool SubscribeSync(const std::string& type, SyncMsgCallback&& handle);
+        bool SubscribeSync(const std::string& type, std::move_only_function<void(MulNX::Message&)> handle);
         bool PublishSync(MulNX::Message& msg)const;
 
         const std::unordered_map<MulNX::MsgType, MsgMeta>& GetMsgInfo()const {

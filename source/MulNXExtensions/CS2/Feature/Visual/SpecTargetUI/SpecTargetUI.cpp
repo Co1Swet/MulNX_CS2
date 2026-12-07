@@ -4,6 +4,15 @@
 void SpecTargetUI::Window(MulNX::UICoordinator* uico) {
     auto w = MulNX::UI::RAIIWindow("观战信息");
     if (!w || !w.ShouldDraw())return;
+    try {
+        this->Menu(uico);
+    }
+    catch (const std::exception& e) {
+        this->LogWarning(e.what());
+    }
+}
+
+void SpecTargetUI::Menu(MulNX::UICoordinator* uico) {
     auto pOBing = this->CS2Entitys->TryGetObservingPawn();
     if (!pOBing) {
         ImGui::Text("当前未观战任何玩家");
@@ -27,13 +36,45 @@ void SpecTargetUI::Window(MulNX::UICoordinator* uico) {
     uico->CallbackCall("UI.Player.Info"_hash, &msg);
 }
 
+void SpecTargetUI::TimeRend(const TimeLiner*, ImDrawList*) {
+    std::string playerName = "无";
+    if (auto* pOBing = this->CS2Entitys->TryGetObservingPawn()) {
+        auto* pController = this->CS2Entitys
+            ->GetBaseEntityFromHandle(MulNX::MRead(pOBing->m_hController()))
+            ->As<CS2::CCSPlayerController>();
+            if (pController) {
+            playerName = MulNX::Memory::ReadString(pController->m_iszPlayerName())
+                .value_or("读取失败");
+        }
+        else {
+            playerName = "读取失败";
+        }
+    }
+
+    ImGui::SameLine();
+    if (ImGui::Button(std::format("当前观战：{}###SpecTargetUI", playerName).c_str())) {
+        ImGui::OpenPopup("##SpecTargetUITimelinePopup");
+    }
+
+    if (ImGui::BeginPopup("##SpecTargetUITimelinePopup")) {
+        try {
+            this->Menu(this->pUico);
+        }
+        catch (const std::exception& e) {
+            this->LogWarning(e.what());
+        }
+        ImGui::EndPopup();
+    }
+}
+
 bool SpecTargetUI::Init() {
+    this->pUico = this->FindModule<MulNX::UICoordinator>();
     this->SendUIRoot(this->GetName(), [this](auto uico, auto&&...) {
         try {
             this->Window(uico);
         }
-        catch (MulNX::Exception& e) {
-            this->LogWarning(e);
+        catch (const std::exception& e) {
+            this->LogWarning(e.what());
         }
         });
 

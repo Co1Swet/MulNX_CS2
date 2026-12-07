@@ -80,7 +80,7 @@ namespace MulNX {
         }
 
         // 同步消息
-        auto& SubscribeSync(const std::string& msgType, MulNX::SyncMsgCallback&& handle, Detail::InitOnly = {}) {
+        auto& SubscribeSync(const std::string& msgType, std::move_only_function<void(MulNX::Message&)> handle, Detail::InitOnly = {}) {
             this->pMsgManager->SubscribeSync(msgType, std::move(handle));
             This()->LogSucc(std::format("同步消息订阅：{}", msgType));
             return *this;
