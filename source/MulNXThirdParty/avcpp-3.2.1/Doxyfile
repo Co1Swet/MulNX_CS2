@@ -1,0 +1,353 @@
+# Doxyfile for avcpp — English build.
+#
+# Entry point: `cmake --build build --target docs` or `docs/build.sh`.
+# Running `doxygen Doxyfile` directly also works, but relative paths are
+# resolved from the current directory, so run it from the repository root.
+#
+# The Russian build lives in docs/ru.doxyfile and includes this file.
+# The publishing layout (versioned directories, root chooser, redirects) is
+# assembled by docs/build.sh; this configuration only knows about one language
+# and one version.
+
+#---------------------------------------------------------------------------
+# Project
+#---------------------------------------------------------------------------
+
+PROJECT_NAME           = "avcpp"
+PROJECT_BRIEF          = "Wrapper for the FFmpeg that simplify usage from C++ projects."
+PROJECT_NUMBER         = $(AVCPP_VERSION)
+PROJECT_LOGO           =
+OUTPUT_DIRECTORY       = doc
+CREATE_SUBDIRS         = NO
+ALLOW_UNICODE_NAMES    = YES
+OUTPUT_LANGUAGE        = English
+
+BRIEF_MEMBER_DESC      = YES
+REPEAT_BRIEF           = NO
+ABBREVIATE_BRIEF       =
+ALWAYS_DETAILED_SEC    = NO
+INLINE_INHERITED_MEMB  = NO
+FULL_PATH_NAMES        = NO
+STRIP_FROM_PATH        = src
+STRIP_FROM_INC_PATH    =
+SHORT_NAMES            = NO
+JAVADOC_AUTOBRIEF      = YES
+PYTHON_DOCSTRING       = YES
+QT_AUTOBRIEF           = NO
+MULTILINE_CPP_IS_BRIEF = NO
+INHERIT_DOCS           = YES
+SEPARATE_MEMBER_PAGES  = NO
+TAB_SIZE               = 4
+ALIASES                =
+OPTIMIZE_OUTPUT_FOR_C  = NO
+OPTIMIZE_OUTPUT_JAVA   = NO
+OPTIMIZE_FOR_FORTRAN   = NO
+OPTIMIZE_OUTPUT_VHDL   = NO
+MARKDOWN_SUPPORT       = YES
+TOC_INCLUDE_HEADINGS   = 3
+AUTOLINK_SUPPORT       = YES
+BUILTIN_STL_SUPPORT    = YES
+CPP_CLI_SUPPORT        = NO
+SIP_SUPPORT            = NO
+IDL_PROPERTY_SUPPORT   = YES
+DISTRIBUTE_GROUP_DOC   = YES
+GROUP_NESTED_COMPOUNDS = NO
+SUBGROUPING            = YES
+INLINE_GROUPED_CLASSES = NO
+INLINE_SIMPLE_STRUCTS  = NO
+TYPEDEF_HIDES_STRUCT   = NO
+LOOKUP_CACHE_SIZE      = 0
+
+#---------------------------------------------------------------------------
+# Extraction
+#---------------------------------------------------------------------------
+
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_PRIV_VIRTUAL   = NO
+EXTRACT_PACKAGE        = NO
+EXTRACT_STATIC         = NO
+EXTRACT_LOCAL_CLASSES  = YES
+EXTRACT_LOCAL_METHODS  = NO
+EXTRACT_ANON_NSPACES   = NO
+RESOLVE_UNNAMED_PARAMS = YES
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+HIDE_FRIEND_COMPOUNDS  = NO
+HIDE_IN_BODY_DOCS      = NO
+INTERNAL_DOCS          = NO
+CASE_SENSE_NAMES       = YES
+HIDE_SCOPE_NAMES       = NO
+HIDE_COMPOUND_REFERENCE= NO
+SHOW_HEADERFILE        = YES
+SHOW_INCLUDE_FILES     = YES
+SHOW_GROUPED_MEMB_INC  = NO
+FORCE_LOCAL_INCLUDES   = NO
+INLINE_INFO            = YES
+SORT_MEMBER_DOCS       = YES
+SORT_BRIEF_DOCS        = NO
+SORT_MEMBERS_CTORS_1ST = NO
+SORT_GROUP_NAMES       = YES
+SORT_BY_SCOPE_NAME     = NO
+STRICT_PROTO_MATCHING  = NO
+GENERATE_TODOLIST      = YES
+GENERATE_TESTLIST      = YES
+GENERATE_BUGLIST       = YES
+GENERATE_DEPRECATEDLIST= YES
+ENABLED_SECTIONS       =
+MAX_INITIALIZER_LINES  = 30
+SHOW_USED_FILES        = YES
+SHOW_FILES             = YES
+SHOW_NAMESPACES        = YES
+FILE_VERSION_FILTER    =
+LAYOUT_FILE            =
+CITE_BIB_FILES         =
+
+#---------------------------------------------------------------------------
+# Warnings
+#
+# EXTRACT_ALL is deliberately off: it hides every "not documented" warning and
+# therefore every regression. docs/check-warnings.sh compares the log with
+# docs/doxygen-baseline.txt and fails only on new warnings.
+#---------------------------------------------------------------------------
+
+QUIET                  = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_NO_PARAMDOC       = YES
+# Documentation debt is accepted: a new undocumented member must not stop a PR.
+# docs/check-warnings.sh reports the delta against docs/doxygen-baseline.txt on
+# every pull request, and a weekly scheduled run of the same script with
+# --strict turns the accumulated debt into a red build.
+WARN_AS_ERROR          = NO
+WARN_FORMAT            = "$file:$line: $text"
+WARN_LINE_FORMAT       = "at line $line of file $file"
+WARN_LOGFILE           =
+
+#---------------------------------------------------------------------------
+# Input
+#
+# Only public headers and Markdown pages are parsed. Implementation files are
+# excluded on purpose: they carry no public documentation, and their
+# out-of-line definitions create duplicate members that silently diverge from
+# the declarations (doxygen reports them as "no matching class member").
+#---------------------------------------------------------------------------
+
+INPUT                  = src \
+                         docs/en
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.h \
+                         *.md \
+                         *.dox
+RECURSIVE              = YES
+EXCLUDE                =
+EXCLUDE_SYMLINKS       = NO
+EXCLUDE_PATTERNS       = */avconfig.h \
+                         */avconfig.meson.h
+# The audio helpers and the internal samplerate lookup are compatibility
+# shims between FFmpeg API generations, not public API: they live in headers
+# because the templates need them at compile time. Keeping them out of the
+# reference avoids documenting plumbing that only exists to bridge versions.
+EXCLUDE_SYMBOLS        = av::codec_context::audio \
+                         av::codec_context::internal \
+                         FF_DISABLE_DEPRECATION_WARNINGS \
+                         FF_ENABLE_DEPRECATION_WARNINGS \
+                         avpacket_unref
+EXAMPLE_PATH           = example/api2-samples
+EXAMPLE_PATTERNS       = *.cpp \
+                         *.c
+EXAMPLE_RECURSIVE      = NO
+IMAGE_PATH             = docs/img
+INPUT_FILTER           =
+FILTER_PATTERNS        =
+FILTER_SOURCE_FILES    = NO
+FILTER_SOURCE_PATTERNS =
+USE_MDFILE_AS_MAINPAGE =
+
+#---------------------------------------------------------------------------
+# Source browsing
+#---------------------------------------------------------------------------
+
+SOURCE_BROWSER         = NO
+INLINE_SOURCES         = NO
+STRIP_CODE_COMMENTS    = YES
+REFERENCED_BY_RELATION = NO
+REFERENCES_RELATION    = NO
+REFERENCES_LINK_SOURCE = YES
+SOURCE_TOOLTIPS        = YES
+USE_HTAGS              = NO
+VERBATIM_HEADERS       = YES
+CLANG_ASSISTED_PARSING = NO
+CLANG_ADD_INC_PATHS    = YES
+CLANG_OPTIONS          =
+CLANG_DATABASE_PATH    =
+
+#---------------------------------------------------------------------------
+# Index
+#---------------------------------------------------------------------------
+
+ALPHABETICAL_INDEX     = YES
+IGNORE_PREFIX          =
+
+#---------------------------------------------------------------------------
+# HTML
+#---------------------------------------------------------------------------
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_FILE_EXTENSION    = .html
+HTML_HEADER            =
+HTML_FOOTER            = docs/theme/footer.html
+HTML_STYLESHEET        =
+HTML_EXTRA_STYLESHEET  = docs/theme/doxygen-awesome.css \
+                         docs/theme/doxygen-awesome-sidebar-only.css \
+                         docs/theme/doxygen-awesome-sidebar-only-darkmode-toggle.css \
+                         docs/theme/custom.css
+HTML_EXTRA_FILES       = docs/theme/doxygen-awesome-darkmode-toggle.js \
+                         docs/theme/doxygen-awesome-paragraph-link.js \
+                         docs/theme/doxygen-awesome-interactive-toc.js \
+                         docs/theme/doxygen-awesome-fragment-copy-button.js \
+                         docs/theme/site-nav.js
+HTML_COLORSTYLE        = LIGHT
+HTML_COLORSTYLE_HUE    = 220
+HTML_COLORSTYLE_SAT    = 100
+HTML_COLORSTYLE_GAMMA  = 80
+HTML_DYNAMIC_MENUS     = YES
+HTML_DYNAMIC_SECTIONS  = NO
+HTML_INDEX_NUM_ENTRIES = 100
+GENERATE_DOCSET        = NO
+DISABLE_INDEX          = NO
+GENERATE_TREEVIEW      = YES
+FULL_SIDEBAR           = NO
+TREEVIEW_WIDTH         = 300
+EXT_LINKS_IN_WINDOW    = NO
+OBFUSCATE_EMAILS       = YES
+HTML_FORMULA_FORMAT    = png
+FORMULA_FONTSIZE       = 10
+SEARCHENGINE           = YES
+SERVER_BASED_SEARCH    = NO
+EXTERNAL_SEARCH        = NO
+
+#---------------------------------------------------------------------------
+# Other generators: disabled on purpose
+#---------------------------------------------------------------------------
+
+GENERATE_LATEX         = NO
+GENERATE_RTF           = NO
+GENERATE_MAN           = NO
+GENERATE_DOCBOOK       = NO
+GENERATE_XML           = NO
+GENERATE_AUTOGEN_DEF   = NO
+GENERATE_PERLMOD       = NO
+
+#---------------------------------------------------------------------------
+# Preprocessing
+#
+# Documents a full-featured modern build: all optional FFmpeg components
+# present, C++20, FFmpeg 7.x headers. Without these definitions every
+# `#if AVCPP_HAS_*` block is dropped (the macros live in the generated
+# avconfig.h, which is not available to the documentation build), and the
+# reference silently loses the whole avformat, filter, hardware and subtitle
+# layers.
+#---------------------------------------------------------------------------
+
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = NO
+EXPAND_ONLY_PREDEF     = NO
+SEARCH_INCLUDES        = NO
+INCLUDE_PATH           =
+INCLUDE_FILE_PATTERNS  =
+PREDEFINED             = AVCPP_CXX_STANDARD=20 \
+                         AVCPP_HAS_AVCODEC=1 \
+                         AVCPP_HAS_AVFORMAT=1 \
+                         AVCPP_HAS_AVFILTER=1 \
+                         AVCPP_HAS_AVDEVICE=1 \
+                         AVCPP_HAS_AVUTIL=1 \
+                         AVCPP_HAS_AVSWSCALE=1 \
+                         AVCPP_HAS_AVSWRESAMPLE=1 \
+                         AVCPP_HAS_HWCONTEXT=1 \
+                         AVCPP_HAS_PKT_SIDE_DATA=1 \
+                         AVCPP_HAS_FRAME_SIDE_DATA=1 \
+                         AVCPP_USE_SPACESHIP_OPERATOR=1 \
+                         AVCPP_AVCODEC_VERSION_MAJOR=61 \
+                         AVCPP_AVCODEC_VERSION_MINOR=19 \
+                         AVCPP_AVCODEC_VERSION_PATCH=100 \
+                         AVCPP_AVCODEC_VERSION_INT=4002660 \
+                         AVCPP_AVFORMAT_VERSION_MAJOR=61 \
+                         AVCPP_AVFORMAT_VERSION_MINOR=7 \
+                         AVCPP_AVFORMAT_VERSION_PATCH=100 \
+                         AVCPP_AVFORMAT_VERSION_INT=3999588 \
+                         AVCPP_AVUTIL_VERSION_MAJOR=59 \
+                         AVCPP_AVUTIL_VERSION_MINOR=39 \
+                         AVCPP_AVUTIL_VERSION_PATCH=100 \
+                         AVCPP_AVUTIL_VERSION_INT=3876708 \
+                         AVCPP_AVFILTER_VERSION_MAJOR=10 \
+                         AVCPP_AVFILTER_VERSION_MINOR=4 \
+                         AVCPP_AVFILTER_VERSION_PATCH=100 \
+                         AVCPP_AVFILTER_VERSION_INT=656484 \
+                         AVCPP_AVDEVICE_VERSION_MAJOR=61 \
+                         AVCPP_AVDEVICE_VERSION_MINOR=3 \
+                         AVCPP_AVDEVICE_VERSION_PATCH=100 \
+                         AVCPP_AVDEVICE_VERSION_INT=3998564 \
+                         AVCPP_SWSCALE_VERSION_MAJOR=8 \
+                         AVCPP_SWSCALE_VERSION_MINOR=3 \
+                         AVCPP_SWSCALE_VERSION_PATCH=100 \
+                         AVCPP_SWRESAMPLE_VERSION_MAJOR=5 \
+                         AVCPP_SWRESAMPLE_VERSION_MINOR=3 \
+                         AVCPP_SWRESAMPLE_VERSION_PATCH=100 \
+                         "AV_VERSION_INT(a,b,c)=((a<<16)|(b<<8)|(c))"
+EXPAND_AS_DEFINED      =
+SKIP_FUNCTION_MACROS   = YES
+
+#---------------------------------------------------------------------------
+# External references
+#---------------------------------------------------------------------------
+
+TAGFILES               =
+GENERATE_TAGFILE       =
+ALLEXTERNALS           = NO
+EXTERNAL_GROUPS        = YES
+EXTERNAL_PAGES         = YES
+
+#---------------------------------------------------------------------------
+# Dot / Graphviz
+#---------------------------------------------------------------------------
+
+DIA_PATH               =
+HIDE_UNDOC_RELATIONS   = YES
+HAVE_DOT               = YES
+DOT_NUM_THREADS        = 0
+DOT_COMMON_ATTR        = "fontname=Helvetica,fontsize=10"
+DOT_EDGE_ATTR          = "labelfontname=Helvetica,labelfontsize=10"
+DOT_NODE_ATTR          = "shape=box,height=0.2,width=0.4"
+DOT_FONTPATH           =
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = NO
+GROUP_GRAPHS           = YES
+UML_LOOK               = YES
+UML_LIMIT_NUM_FIELDS   = 20
+DOT_UML_DETAILS        = NO
+DOT_WRAP_THRESHOLD     = 17
+TEMPLATE_RELATIONS     = NO
+INCLUDE_GRAPH          = NO
+INCLUDED_BY_GRAPH      = NO
+CALL_GRAPH             = NO
+CALLER_GRAPH           = NO
+GRAPHICAL_HIERARCHY    = YES
+DIRECTORY_GRAPH        = NO
+DIR_GRAPH_MAX_DEPTH    = 1
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+DOT_PATH               =
+DOTFILE_DIRS           =
+MSCFILE_DIRS           =
+DIAFILE_DIRS           =
+PLANTUML_JAR_PATH      =
+PLANTUML_CFG_FILE      =
+PLANTUML_INCLUDE_PATH  =
+DOT_GRAPH_MAX_NODES    = 40
+MAX_DOT_GRAPH_DEPTH    = 2
+GENERATE_LEGEND        = YES
+DOT_CLEANUP            = YES

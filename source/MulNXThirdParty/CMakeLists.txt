@@ -49,14 +49,16 @@ add_subdirectory("yaml-cpp-master")
 add_subdirectory("zydis")
 add_subdirectory("nlohmann_json")
 set(AV_ENABLE_SHARED OFF CACHE BOOL "Disable shared" FORCE)
-add_subdirectory("avcpp-3.0.1")
+set(AV_BUILD_EXAMPLES OFF CACHE BOOL "Disable AvCpp examples" FORCE)
+set(AVCPP_ENABLE_TESTS OFF CACHE BOOL "Disable AvCpp tests" FORCE)
+add_subdirectory("avcpp-3.2.1")
 
 target_link_libraries(MulNXThirdParty PUBLIC
     magic_enum::magic_enum
     nlohmann_json::nlohmann_json
     yaml-cpp::yaml-cpp
     Zydis::Zydis
-    avcpp
+    avcpp::avcpp
     miniz::miniz
 )
 

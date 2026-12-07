@@ -1,0 +1,9 @@
+[wrap-file]
+directory = Catch2-3.16.1
+source_url = https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz
+source_filename = Catch2-3.16.1.tar.gz
+source_hash = d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d
+
+[provide]
+catch2 = catch2_dep
+catch2-with-main = catch2_with_main_dep
