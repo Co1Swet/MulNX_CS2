@@ -8,11 +8,10 @@ class HookD3D11 final : public MulNX::Module<HookD3D11>, public HookMixin<HookD3
     MulNX::GraphicsManager* pGraphicsManager = nullptr;
     std::atomic<bool> needUpdate = true;
 
-    std::unique_ptr<MulNX::Hook> hkPosCallPresent{};
     // ClearDepthStencilView 钩子（清空前偷深度）
     std::unique_ptr<MulNX::Hook> hkClearDepthStencilView{};
     // Present 钩子
-    std::unique_ptr<MulNX::Hook> hkPresent{};
+    std::unique_ptr<MulNX::Hook> hkPosCallPresent{};
     MulNX::Hook::Then D3D11Init(MulNX::Hook* hk, RegContext* ctx);
     MulNX::Hook::Then HandleOnPresent(MulNX::Hook* hk, RegContext* ctx);
     // ResizeBuffers 钩子

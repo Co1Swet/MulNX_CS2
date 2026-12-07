@@ -1,9 +1,6 @@
 #include "HookD3D11.hpp"
 #include <wrl/client.h>
 
-static const GUID IID_UnwrappedObject =
-{ 0x7f2c9a11, 0x3b4e, 0x4d6a, { 0x81, 0x2f, 0x5e, 0x9c, 0xd3, 0x7a, 0x1b, 0x42 } };
-
 bool HookD3D11::Init() {
     this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
 
@@ -12,21 +9,9 @@ bool HookD3D11::Init() {
         auto target = this->rendersystemdx11.GetTextRegion().FindRegion(CS2::Signatures::Render::Pos_Call_Present).Data();
 
         this->hkPosCallPresent = MulNX::Hook::Create(target, [this](MulNX::Hook* hk, RegContext* ctx) {
-            IDXGISwapChain* pSwapChain = std::bit_cast<IDXGISwapChain*>(ctx->rcx);
             static std::atomic<int> i = 0;
             if (++i < 30)return MulNX::Hook::Then::Continue;
-            this->hkPosCallPresent->Detach();
-            ComPtr<IDXGISwapChain> pRealSwapChain = nullptr;
-            // 如果加载了reshade，这里拿原始对象
-            HRESULT hr = pSwapChain->QueryInterface(IID_UnwrappedObject, (void**)&pRealSwapChain);
-            if (SUCCEEDED(hr)) {
-                this->LogWarning("检测到ReShade加载！已经反查原始交换链对象并部署钩子！");
-                this->HookD3D11SwapChain(pRealSwapChain.Get());
-            }
-            else {
-                this->HookD3D11SwapChain(pSwapChain);
-            }
-            return MulNX::Hook::Then::Continue;
+            return this->D3D11Init(hk, ctx);
             }, true) | value_or_throw;
         this->RegisterAttachHook(this->hkPosCallPresent, "PosCallPresent");
         });
@@ -54,6 +39,12 @@ void HookD3D11::HookD3D11DeviceAndContext() {
     this->RegisterAttachHook(this->hkClearDepthStencilView, "ClearDepthStencilView");
 }
 void HookD3D11::HookD3D11SwapChain(IDXGISwapChain* pSwapChain) {
+    this->hkResizeBuffers = MulNX::Hook::Create(
+        (uint8_t*)IVClass::Assume(pSwapChain)->GetVFuncPtr(13), [this](MulNX::Hook* hk, RegContext* ctx) {
+            return this->HandleOnResizeBuffers(hk, ctx);
+        }) | value_or_throw;
+    this->RegisterAttachHook(this->hkResizeBuffers, "ResizeBuffers");
+
     this->UpdateRenderXY(pSwapChain);
     using Microsoft::WRL::ComPtr;
     ComPtr<IDXGIDevice> dxgiDevice = nullptr;
@@ -72,13 +63,6 @@ void HookD3D11::HookD3D11SwapChain(IDXGISwapChain* pSwapChain) {
     this->PublishSync(context);
 
     this->HookD3D11DeviceAndContext();
-    this->hkPresent = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pSwapChain)->GetVFuncPtr(8), [this](MulNX::Hook* hk, RegContext* ctx) {
-        this->pGraphicsManager->pSwapChain = std::bit_cast<IDXGISwapChain*>(ctx->rcx);
-        this->PublishSync("Hook/Present/First"_hash);
-        hk->ResetCallback([this](MulNX::Hook* hk, RegContext* ctx) {return this->D3D11Init(hk, ctx);});
-        return MulNX::Hook::Then::Continue;
-        }) | value_or_throw;
-    this->RegisterAttachHook(this->hkPresent, "Present");
 
     DXGI_SWAP_CHAIN_DESC sd;
     pSwapChain->GetDesc(&sd);
@@ -89,18 +73,17 @@ void HookD3D11::HookD3D11SwapChain(IDXGISwapChain* pSwapChain) {
 }
 MulNX::Hook::Then HookD3D11::D3D11Init(MulNX::Hook* hk, RegContext* ctx) {
     hk->ResetCallback([this](MulNX::Hook* hk, RegContext* ctx) {return this->HandleOnPresent(hk, ctx);});
-    
+
+    IDXGISwapChain* pSwapChain = std::bit_cast<IDXGISwapChain*>(ctx->rcx);
+    this->HookD3D11SwapChain(pSwapChain);
+    this->pGraphicsManager->pSwapChain = pSwapChain;
+
+    this->PublishSync("Hook/Present/First"_hash);
     this->PublishSync("GraphicsSync/D3D11/Init/Pre"_hash);
     this->PublishSync("GraphicsSync/D3D11/Init/Post"_hash);
 
     this->PublishAsync("UISystem/Start"_hash);
     this->pGlobalVars->SystemReady.store(true);
-
-    this->hkResizeBuffers = MulNX::Hook::Create(
-        (uint8_t*)IVClass::Assume(std::bit_cast<IDXGISwapChain*>(ctx->rcx))->GetVFuncPtr(13), [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->HandleOnResizeBuffers(hk, ctx);
-        }) | value_or_throw;
-    this->RegisterAttachHook(this->hkResizeBuffers, "ResizeBuffers");
 
     return MulNX::Hook::Then::Continue;
 }
