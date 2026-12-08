@@ -9,14 +9,6 @@ bool MapProto::Init() {
     return true;
 }
 
-bool MapProto::CheckName(std::string_view sv) {
-    if (sv == "<empty>")return false;
-    auto pRawName = this->pMapState->pRawMapName.load();
-    if (!pRawName)return false;
-    if (*pRawName != sv)return false;
-    return true;
-}
-
 void MapProto::OnEngine2Load(MulNX::Memory::Region& textRegion) {
     // DemoFileHeader 字符串公共出口
     // target: mov rbx, rax
@@ -33,22 +25,20 @@ void MapProto::OnEngine2Load(MulNX::Memory::Region& textRegion) {
                 if (!(hasBits & 0b1000))return;
                 CS2::CUtlStringRef ref((uint64_t*)(pHeader + 0x30));
                 auto sv = ref.View();
-                if (!CheckName(sv))return;
-                auto pName = this->pMapState->pTargetMapName.load();
-                if (!pName)return;
-                this->LogInfo(std::format("[DemoHeader/map_name] {} → {}", sv, pName->c_str()));
-                ref.Assign(pName->c_str(), pName->size());
+                auto pInfo = this->pMapState->GetRemapInfo(sv.data());
+                if (!pInfo)return;
+                this->LogInfo(std::format("[DemoHeader/map_name] {} → {}", sv, pInfo->targetMapName.c_str()));
+                ref.Assign(pInfo->targetMapName.c_str(), pInfo->targetMapName.size());
                 }();
             // field 10: addons
             [&]()->void {
                 if (!(hasBits & 0b100000))return;
                 CS2::CUtlStringRef ref((uint64_t*)(pHeader + 0x40));
                 auto sv = ref.View();
-                auto pAddon = this->pMapState->pTargetAddonID.load();
-                if (!pAddon)return;
-                if (sv == *pAddon)return;
-                this->LogInfo(std::format("[DemoHeader/addons] {} -> {}", sv, pAddon->c_str()));
-                ref.Assign(pAddon->c_str(), pAddon->size());
+                auto pInfo = this->pMapState->GetRemapInfo(sv.data());
+                if (!pInfo)return;
+                this->LogInfo(std::format("[DemoHeader/addons] {} -> {}", sv, pInfo->targetAddonID.c_str()));
+                ref.Assign(pInfo->targetAddonID.c_str(), pInfo->targetAddonID.size());
                 }();
             return MulNX::Hook::Then::Continue;
         }, true) | value_or_throw;
@@ -68,12 +58,11 @@ void MapProto::OnEngine2Load(MulNX::Memory::Region& textRegion) {
             CS2::CUtlStringRef name((uint64_t*)(a1 + 0x18));
             std::string_view sv = name.View();
             if (sv.empty()) return MulNX::Hook::Then::Continue;
-            if (!CheckName(sv))return MulNX::Hook::Then::Continue;
+            auto pInfo = this->pMapState->GetRemapInfo(sv.data());
+            if (!pInfo)return MulNX::Hook::Then::Continue;
 
-            auto pName = this->pMapState->pTargetMapName.load();
-            if (!pName)return MulNX::Hook::Then::Continue;
-            this->LogInfo(std::format("[SpawnGroup/Name] {} → {}", sv, pName->c_str()));
-            name.Assign(pName->c_str(), pName->size());
+            this->LogInfo(std::format("[SpawnGroup/Name] {} → {}", sv, pInfo->targetMapName));
+            name.Assign(pInfo->targetMapName.c_str(), pInfo->targetMapName.size());
             // if (sv == "maps/prefabs/de_inferno/inferno_skybox") {
             //     name.Assign("maps/prefabs/de_inferno_rain/3dskybox_mirage_legacy");
             // }
@@ -89,13 +78,12 @@ void MapProto::OnEngine2Load(MulNX::Memory::Region& textRegion) {
             if (!a1) return MulNX::Hook::Then::Continue;
             CS2::CUtlStringRef name((uint64_t*)(a1 + 0x18));
             auto sv = name.View();
-            if (!CheckName(sv))return MulNX::Hook::Then::Continue;
-            auto pName = this->pMapState->pTargetMapName.load();
-            if (!pName)return MulNX::Hook::Then::Continue;
-            if (sv == *pName)return MulNX::Hook::Then::Continue;
+            auto pInfo = this->pMapState->GetRemapInfo(sv.data());
+            if (!pInfo)return MulNX::Hook::Then::Continue;
+            if (sv == pInfo->targetMapName)return MulNX::Hook::Then::Continue;
                 
-            name.Assign(pName->c_str(), pName->size());
-            this->LogInfo(std::format("[CAT/mapname] {} → {}", sv, pName->c_str()));
+            name.Assign(pInfo->targetMapName.c_str(), pInfo->targetMapName.size());
+            this->LogInfo(std::format("[CAT/mapname] {} → {}", sv, pInfo->targetMapName));
             
             return MulNX::Hook::Then::Continue;
         }, true) | value_or_throw;
@@ -110,13 +98,12 @@ void MapProto::OnEngine2Load(MulNX::Memory::Region& textRegion) {
             // 检查 map_name 槽（rsi + 0x20）
             CS2::CUtlStringRef ref((uint64_t*)(rsi + 0x20));
             std::string_view sv = ref.View();
-            if (!CheckName(sv))return MulNX::Hook::Then::Continue;
-            auto pName = this->pMapState->pTargetMapName.load();
-            if (!pName)return MulNX::Hook::Then::Continue;
-            if (sv == *pName)return MulNX::Hook::Then::Continue;
+            auto pInfo = this->pMapState->GetRemapInfo(sv.data());
+            if (!pInfo)return MulNX::Hook::Then::Continue;
+            if (sv == pInfo->targetMapName)return MulNX::Hook::Then::Continue;
                 
-            ref.Assign(pName->c_str(), pName->size());
-            this->LogInfo(std::format("[SSI/map_name] {} → {}", sv, pName->c_str()));
+            ref.Assign(pInfo->targetMapName.c_str(), pInfo->targetMapName.size());
+            this->LogInfo(std::format("[SSI/map_name] {} → {}", sv, pInfo->targetMapName));
             
             return MulNX::Hook::Then::Continue;
         }, true) | value_or_throw;
@@ -140,12 +127,12 @@ void MapProto::OnEngine2Load(MulNX::Memory::Region& textRegion) {
             CS2::CUtlStringRef ref((uint64_t*)(a1 + 0x40));
             std::string_view sv = ref.View();
             if (sv.empty()) return MulNX::Hook::Then::Continue;
-            if (!CheckName(sv))return MulNX::Hook::Then::Continue;
-            auto pName = this->pMapState->pTargetMapName.load();
-            if (!pName)return MulNX::Hook::Then::Continue;
-            if (sv == *pName)return MulNX::Hook::Then::Continue;
-            ref.Assign(pName->c_str(), pName->size());
-            this->LogInfo(std::format("[GSC/s1_mapname] {} → {}", sv, pName->c_str()));
+            auto pInfo = this->pMapState->GetRemapInfo(sv.data());
+            if (!pInfo)return MulNX::Hook::Then::Continue;
+            if (sv == pInfo->targetMapName)return MulNX::Hook::Then::Continue;
+
+            ref.Assign(pInfo->targetMapName.c_str(), pInfo->targetMapName.size());
+            this->LogInfo(std::format("[GSC/s1_mapname] {} → {}", sv, pInfo->targetMapName));
             return MulNX::Hook::Then::Continue;
         }, true) | value_or_throw;
     this->RegisterAttachHook(this->hkCSVCMsg_GameSessionConfiguration_PraseString,

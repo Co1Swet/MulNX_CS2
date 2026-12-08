@@ -2,13 +2,20 @@
 #include <Intro/Intros.hpp>
 
 class MapState final :public CSModule<MapState> {
+    class RemapInfo {
+    public:
+        bool enable = false;
+        std::string rawMapName{};
+        std::string targetAddonID{};
+        std::string targetMapName{};
+    };
+    std::unordered_map<std::string, std::vector<std::shared_ptr<RemapInfo>>> remapInfos{};
+
     void Menu();
     bool Init()override;
     void ProcessMsg(MulNX::Message& msg)override;
 public:
-    std::atomic<std::shared_ptr<std::string>> pRawMapName = nullptr;
-    std::atomic<std::shared_ptr<std::string>> pTargetAddonID = nullptr;
-    std::atomic<std::shared_ptr<std::string>> pTargetMapName = nullptr;
+    std::shared_ptr<const RemapInfo> GetRemapInfo(const std::string& rawMapName);
 };
 
 template<typename T>

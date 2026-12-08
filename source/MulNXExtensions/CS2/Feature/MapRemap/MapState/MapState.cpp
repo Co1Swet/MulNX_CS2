@@ -14,21 +14,17 @@ void MapState::Menu() {
                 this->LogError("原始地图名或Addon号或地图名不能为空！");
                 return;
             }
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("MapRemap/Set"_hash);
-            rp->str1 = targetAddonID;
-            rp->str2 = targetMapName;
-            this->PublishAsync(std::move(msg));
-
-            auto [msg2, rp2] = MulNX::Message::Create<MulNX::NetExt>("MapRemap/RawMap"_hash);
-            rp2->str1 = rawMap;
-            this->PublishAsync(std::move(msg2));
+            auto [set, rSet] = MulNX::Message::Create<MulNX::NetExt>("MapRemap/Set"_hash);
+            rSet->str1 = rawMap;
+            rSet->str2 = targetAddonID;
+            rSet->str3 = targetMapName;
+            this->PublishAsync(std::move(set));
         }
     }
 }
 
 bool MapState::Init() {
     (*this)
-        .SubscribeAsync("MapRemap/RawMap")
         .SubscribeAsync("MapRemap/Set")
         ;
 
@@ -45,19 +41,29 @@ bool MapState::Init() {
 }
 void MapState::ProcessMsg(MulNX::Message& msg) {
     switch (msg.type) {
-    case "MapRemap/RawMap"_hash: {
-        auto pNetExt = msg.asp.get<MulNX::NetExt>();
-        this->pRawMapName = std::make_shared<std::string>(pNetExt->str1);
-        this->LogInfo(std::format("原始地图名设置为：{}", pNetExt->str1));
-        break;
-    }
     case "MapRemap/Set"_hash: {
         auto pNetExt = msg.asp.get<MulNX::NetExt>();
-        this->pTargetAddonID = std::make_shared<std::string>(pNetExt->str1);
-        this->pTargetMapName = std::make_shared<std::string>(pNetExt->str2);
-        this->LogInfo(std::format("目标Addon设置为：{}", pNetExt->str1));
-        this->LogInfo(std::format("目标地图名设置为：{}", pNetExt->str2));
+        if (!pNetExt)return this->LogError("载荷异常");
+        std::unique_lock lock(this->smutex);
+        RemapInfo info{};
+        info.enable = true;
+        info.rawMapName = pNetExt->str1;
+        info.targetAddonID = pNetExt->str2;
+        info.targetMapName = pNetExt->str3;
+        this->remapInfos[pNetExt->str1]
+            .push_back(std::make_shared<RemapInfo>(std::move(info)));
         break;
     }
     }
+}
+
+std::shared_ptr<const MapState::RemapInfo> MapState::GetRemapInfo(const std::string& rawMapName) {
+    if (rawMapName == "<empty>")return nullptr;
+    std::shared_lock lock(this->smutex);
+    auto it = this->remapInfos.find(rawMapName);
+    if (it == this->remapInfos.end())return nullptr;
+    for (const auto& info : it->second) {
+        if (info->enable)return info;
+    }
+    return nullptr;
 }

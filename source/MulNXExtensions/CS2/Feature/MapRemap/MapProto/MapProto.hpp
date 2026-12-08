@@ -9,5 +9,4 @@ class MapProto final :public CSModule<MapProto>, public RemapMixin<MapProto> {
     std::unique_ptr<MulNX::Hook> hkCSVCMsg_GameSessionConfiguration_PraseString = nullptr;
     bool Init()override;
     void OnEngine2Load(MulNX::Memory::Region& textRegion);
-    bool CheckName(std::string_view sv);
 };
