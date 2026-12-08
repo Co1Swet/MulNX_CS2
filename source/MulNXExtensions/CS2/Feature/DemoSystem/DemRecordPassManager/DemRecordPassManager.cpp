@@ -35,21 +35,54 @@ void DemRecordPassManager::Window() {
     ImGui::SeparatorText("缓冲队列");
     auto btn = MulNX::UI::SmartButton(0);
     std::shared_lock lock(this->smutex);
-    for (size_t i = 0;i < this->bufferTasks.size();++i) {
-        const auto& task = this->bufferTasks[i];
-        ImGui::Text("%s", task.desc.c_str());
+
+    auto renderTasks = [&](const std::vector<Demo::Record::Task>& tasks, const std::string& path) {
+        for (size_t i = 0;i < tasks.size();++i) {
+            const auto& task = tasks[i];
+            ImGui::Text("%s", task.desc.c_str());
+            ImGui::SameLine();
+            if (btn.Next("预览")) {
+
+            }
+            ImGui::SameLine();
+            if (btn.Next("移除")) {
+                auto [remove, rRemove] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Remove"_hash);
+                auto&& [index] = remove.Access<size_t>();
+                rRemove->str1 = path;
+                index = i;
+                this->PublishAsync(std::move(remove));
+            }
+        }
+        };
+
+    for (const auto& [path, tasks] : this->bufferTasks) {
+        auto pos = path.find_last_of("\\");
+        if (pos >= path.size())continue;
+        auto p = path.c_str();
+        p += pos;
+
+        ImGui::PushID(p);
+        auto pop = scope_exit([&]() {
+            ImGui::PopID();
+            });
+
+        if (ImGui::CollapsingHeader(p)) {
+            renderTasks(tasks, path);
+        }
+
+        ImGui::Text("共 %d 个", tasks.size());
         ImGui::SameLine();
-        if (btn.Next("移除")) {
-            MulNX::Message msg("Demo/Record/Remove"_hash);
-            auto&& [index] = msg.Access<size_t>();
-            index = i;
-            this->PublishAsync(std::move(msg));
+        if (btn.Next("提交该批次任务")) {
+
+        }
+        ImGui::SameLine();
+        if (btn.Next("移除该批次任务")) {
+
         }
     }
 }
 
 bool DemRecordPassManager::Init() {
-    this->pDemClassifyPass = this->FindModule<DemClassifyPass>();
     this->pDemSortPass = this->FindModule<DemSortPass>();
     this->pDemMergePass = this->FindModule<DemMergePass>();
 
@@ -57,7 +90,8 @@ bool DemRecordPassManager::Init() {
         .SubscribeAsync("Demo/Record/Enqueue")
         .SubscribeAsync<size_t>("Demo/Record/Remove")
         .SubscribeAsync("Demo/Record/Clear")
-        .SubscribeAsync("Demo/Record/Commit")
+        .SubscribeAsyncEx<bool, bool>("Demo/Record/Commit")
+        .SubscribeAsync("Demo/Record/Commit/All")
         ;
 
     this->SubscribeSync("Demo/Record/Task/End", [this](MulNX::Message& msg) {
@@ -79,26 +113,12 @@ bool DemRecordPassManager::Init() {
 void DemRecordPassManager::ProcessMsg(MulNX::Message& msg) {
     switch (msg.type) {
     case "Demo/Record/Enqueue"_hash: {
-        std::unique_lock lock(this->smutex);
-        this->setFocus.store(true, std::memory_order_release);
         auto task = std::move(*msg.asp.get<Demo::Record::Task>());
-        auto name = task.demoName;
-        if (name.empty()) {
-            this->LogError("不能入队空Demo名的录制任务！");
-            break;
-        }
-        this->bufferTasks.push_back(std::move(task));
+        this->AddTask(std::move(task));
         break;
     }
     case "Demo/Record/Remove"_hash: {
-        std::unique_lock lock(this->smutex);
-        auto&& [index] = msg.Access<size_t>();
-        if (index >= this->bufferTasks.size()) {
-            this->LogError(std::format("请求移除缓冲区下标越界：index={}, size={}", index, this->bufferTasks.size()));
-            break;
-        }
-        this->LogInfo(std::format("移除缓冲任务：{}", this->bufferTasks[index].desc));
-        this->bufferTasks.erase(this->bufferTasks.begin() + index);
+        this->OnRemove(msg);
         break;
     }
     case "Demo/Record/Clear"_hash: {
@@ -108,54 +128,115 @@ void DemRecordPassManager::ProcessMsg(MulNX::Message& msg) {
         this->LogInfo(std::format("清空缓冲队列，丢弃 {} 条任务", n));
         break;
     }
+    case "Demo/Record/Commit/All"_hash: {
+        this->OnCommitAll(msg);
+        break;
+    }
     case "Demo/Record/Commit"_hash: {
-        auto&& [autoRecord, forceConcat] = msg.Access<bool, bool>();
-        std::vector<Demo::Record::Task> rTasks;
-        {
-            std::unique_lock lock(this->smutex);
-            rTasks = std::move(this->bufferTasks);
-            this->bufferTasks = {};
-        }
-        if (rTasks.empty())break;
-        auto token = std::make_shared<Demo::Record::Token>([&](Demo::Record::Token* token) {
-            this->OnTokenDestroy(token);
-            });
-        this->Commit(std::move(rTasks), autoRecord,
-            token, this->autoConcat.load() || forceConcat);
+        this->OnCommit(msg);
         break;
     }
     }
 }
 
+void DemRecordPassManager::AddTask(Demo::Record::Task&& task) {
+    std::unique_lock lock(this->smutex);
+
+    this->setFocus.store(true, std::memory_order_release);
+
+    auto name = task.demoName;
+    if (name.empty())return this->LogError("不能入队空Demo名的录制任务！");
+
+    auto dir = this->Path()->PathGetFromKey(task.kPath);
+    if (!dir.has_value())return this->LogError(std::format("录制任务未携带有效的路径Key：{}", task.demoName));
+    auto path = dir.value() / task.demoName;
+
+    this->bufferTasks[path].push_back(std::move(task));
+}
+
+void DemRecordPassManager::OnRemove(MulNX::Message& msg) {
+    std::unique_lock lock(this->smutex);
+
+    auto pNetExt = msg.asp.get<MulNX::NetExt>();
+    if (!pNetExt)return this->LogError("移除消息无有效的载荷");
+    const auto& path = pNetExt->str1;
+    auto it = this->bufferTasks.find(path);
+    if (it == this->bufferTasks.end())return this->LogError("请求包含不存在的路径");
+
+    auto& vec = it->second;
+
+    auto&& [index] = msg.Access<size_t>();
+    if (index >= vec.size())
+        return this->LogError(std::format("请求移除缓冲区下标越界：index={}, size={}", index, vec.size()));
+    this->LogInfo(std::format("移除缓冲任务：{}", vec[index].desc));
+    vec.erase(vec.begin() + index);
+}
+
+void DemRecordPassManager::OnCommitAll(MulNX::Message& msg) {
+    std::unique_lock lock(this->smutex);
+    auto&& [autoRecord, forceConcat] = msg.Access<bool, bool>();
+    auto taskMap = std::move(this->bufferTasks);
+    this->bufferTasks = {};
+
+    auto token = std::make_shared<Demo::Record::Token>([&](Demo::Record::Token* token) {
+        this->OnTokenDestroy(token);
+        });
+
+    for (auto it = taskMap.begin();it != taskMap.end();++it) {
+        auto isLast = (it == --taskMap.end());
+        this->Commit(std::move(it->second), autoRecord,
+            token, this->autoConcat.load() || forceConcat, isLast);
+    }
+}
+void DemRecordPassManager::OnCommit(MulNX::Message& msg) {
+    std::unique_lock lock(this->smutex);
+    auto&& [autoRecord, forceConcat] = msg.Access<bool, bool>();
+    auto pNetExt = msg.asp.get<MulNX::NetExt>();
+    if (!pNetExt)return this->LogError("空载荷");
+
+    const auto& path = pNetExt->str1;
+    auto it = this->bufferTasks.find(path);
+    if (it == this->bufferTasks.end())return this->LogError(std::format("未查找到需要提交的批次：{}", path));
+    auto rTasks = std::move(it->second);
+    this->bufferTasks.erase(it);
+
+    if (rTasks.empty())return this->LogError("空提交");
+    auto token = std::make_shared<Demo::Record::Token>([&](Demo::Record::Token* token) {
+        this->OnTokenDestroy(token);
+        });
+    this->Commit(std::move(rTasks), autoRecord,
+        token, this->autoConcat.load() || forceConcat, true);
+}
+
 void DemRecordPassManager::Commit(std::vector<Demo::Record::Task>&& rTasks,
-    const bool autoRecord, std::shared_ptr<Demo::Record::Token> token, const bool autoConcat)const {
+    const bool autoRecord, std::shared_ptr<Demo::Record::Token> token,
+    const bool autoConcat, const bool isLast)const {
 
     token->createdAt = std::chrono::system_clock::now();
     token->createdAtStr = MulNX::Time::ToTimestamp(token->createdAt);
     if (autoConcat) {
         token->concatTarget = this->Path()->PathGetForShared("Videos") / (token->createdAtStr + ".mp4");
     }
-    
-    std::vector<MulNX::Message> buffer{};
+
     // 分类：形态从 vector<Task> 转换为 vector<Pass>
-    auto passes = this->pDemClassifyPass->ApplyPass(std::move(rTasks));
-    for (auto& pass : passes) {
-        this->pDemSortPass->ApplyPass(pass.rTasks); // 就地对每个 demo 的任务排序
-        this->pDemMergePass->ApplyPass(pass.rTasks); // 依赖前一步的有序性
-        this->pDemSortPass->ApplyPass(pass.rTasks); // 再跑一次排序
+    Demo::Record::Pass pass{};
+    pass.rTasks = std::move(rTasks);
 
-        auto [msg, rp] = MulNX::Message::Create<Demo::Record::Pass>("Demo/Pass/Commit"_hash);
-        pass.token = token;
-        *rp = std::move(pass);
-        buffer.push_back(std::move(msg));
-    }
+    pass.kPath = pass.rTasks.front().kPath;
+    pass.demoFileName = pass.rTasks.front().demoName;
 
-    for (auto& msg : buffer) {
-        ++token->passCount;
-        this->PublishAsync(std::move(msg));
-    }
-   
-    this->LogInfo(std::format("已提交 {} 个 Record::Pass 到录制器", passes.size()));
+    this->pDemSortPass->ApplyPass(pass.rTasks); // 就地对每个 demo 的任务排序
+    this->pDemMergePass->ApplyPass(pass.rTasks); // 依赖前一步的有序性
+    this->pDemSortPass->ApplyPass(pass.rTasks); // 再跑一次排序
+
+    auto [msg, rp] = MulNX::Message::Create<Demo::Record::Pass>("Demo/Pass/Commit"_hash);
+    pass.token = token;
+    *rp = std::move(pass);
+    ++token->passCount;
+    this->PublishAsync(std::move(msg));
+
+    if (!isLast)return;
+    this->LogInfo(std::format("已提交 {} 个 Record::Pass 到录制器", token->passCount));
     if (!autoRecord)return;
     this->PublishAsync("Demo/Pass/Start"_hash);
     this->LogInfo("根据设置自动触发录制");
@@ -163,7 +244,7 @@ void DemRecordPassManager::Commit(std::vector<Demo::Record::Task>&& rTasks,
 void DemRecordPassManager::OnTaskEnd(MulNX::Message& msg) {
     auto&& [recordSucc, pPass, iIndex, drop, pOutputDir] =
         msg.Access<bool, const Demo::Record::Pass*, size_t, bool, const fs::path*>();
-    
+
     auto token = pPass->token;
     const auto& task = pPass->rTasks.at(iIndex);
 
@@ -172,7 +253,7 @@ void DemRecordPassManager::OnTaskEnd(MulNX::Message& msg) {
         return;
     }
     if (!token->concatTarget.has_value())return;
-    
+
     auto [add, rp] = MulNX::Message::Create<MulNX::NetExt>("Media/Concat/Add"_hash);
     rp->str1 = token->concatTarget.value();
     rp->str2 = (*pOutputDir / (task.fileNameNoExt + ".mp4")).string();

@@ -180,7 +180,6 @@ RecordTaskConfiger.postRoundEndSeconds: 1
 RecordTaskMaker.showWindow: false
 DemRecordPassManager.showWindow: false
 DemRecordPassManager.autoConcat: false
-DemClassifyPass.showWindow: false
 DemSortPass.showWindow: false
 DemMergePass.showWindow: false
 DemoRecorder.showWindow: false

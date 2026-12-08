@@ -10,7 +10,6 @@ add_library(DemoSystem STATIC
 
     DemRecordPassManager/DemRecordPassManager.cpp
     DemRecordPassManager/DemMergePass/DemMergePass.cpp
-    DemRecordPassManager/DemClassifyPass/DemClassifyPass.cpp
     DemRecordPassManager/DemSortPass/DemSortPass.cpp
 
     DemUI/DemoEventsRender/DemoEventsRender.cpp

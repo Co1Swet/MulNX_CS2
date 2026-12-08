@@ -31,7 +31,7 @@ void RoundRecordMaker::ProcessMsg(MulNX::Message& msg) {
     switch (msg.type) {
     case "Demo/Record/Commit/Round"_hash: {
         MulNX::Message commit(msg);
-        commit.type = "Demo/Record/Commit"_hash;
+        commit.type = "Demo/Record/Commit/All"_hash;
         this->PublishAsync(std::move(commit));
         break;
     }

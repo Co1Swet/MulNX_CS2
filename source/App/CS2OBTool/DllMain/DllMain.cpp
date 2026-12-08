@@ -151,7 +151,6 @@ void StartImpl(HMODULE& hModule) {
         .CreateModule<RecordTaskConfiger>()
         .CreateModule<RecordTaskMaker>()
         .CreateModule<DemRecordPassManager>()
-        .CreateModule<DemClassifyPass>()
         .CreateModule<DemSortPass>()
         .CreateModule<DemMergePass>()
         .CreateModule<DemoRecorder>()
