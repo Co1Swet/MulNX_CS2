@@ -9,8 +9,8 @@ namespace MulNX::Core {
     class ModuleManager;
 
     class Core final :public Module<Core> {
-        std::unique_ptr<ModuleManager> pModuleManager = nullptr;
-        std::unique_ptr<MulNX::Core::Driver> pDriver = nullptr;
+        MulNX::GlobalModuleOwner driverOwner{};
+        MulNX::GlobalModuleOwner moduleManagerOwner{};
         std::string originName{};
         std::chrono::steady_clock::time_point createTime = std::chrono::steady_clock::now();
 
@@ -23,10 +23,10 @@ namespace MulNX::Core {
         HMODULE hMyOriginModule = nullptr;   // 用于获取自身 DLL/EXE 的文件路径
         Core(std::string&& name);
         // 只允许被调用一次
-        static std::unique_ptr<Core> Create(std::string&& coreName);
+        static MulNX::GlobalModuleOwner Create(std::string&& coreName);
 
-        MulNX::Core::Driver* Driver();
-        ModuleManager* ModuleManager();
+        MulNX::Core::Driver& Driver();
+        ModuleManager& ModuleManager();
 
         const std::string& GetOriginName()const noexcept;
         std::chrono::steady_clock::time_point GetCreateTime()const noexcept;

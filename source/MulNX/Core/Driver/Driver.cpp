@@ -17,8 +17,8 @@ MulNX::Core::Driver::Driver() {
 }
 bool MulNX::Core::Driver::BootstrapFramework() {
     this->LogInfo("驱动引导中，已接管框架启动流程");
-    this->Core->ModuleManager()->DrainBootstraps(this->Core);
-    this->Core->ModuleManager()->BootstrapSystems();
+    this->Core->ModuleManager().DrainBootstraps(this->Core);
+    this->Core->ModuleManager().BootstrapSystems();
     this->Core->EntryInit();
     this->EntryInit();
     return true;
@@ -31,9 +31,9 @@ bool MulNX::Core::Driver::Init() {
         this->cv.notify_one();
         });
     // 初始化模块管理器
-    this->Core->ModuleManager()->EntryInit();
+    this->Core->ModuleManager().EntryInit();
     // 初始化注册模块
-    this->Core->ModuleManager()->ModulesInit();
+    this->Core->ModuleManager().ModulesInit();
     this->PublishSync("System/Init/End"_hash);
     // 输出启动信息
     this->LogSucc(I18n("sys.started"));
@@ -54,13 +54,13 @@ void MulNX::Core::Driver::WaitEnd() {
     // 设置系统标志位
     this->FindModule<MulNX::GlobalVars>()->SystemReady.store(false, std::memory_order_release);
     // 通知所有模块，以清理资源，包括线程停止
-    this->Core->ModuleManager()->DeinitModules();
+    this->Core->ModuleManager().DeinitModules();
     // 任务系统汇合
     this->FindModule<MulNX::TaskSystem>()->EntryDeinit();
     // 让日志最后一次打印
     this->FindModule<MulNX::Logger>()->Log();
     // 析构所有模块
-    this->Core->ModuleManager()->EntryDeinit();
+    this->Core->ModuleManager().EntryDeinit();
     // 清理自身资源
     this->EntryDeinit();
 }

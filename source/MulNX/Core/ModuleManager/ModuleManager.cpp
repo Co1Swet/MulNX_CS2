@@ -31,12 +31,20 @@ void MulNX::Core::ModuleManager::ProcessMsg(MulNX::Message& msg) {
     }
 }
 
-bool MulNX::Core::ModuleManager::RegisteModule(std::unique_ptr<MulNX::IModule> pModule) {
+bool MulNX::Core::ModuleManager::RegisteModule(MulNX::GlobalModuleOwner module) {
     std::unique_lock lock(this->smutex);
     MulNXHandle hModule = MulNXHandle::CreateHandle();
-    pModule->SetHandle(hModule);
-    this->nameToHandleMap[pModule->GetNameView()] = hModule;
-    this->modules[hModule] = std::move(pModule);
+    module->SetHandle(hModule);
+    auto name = module->GetNameView();
+    auto [moduleIt, inserted] = this->modules.emplace(hModule, std::move(module));
+    if (!inserted) return false;
+    try {
+        this->nameToHandleMap[name] = hModule;
+    }
+    catch (...) {
+        this->modules.erase(moduleIt);
+        throw;
+    }
     return true;
 }
 MulNX::Core::ModuleManager& MulNX::Core::ModuleManager::CreateSystemModules() {
@@ -78,7 +86,7 @@ bool MulNX::Core::ModuleManager::BootstrapSystems() {
     std::shared_lock lock(this->smutex);
     this->LogInfo("正在执行系统引导");
     for (auto& [hModule, pModule] : this->modules) {
-        if (!pModule->DrainBootstraps(this->Core)) {
+        if (!pModule->DrainBootstraps(&MulNX::Core::Core::Ins())) {
             MulNX::ErrorTerminate(std::format("在模块引导时出现错误，模块名：{}", pModule->GetNameView()));
             return false;
         }
@@ -113,7 +121,7 @@ bool MulNX::Core::ModuleManager::Deinit() {
     std::unique_lock lock(this->smutex);
     for (auto it = this->modules.rbegin();it != this->modules.rend();++it) {
         if (it->second->GetNameView() == "TaskSystem")continue;
-        it->second = nullptr;
+        it->second.reset();
     }
     return true;
 }

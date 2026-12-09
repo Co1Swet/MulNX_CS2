@@ -107,6 +107,12 @@ double TimeController::GetTime() {
     catch (const MulNX::Exception& e) {
         this->LogError(e);
     }
+    catch (const std::exception& e) {
+        this->LogError(e.what());
+    }
+    catch (...) {
+        this->LogError("获取时间时出现未知错误");
+    }
     return tick / 64.0f;
 }
 bool TimeController::SetTime(double time) {

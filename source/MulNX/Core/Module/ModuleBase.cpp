@@ -5,7 +5,7 @@
 #include <ranges>
 
 MulNX::IModule* MulNX::ModuleBase::FindModule(const std::string& name)const {
-    return this->Core->ModuleManager()->FindModuleFromString(name);
+    return this->Core->ModuleManager().FindModuleFromString(name);
 }
 MulNXHandle MulNX::ModuleBase::GetHandle()const {
     return this->hModule;

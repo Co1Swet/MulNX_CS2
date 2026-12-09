@@ -13,9 +13,10 @@ static HANDLE hUnloadReadyEvent = nullptr;
 BOOL APIENTRY DllMain(HMODULE, DWORD, LPVOID) { return TRUE; }
 void StartImpl(HMODULE& hModule) {
     hModule = GetModuleHandleW(L"CS2OBTool.dll");
-    auto core = MulNX::Core::Core::Create("CS2OBTool");
-    core->hMyOriginModule = hModule;
-    (*core->ModuleManager())
+    [[maybe_unused]] auto coreOwner = MulNX::Core::Core::Create("CS2OBTool");
+    auto& core = MulNX::Core::Core::Ins();
+    core.hMyOriginModule = hModule;
+    core.ModuleManager()
         .CreateSystemModules()
         .CreateModule<HookWindow>()
         .CreateModule<DLLLoadDispatcher>()
@@ -211,9 +212,9 @@ void StartImpl(HMODULE& hModule) {
         ;
     
     // 启动核心
-    core->DrainBootstraps(core.get());
+    core.DrainBootstraps(&core);
     SetEvent(hInitCompleteEvent);
-    core->Driver()->WaitEnd();
+    core.Driver().WaitEnd();
 }
 DWORD WINAPI StartWrapper(LPVOID lpParam) {
     HMODULE hModule;

@@ -1,5 +1,6 @@
 #pragma once
 #include "ModuleBase.hpp"
+#include "GlobalModuleStorage.hpp"
 #include <MulNX/Systems/Logger/LogMixin.hpp>
 #include <MulNX/Systems/MessageManager/MsgMixin.hpp>
 #include <MulNX/Systems/TaskSystem/TaskMixin.hpp>
@@ -15,7 +16,7 @@ namespace MulNX {
         class Driver;
     }
     template<typename T>
-    class Module :public ModuleBase,
+    class Module :public ModuleBase, private GlobalModuleStorage<T>,
         public LogMixin<T>, public MsgMixin<T>, public TaskMixin<T>,
         public UIMixin<T>, public PathMixin<T>, public InputMixin<T>,
         public GlobalVarMixin<T>, public ShortcutMixin<T>, public VarReflMixin<T> {
@@ -59,6 +60,13 @@ namespace MulNX {
     public:
         inline static consteval std::string_view GetLeafName() { return kLeafNameView; }
         inline static consteval const auto& GetLeafNameFixed() { return kLeafName; }
+        template<typename... Args>
+        inline static GlobalModuleOwner StartLifetime(Args&&... args) {
+            return GlobalModuleStorage<T>::StartLifetime(std::forward<Args>(args)...);
+        }
+        inline static T& Ins() noexcept {
+            return GlobalModuleStorage<T>::Ins();
+        }
 
         inline const char* GetName()const override { return kLeafName.c_str(); }
         inline const std::string_view& GetNameView()const override { return kLeafNameView; }

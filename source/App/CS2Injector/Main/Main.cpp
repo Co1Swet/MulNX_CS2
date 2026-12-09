@@ -6,11 +6,12 @@
 int main(int, char**) {
     try {
         // 创建核心
-        auto core = MulNX::Core::Core::Create("CS2Injector");
+        [[maybe_unused]] auto coreOwner = MulNX::Core::Core::Create("CS2Injector");
+        auto& core = MulNX::Core::Core::Ins();
         // 将模块句柄传递给核心，以便后续使用
-        core->hMyOriginModule = GetModuleHandleW(NULL);
+        core.hMyOriginModule = GetModuleHandleW(NULL);
         // 注册所有模块
-        (*core->ModuleManager())
+        core.ModuleManager()
             .CreateSystemModules()// 创建所有系统模块，这是框架运行的基础
             .CreateModule<Win32Starter>()
             .CreateModule<DLLInjectHelper>()
@@ -20,11 +21,11 @@ int main(int, char**) {
             ;
 
         // 启动核心
-        core->DrainBootstraps(core.get());
+        core.DrainBootstraps(&core);
         // 启动主循环
-        auto pStarter = core->ModuleManager()->FindModule<Win32Starter>();
+        auto pStarter = core.ModuleManager().FindModule<Win32Starter>();
         pStarter->Run();
-        core->Driver()->WaitEnd();
+        core.Driver().WaitEnd();
         return 0;
     }
     catch (const std::exception& e) {

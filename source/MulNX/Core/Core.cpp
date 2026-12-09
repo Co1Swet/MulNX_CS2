@@ -6,12 +6,12 @@
 MulNX::Core::Core::Core(std::string&& name) {
     this->originName = name;
     
-    this->pDriver = std::make_unique<MulNX::Core::Driver>();
-    this->pModuleManager = std::make_unique<MulNX::Core::ModuleManager>();
+    this->driverOwner = MulNX::Core::Driver::StartLifetime();
+    this->moduleManagerOwner = MulNX::Core::ModuleManager::StartLifetime();
 
     this->bootstraps.push_back([this]() {
         this->LogInfo("核心引导中");
-        return this->pDriver->DrainBootstraps(this);
+        return MulNX::Core::Driver::Ins().DrainBootstraps(this);
         });
     this->preInits.push_back([this]() {
         this->LogSucc("核心就绪");
@@ -21,15 +21,14 @@ MulNX::Core::Core::Core(std::string&& name) {
 
     this->postInits.clear();
 }
-std::unique_ptr<MulNX::Core::Core> MulNX::Core::Core::Create(std::string&& coreName) {
-    auto core = std::make_unique<MulNX::Core::Core>(std::move(coreName));
-    return core;
+MulNX::GlobalModuleOwner MulNX::Core::Core::Create(std::string&& coreName) {
+    return MulNX::Core::Core::StartLifetime(std::move(coreName));
 }
-MulNX::Core::Driver* MulNX::Core::Core::Driver() {
-    return this->pDriver.get();
+MulNX::Core::Driver& MulNX::Core::Core::Driver() {
+    return MulNX::Core::Driver::Ins();
 }
-MulNX::Core::ModuleManager* MulNX::Core::Core::ModuleManager() {
-    return this->pModuleManager.get();
+MulNX::Core::ModuleManager& MulNX::Core::Core::ModuleManager() {
+    return MulNX::Core::ModuleManager::Ins();
 }
 // 专用初始化函数
 bool MulNX::Core::Core::Init() {
