@@ -1,6 +1,4 @@
 #pragma once
-#include "Intro/Intros.hpp"
-#include "Mirror/Mirrors.hpp"
-#include "Support/Supports.hpp"
-#include "Feature/Features.hpp"
-#include "Outro/Outros.hpp"
+#include <Feature/Record/Records.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2Modules(MulNX::Core::ModuleManager& manager);

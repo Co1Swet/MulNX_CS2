@@ -7,6 +7,7 @@ add_library(CS2Record STATIC
     RecordingScheduler/RecordingScheduler.cpp
     RecordingScheduler/RecordPOVUnit.cpp
     RecordingScheduler/RecordBaseUint.cpp
+    Records.cpp
 )
 target_link_libraries(CS2Record PUBLIC
     CS2Support

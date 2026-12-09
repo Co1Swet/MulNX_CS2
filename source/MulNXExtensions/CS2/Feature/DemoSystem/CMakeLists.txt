@@ -23,6 +23,7 @@ add_library(DemoSystem STATIC
     RecordMaking/AutoRecordRule/AutoRecordRule.cpp
     RecordMaking/PassRecordMaker/PassRecordMaker.cpp
     DemoRecorder/DemoRecording.cpp
+    Demos.cpp
 )
 
 target_link_libraries(DemoSystem PUBLIC

@@ -39,3 +39,6 @@ target_include_directories(MulNX PUBLIC
     MulNX.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
+target_precompile_headers(MulNX PUBLIC
+    <MulNX/MulNX.hpp>
+)

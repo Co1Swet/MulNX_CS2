@@ -1,14 +1,4 @@
 #pragma once
-#include "BombSpotController/BombSpotController.hpp"
-#include "DeathMsgController/DeathMsgController.hpp"
-#include "KeyboardOverlay/KeyboardOverlay.hpp"
-#include "HookSpotColor/HookSpotColor.hpp"
-#include "HookSpotVisible/HookSpotVisible.hpp"
-#include "HookSpotStyle/HookSpotStyle.hpp"
-#include "HookTeamCounter/HookTeamCounter.hpp"
-#include "FlashRenderController/FlashRenderController.hpp"
-#include "HookHealthAmmoCenter/HookHealthAmmoCenter.hpp"
-#include "HookDamageReport/HookDamageReport.hpp"
-#include "RewardFix/RewardFix.hpp"
-#include "DeathFix/DeathFix.hpp"
-#include "ThrowableTextFix/ThrowableTextFix.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2HUDModules(MulNX::Core::ModuleManager& manager);

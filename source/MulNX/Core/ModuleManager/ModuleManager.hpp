@@ -38,4 +38,13 @@ namespace MulNX::Core {
         bool ModulesInit();
         void DeinitModules();
     };
+
+    template<MulNX::IsModule T>
+    inline ModuleManager& CreateModule(ModuleManager& manager) {
+        return manager.CreateModule<T>();
+    }
+
+    inline ModuleManager& operator|(ModuleManager& manager, ModuleManager& (*pipeline)(ModuleManager&)) {
+        return pipeline(manager);
+    }
 }

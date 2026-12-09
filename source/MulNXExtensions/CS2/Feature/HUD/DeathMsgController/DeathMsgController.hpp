@@ -18,7 +18,7 @@ class DeathMsgController final :public CSModule<DeathMsgController> {
     MulReflBool(bMatchVictim, false);
     MulReflBool(bMatchAssister, false);
     std::unordered_set<Steam64UID> whitelist;
-
+    
     void Menu();
     void HubPlayer(MulNX::Message* umsg);
     bool Init();

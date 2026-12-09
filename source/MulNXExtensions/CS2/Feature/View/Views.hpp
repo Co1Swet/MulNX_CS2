@@ -1,9 +1,4 @@
 #pragma once
-#include "AdvancedViewController/AdvancedViewController.hpp"
-#include "CameraSystem/CamSysExt.hpp"
-#include "FreeCameraController/FreeCameraController.hpp"
-#include "ObserverController/ObserverController.hpp"
-#include "ProjectileTracker/ProjectileTracker.hpp"
-#include "ViewSmoother/ViewSmoother.hpp"
-#include "AutoAim/AutoAim.hpp"
-#include "AutoDepth/AutoDepth.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2ViewModules(MulNX::Core::ModuleManager& manager);

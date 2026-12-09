@@ -17,3 +17,6 @@ add_library(CS2Intro STATIC
 target_link_libraries(CS2Intro PUBLIC
     CS2Game
 )
+target_precompile_headers(CS2Intro PUBLIC
+    <Intro/CSModuleBase.hpp>
+)
