@@ -7,7 +7,7 @@ bool PlayerFlashController::Menu() {
 }
 
 bool PlayerFlashController::Init() {
-    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {return ins->Menu();});
     return true;
 }
 

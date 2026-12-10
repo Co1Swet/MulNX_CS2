@@ -8,33 +8,33 @@ using Microsoft::WRL::ComPtr;
 bool AudioCapturer::Init() {
     this->pAEncodeHelper = this->FindModule<AEncodeHelper>();
 
-    this->SubscribeSync("Hook/Present/First", [this](MulNX::Message& msg) {
-        this->SendTask("OnFirstPresent", "AudioCapturer", [this]() {
-            this->OnFirstPresent();
+    this->SubscribeSync("Hook/Present/First", [](MulNX::Message& msg) {
+        ins->SendTask("OnFirstPresent", "AudioCapturer", []() {
+            ins->OnFirstPresent();
             return false;
             });
         });
 
-    this->SubscribeSync("MediaSync/SetOn", [this](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
         auto&& [info] = msg.Access<MulNX::AVStartInfo>();
         if (info.startAsAdvancedMode) {
-            this->LogInfo("高级录制模式，不开启音频捕获");
+            ins->LogInfo("高级录制模式，不开启音频捕获");
         }
         else {
-            this->recordStartTime = info.startTime;
-            this->needCaptuer = true;
-            this->LogInfo("已开启音频捕获");
+            ins->recordStartTime = info.startTime;
+            ins->needCaptuer = true;
+            ins->LogInfo("已开启音频捕获");
         }
         });
 
-    this->SubscribeSync("MediaSync/SetOff", [this](MulNX::Message& msg) {
-        this->needCaptuer = false;
+    this->SubscribeSync("MediaSync/SetOff", [](MulNX::Message& msg) {
+        ins->needCaptuer = false;
         });
 
-    this->SubscribeSync("MediaSync/StateReport", [this](auto&&...) {
-        this->LogInfo(std::format("音频捕获状态: {}", (this->needCaptuer.load() ? "已开启" : "已关闭")));
-        auto Long = this->lastCommitTime.load() - this->recordStartTime.load();
-        this->LogInfo(std::format("音频捕获时长: {}", Long.count()));
+    this->SubscribeSync("MediaSync/StateReport", [](auto&&...) {
+        ins->LogInfo(std::format("音频捕获状态: {}", (ins->needCaptuer.load() ? "已开启" : "已关闭")));
+        auto Long = ins->lastCommitTime.load() - ins->recordStartTime.load();
+        ins->LogInfo(std::format("音频捕获时长: {}", Long.count()));
         });
 
     return true;
@@ -97,23 +97,23 @@ void AudioCapturer::OnFirstPresent() {
         this->wfx->nSamplesPerSec, this->wfx->nChannels, this->wfx->wBitsPerSample));
 
     this->exitFlag.store(false);
-    this->SendTask("Main", "AudioCapturer", [this]() {
-        if (!this->exitFlag.load()) {
-            this->Main();
+    this->SendTask("Main", "AudioCapturer", []() {
+        if (!ins->exitFlag.load()) {
+            ins->Main();
             return true;
         }
-        if (this->audioClient) {
-            this->audioClient->Stop();
+        if (ins->audioClient) {
+            ins->audioClient->Stop();
         }
-        if (this->wfx) {
-            CoTaskMemFree(this->wfx);
-            this->wfx = nullptr;
+        if (ins->wfx) {
+            CoTaskMemFree(ins->wfx);
+            ins->wfx = nullptr;
         }
-        if (this->hEvent) {
-            CloseHandle(this->hEvent);
-            this->hEvent = nullptr;
+        if (ins->hEvent) {
+            CloseHandle(ins->hEvent);
+            ins->hEvent = nullptr;
         }
-        this->exitFlag = false;
+        ins->exitFlag = false;
         return false;
         });
 }

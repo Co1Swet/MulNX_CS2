@@ -2,7 +2,7 @@
 #include <MulNX/Base/UI/UI.hpp>
 
 bool UIDocker::Init() {
-    this->SendUIRoot("MainDraw", [this](auto uico, auto&&...) {this->MainDraw(uico);});
+    this->SendUIRoot("MainDraw", [](auto uico, auto&&...) {ins->MainDraw(uico);});
     return true;
 }
 

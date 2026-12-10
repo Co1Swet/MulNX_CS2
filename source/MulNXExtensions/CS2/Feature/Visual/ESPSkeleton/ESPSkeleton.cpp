@@ -49,9 +49,9 @@ bool ESPSkeleton::Init() {
             this->chains.push_back(std::move(indices));
     }
 
-    this->UIRegisterBackground("DrawSkeleton", [this](auto&&...) {return this->Draw();});
-    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {
-        MulNX::UI::Checkbox("骨骼绘制", this->enable);
+    this->UIRegisterBackground("DrawSkeleton", [](auto&&...) {return ins->Draw();});
+    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {
+        MulNX::UI::Checkbox("骨骼绘制", ins->enable);
         return true;
         });
 

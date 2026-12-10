@@ -8,9 +8,9 @@ void SpeakingController::Menu() {
     MulNX::UI::Checkbox("仅播放当前观战玩家的阵营语音(默认激活所有玩家语音)", this->onlyCurOBingSameTeam);
 }
 bool SpeakingController::Init() {
-    this->SubscribeSync("Hook/Source2Client002::Inited", [this](MulNX::Message& msg) {
-        this->tv_listen_voice_indices = this->CS2Con->GetCVarByName("tv_listen_voice_indices")->GetPtr<int>();
-        this->tv_listen_voice_indices_h = this->CS2Con->GetCVarByName("tv_listen_voice_indices_h")->GetPtr<int>();
+    this->SubscribeSync("Hook/Source2Client002::Inited", [](MulNX::Message& msg) {
+        ins->tv_listen_voice_indices = ins->CS2Con->GetCVarByName("tv_listen_voice_indices")->GetPtr<int>();
+        ins->tv_listen_voice_indices_h = ins->CS2Con->GetCVarByName("tv_listen_voice_indices_h")->GetPtr<int>();
         });
 
     (*this)
@@ -21,14 +21,14 @@ bool SpeakingController::Init() {
         .SubscribeAsync<void>("PlayerVoice/ListModeOff")
         ;
 
-    this->UIRegisterCallback("UI.Sound", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.Sound", [](auto&&...) {return ins->Menu();});
 
-    this->SendTask("Main", "CSControl", [this]() {
+    this->SendTask("Main", "CSControl", []() {
         try {
-            this->Main();
+            ins->Main();
         }
         catch (const MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         return true;
         });

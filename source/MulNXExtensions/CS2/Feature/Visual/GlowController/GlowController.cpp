@@ -99,22 +99,22 @@ void GlowController::HubTeam(MulNX::Message* umsg) {
 
 // ---------- 初始化 ----------
 bool GlowController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto target = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Utils::SetGlowColor);
-        this->hkSetGlowColor = MulNX::Hook::Create(target.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Utils::SetGlowColor);
+        ins->hkSetGlowColor = MulNX::Hook::Create(target.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
             try {
-                this->HandleSetGlowColor((CS2::CGlowProperty*)ctx->rcx, (uint32_t*)&ctx->rdx);
+                ins->HandleSetGlowColor((CS2::CGlowProperty*)ctx->rcx, (uint32_t*)&ctx->rdx);
             }
             catch (MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return MulNX::Hook::Then::Continue;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkSetGlowColor, "SetGlowColor");
+        ins->RegisterAttachHook(ins->hkSetGlowColor, "SetGlowColor");
         });
 
-    this->SendTask("Update", "CSControl", [this]() {
-        this->Update();
+    this->SendTask("Update", "CSControl", []() {
+        ins->Update();
         return true;
         });
 
@@ -131,11 +131,11 @@ bool GlowController::Init() {
         .SubscribeAsync<void>("Glow/Team/ClearAll")
         .SubscribeAsync<void>("Glow/ClearAll");
 
-    this->UIRegisterCallback("UI.Player.Info", [this](auto, auto msg) { this->HubPlayer(msg); });
-    this->UIRegisterCallback("UI.Team.Info", [this](auto, auto msg) { this->HubTeam(msg); });
+    this->UIRegisterCallback("UI.Player.Info", [](auto, auto msg) { ins->HubPlayer(msg); });
+    this->UIRegisterCallback("UI.Team.Info", [](auto, auto msg) { ins->HubTeam(msg); });
 
-    this->UIRegisterCallback("UI.3DVision", [this](auto&&...) {
-        MulNX::UI::Checkbox("隐藏发光", this->disableGlow);
+    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {
+        MulNX::UI::Checkbox("隐藏发光", ins->disableGlow);
         });
 
     return true;

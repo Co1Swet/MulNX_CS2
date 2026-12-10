@@ -10,8 +10,8 @@ bool DemoRecordMaker::Init() {
         .SubscribeAsync<int>("Demo/Record/Commit/Demo")
         ;
 
-    this->SendTask("Update", "DemoSys", [this]() {
-        this->Update();
+    this->SendTask("Update", "DemoSys", []() {
+        ins->Update();
         return true;
         });
     

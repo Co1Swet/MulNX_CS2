@@ -6,7 +6,8 @@ namespace MulNX {
     class UINode {
     public:
         std::string name{};
-        std::function<void(UICoordinator*, MulNX::Message* msg)>Render = nullptr;
+        using UICB = void(*)(UICoordinator*, MulNX::Message* msg);
+        UICB Render = nullptr;
         MulNXHandle hSelf{};
         MulNXHandle HModule{};
         static MulNX::UINode Create(MulNX::IModule* pModule);

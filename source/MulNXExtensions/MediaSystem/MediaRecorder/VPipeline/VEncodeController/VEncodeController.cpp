@@ -14,27 +14,27 @@ bool VEncodeController::Init() {
     this->pMediaRecorder = this->FindModule<MediaRecorder>();
     this->pAVCodecManager = this->FindModule<AVCodecManager>();
 
-    this->SubscribeSync("MediaSync/SetOn", [this](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
         auto&& [info] = msg.Access<MulNX::AVStartInfo>();
         try {
-            this->SetOn(info.pOutCtx);
+            ins->SetOn(info.pOutCtx);
         }
         catch (const std::exception& e) {
-            this->LogError(std::format("视频编码器SetOn失败：{}", e.what()));
+            ins->LogError(std::format("视频编码器SetOn失败：{}", e.what()));
         }
         });
 
-    this->UIRegisterCallback("UI.MediaSys", [this](auto uico, auto&&...) {this->Menu(uico);});
+    this->UIRegisterCallback("UI.MediaSys", [](auto uico, auto&&...) {ins->Menu(uico);});
 
-    this->SendTask("Check", "MediaState", [this]() {
-        auto curSize = this->bufferVFrames.size_approx();
-        this->bufferSize.store(curSize, std::memory_order_release);
+    this->SendTask("Check", "MediaState", []() {
+        auto curSize = ins->bufferVFrames.size_approx();
+        ins->bufferSize.store(curSize, std::memory_order_release);
         return true;
         });
 
-    this->UIRegisterCallback("UI.MediaSys/Control", [this](auto&&...) {
+    this->UIRegisterCallback("UI.MediaSys/Control", [](auto&&...) {
         ImGui::TextUnformatted(std::format("视频帧大致缓存(压力系数): {} 帧",
-            this->bufferSize.load(std::memory_order_relaxed)).c_str());
+            ins->bufferSize.load(std::memory_order_relaxed)).c_str());
         });
 
     return true;
@@ -118,8 +118,8 @@ void VEncodeController::SetOn(av::FormatContext* oCtx) {
     this->LogInfo(std::format("目标帧率: {} fps", fps > 0 ? fps : 60));
     this->LogSucc(std::format("编码器已开启: {}", this->vEncoderContext.codec().name()));
 
-    this->SendTask("VEncode", "VEncode", [this]() {
-        return this->OnEncode();
+    this->SendTask("VEncode", "VEncode", []() {
+        return ins->OnEncode();
         });
 }
 

@@ -71,12 +71,12 @@ bool CS2BootLoader::Init() {
         this->PublishAsync("CS2BootLoader/Launch"_hash);
     }
     
-    this->SendTask("Update", "MulNXMain", [this]()->bool {
-        this->Update();
+    this->SendTask("Update", "MulNXMain", []()->bool {
+        ins->Update();
         return true;
         });
 
-    this->SendUIRoot(this->GetName(), [this](auto uico, auto&&...) {return this->Window(uico);});
+    this->SendUIRoot(this->GetName(), [](auto uico, auto&&...) {return ins->Window(uico);});
 
     return true;
 }

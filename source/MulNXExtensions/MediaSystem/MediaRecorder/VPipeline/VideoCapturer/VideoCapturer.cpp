@@ -9,18 +9,18 @@ bool VideoCapturer::Init() {
     this->pVEncodeController = this->FindModule<VEncodeController>();
     this->pTextureMapper = this->FindModule<TextureMapper>();
 
-    this->SendTask("VMap", "VMap", [this]() {
-        this->Main();
+    this->SendTask("VMap", "VMap", []() {
+        ins->Main();
         return true;
         });
 
-    this->SubscribeSync("MediaSync/SetOn", [this](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
         auto&& [info] = msg.Access<MulNX::AVStartInfo>();        
-        this->SetOn(info.startTime);
+        ins->SetOn(info.startTime);
         });
 
-    this->SubscribeSync("MediaSync/SetOff", [this](auto&&...) {
-        this->StopCapture();
+    this->SubscribeSync("MediaSync/SetOff", [](auto&&...) {
+        ins->StopCapture();
         });
 
     return true;

@@ -1,10 +1,10 @@
 #include "CSInventoryManager.hpp"
 
 bool CSInventoryManager::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        this->pGet = (Get_t)this->CS2->client.GetTextRegion()
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        ins->pGet = (Get_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CSInventoryManager::Pos_Call_Get).TryGetCallTarget();
-        this->pFindEconItemViewByDefinitionIndex = (FindEconItemViewByDefinitionIndex_t)this->CS2->client.GetTextRegion()
+        ins->pFindEconItemViewByDefinitionIndex = (FindEconItemViewByDefinitionIndex_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CSInventoryManager::FindEconItemViewByDefinitionIndex).Data();
         });
 

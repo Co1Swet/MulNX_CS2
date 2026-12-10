@@ -3,32 +3,32 @@
 bool AdTimeFix::Init() {
     this->pThis = this;
 
-    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [this](MulNX::Message& msg) {
-        auto slot = this->CS2->scenesystem.FindIatSlot("tier0.dll", "Plat_FloatTime");
-        this->hkScenesystem_Plat_FloatTime = MulNX::Memory::IatHook(slot, (void*)+[](void)->double {
+    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [](MulNX::Message& msg) {
+        auto slot = ins->CS2->scenesystem.FindIatSlot("tier0.dll", "Plat_FloatTime");
+        ins->hkScenesystem_Plat_FloatTime = MulNX::Memory::IatHook(slot, (void*)+[](void)->double {
             return pThis->OnGetTime();
             });
-        if (!this->pRawPlat_FloatTime) {
-            this->pRawPlat_FloatTime = this->hkScenesystem_Plat_FloatTime.Original<Plat_FloatTime_t>();
+        if (!ins->pRawPlat_FloatTime) {
+            ins->pRawPlat_FloatTime = ins->hkScenesystem_Plat_FloatTime.Original<Plat_FloatTime_t>();
         }
-        this->RegisterAttachIatHook(this->hkScenesystem_Plat_FloatTime, "Plat_FloatTime(Scenesystem)");
+        ins->RegisterAttachIatHook(ins->hkScenesystem_Plat_FloatTime, "Plat_FloatTime(Scenesystem)");
         });
 
-    this->SubscribeSync("Hook/LoadLibraryExW/panorama.dll", [this](auto&&...) {
-        auto slot = this->CS2->panorama.FindIatSlot("tier0.dll", "Plat_FloatTime");
-        this->hkPanorama_Plat_FloatTime = MulNX::Memory::IatHook(slot, (void*)+[](void)->double {
+    this->SubscribeSync("Hook/LoadLibraryExW/panorama.dll", [](auto&&...) {
+        auto slot = ins->CS2->panorama.FindIatSlot("tier0.dll", "Plat_FloatTime");
+        ins->hkPanorama_Plat_FloatTime = MulNX::Memory::IatHook(slot, (void*)+[](void)->double {
             return pThis->OnGetTime();
             });
-        if (!this->pRawPlat_FloatTime) {
-            this->pRawPlat_FloatTime = this->hkPanorama_Plat_FloatTime.Original<Plat_FloatTime_t>();
+        if (!ins->pRawPlat_FloatTime) {
+            ins->pRawPlat_FloatTime = ins->hkPanorama_Plat_FloatTime.Original<Plat_FloatTime_t>();
         }
-        this->RegisterAttachIatHook(this->hkPanorama_Plat_FloatTime, "Plat_FloatTime(Panorama)");
+        ins->RegisterAttachIatHook(ins->hkPanorama_Plat_FloatTime, "Plat_FloatTime(Panorama)");
         });
 
-    this->SubscribeSync("Hook/ClearForSee", [this](auto&&...) {
-        std::lock_guard<std::mutex> lock(m_mutex);
-        if (!m_initialized) return;
-        m_lastResult += 25.0f;
+    this->SubscribeSync("Hook/ClearForSee", [](auto&&...) {
+        std::lock_guard<std::mutex> lock(ins->m_mutex);
+        if (!ins->m_initialized) return;
+        ins->m_lastResult += 25.0f;
         });
 
     return true;

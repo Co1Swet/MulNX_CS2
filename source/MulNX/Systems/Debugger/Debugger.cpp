@@ -76,11 +76,11 @@ void MulNX::Debugger::Window() {
 }
 
 bool MulNX::Debugger::Init() {
-    this->SendUIRoot(this->GetName(), [this](auto&&...) {return this->Window();});
-    this->UIRegisterCallback("UI.MulNXControl", [this](auto&&...) {return this->DeMe();});
+    this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->Window();});
+    this->UIRegisterCallback("UI.MulNXControl", [](auto&&...) {return ins->DeMe();});
 
-    this->SendTask("Update", "MulNXMain", [this]()->bool {
-        this->Update();
+    this->SendTask("Update", "MulNXMain", []()->bool {
+        ins->Update();
         return true;
         });
 

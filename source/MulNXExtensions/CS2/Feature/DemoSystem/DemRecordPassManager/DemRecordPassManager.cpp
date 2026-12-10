@@ -94,16 +94,16 @@ bool DemRecordPassManager::Init() {
         .SubscribeAsync("Demo/Record/Commit/All")
         ;
 
-    this->SubscribeSync("Demo/Record/Task/End", [this](MulNX::Message& msg) {
-        this->OnTaskEnd(msg);
+    this->SubscribeSync("Demo/Record/Task/End", [](MulNX::Message& msg) {
+        ins->OnTaskEnd(msg);
         });
 
-    this->UIRegisterCallback("UI.Demos", [this](auto&&...) {
-        this->Window();
+    this->UIRegisterCallback("UI.Demos", [](auto&&...) {
+        ins->Window();
         });
 
-    this->SendTask("Update", "DemoSys", [this]() {
-        this->Update();
+    this->SendTask("Update", "DemoSys", []() {
+        ins->Update();
         return true;
         });
 

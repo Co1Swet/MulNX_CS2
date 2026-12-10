@@ -20,24 +20,24 @@ void HookView::Window(MulNX::UICoordinator* uico) {
 
 bool HookView::Init() {
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        this->controlView.dofs.pNearBlurry = this->CS2Con->GetCVarByName("r_dof_override_near_blurry")->GetPtr<float>();
-        this->controlView.dofs.pNearCrisp = this->CS2Con->GetCVarByName("r_dof_override_near_crisp")->GetPtr<float>();
-        this->controlView.dofs.pFarCrisp = this->CS2Con->GetCVarByName("r_dof_override_far_crisp")->GetPtr<float>();
-        this->controlView.dofs.pFarBlurry = this->CS2Con->GetCVarByName("r_dof_override_far_blurry")->GetPtr<float>();
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        ins->controlView.dofs.pNearBlurry = ins->CS2Con->GetCVarByName("r_dof_override_near_blurry")->GetPtr<float>();
+        ins->controlView.dofs.pNearCrisp = ins->CS2Con->GetCVarByName("r_dof_override_near_crisp")->GetPtr<float>();
+        ins->controlView.dofs.pFarCrisp = ins->CS2Con->GetCVarByName("r_dof_override_far_crisp")->GetPtr<float>();
+        ins->controlView.dofs.pFarBlurry = ins->CS2Con->GetCVarByName("r_dof_override_far_blurry")->GetPtr<float>();
 
-        auto target = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::View::Pos_ClientModeCSNormal_CallIsPlayingDemo).Data();
-        this->hkPosCallIsPlayingDemo = MulNX::Hook::Create(target, [this](MulNX::Hook* Hook, RegContext* ctx) {
-            this->HandleOverrideView((CS2::CViewSetup*)ctx->rbx);
+        auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::View::Pos_ClientModeCSNormal_CallIsPlayingDemo).Data();
+        ins->hkPosCallIsPlayingDemo = MulNX::Hook::Create(target, [](MulNX::Hook* Hook, RegContext* ctx) {
+            ins->HandleOverrideView((CS2::CViewSetup*)ctx->rbx);
             return MulNX::Hook::Then::Continue;
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPosCallIsPlayingDemo, "Pos_ClientModeCSNormal_CallIsPlayingDemo");
+        ins->RegisterAttachHook(ins->hkPosCallIsPlayingDemo, "Pos_ClientModeCSNormal_CallIsPlayingDemo");
 
-        this->SendUIRoot(this->GetName(), [this](auto uico, auto&&...) {return this->Window(uico);});
+        ins->SendUIRoot(ins->GetName(), [](auto uico, auto&&...) {return ins->Window(uico);});
         });
 
-    this->SubscribeSync("Hook/Source2Client002::Inited", [this](auto&&...) {
-        this->pfov_cs_debug = this->CS2Con->GetCVarByName("fov_cs_debug")->GetPtr<float>();
+    this->SubscribeSync("Hook/Source2Client002::Inited", [](auto&&...) {
+        ins->pfov_cs_debug = ins->CS2Con->GetCVarByName("fov_cs_debug")->GetPtr<float>();
         });
 
     return true;

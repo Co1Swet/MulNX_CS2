@@ -34,25 +34,25 @@ void AdvancedRecord::Menu() {
 bool AdvancedRecord::Init() {
     this->dirVideos = this->Path()->PathGetForShared("Videos");
 
-    this->SubscribeSync("MediaSync/BeforeCopyBackbuffer", [this](MulNX::Message& msg) {
-        this->HandleBeforeCopyBackbuffer(msg);
+    this->SubscribeSync("MediaSync/BeforeCopyBackbuffer", [](MulNX::Message& msg) {
+        ins->HandleBeforeCopyBackbuffer(msg);
         });
 
-    this->SubscribeSync("MediaSync/SetOn", [this](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
         auto&& [info] = msg.Access<MulNX::AVStartInfo>();
-        this->SetRecordStart(info);
+        ins->SetRecordStart(info);
         });
 
-    this->SubscribeSync("Media/Record/Stop/FastNotify", [this](MulNX::Message&) {
-        if (this->startAsAdvanced.load(std::memory_order_acquire)) {
-            this->AsyncCommand("endmovie");
-            this->AsyncCommand("host_framerate 0");
-            this->startAsAdvanced.store(false, std::memory_order_release);
+    this->SubscribeSync("Media/Record/Stop/FastNotify", [](MulNX::Message&) {
+        if (ins->startAsAdvanced.load(std::memory_order_acquire)) {
+            ins->AsyncCommand("endmovie");
+            ins->AsyncCommand("host_framerate 0");
+            ins->startAsAdvanced.store(false, std::memory_order_release);
         }
         });
 
-    this->UIRegisterCallback("UI.MediaSys/Control", [this](auto&&...) {
-        this->Menu();
+    this->UIRegisterCallback("UI.MediaSys/Control", [](auto&&...) {
+        ins->Menu();
         });
 
     return true;

@@ -6,8 +6,8 @@ bool MediaProcesser::Init() {
         .SubscribeAsync("Media/Concat/Add")
         .SubscribeAsync("Media/Concat/End");
 
-    this->SendTask("Update", "AVEncoding", [this]() {
-        this->Update();
+    this->SendTask("Update", "AVEncoding", []() {
+        ins->Update();
         return true;
         });
 

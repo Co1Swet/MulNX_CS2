@@ -24,19 +24,19 @@ void CopyAudioSamples(av::AudioSamples& destination, int destinationOffset,
 }
 
 bool AEncodeHelper::Init() {
-    this->SubscribeSync("MediaSync/SetOn", [this](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
         auto&& [info] = msg.Access<MulNX::AVStartInfo>();
         try {
-            this->SetOn(info);
+            ins->SetOn(info);
         }
         catch (const std::exception& e) {
-            this->LogError(std::format("音频编码SetOn失败：{}", e.what()));
+            ins->LogError(std::format("音频编码SetOn失败：{}", e.what()));
         }
         });
-    this->SubscribeSync("MediaSync/StateReport", [this](auto&&...) {
-        this->LogInfo(std::format("音频编码器状态: {}", (this->aencoder.isOpened() ? "已打开" : "未打开")));
-        this->LogInfo(std::format("音频流状态: {}", (this->astream.isValid() ? "有效" : "无效")));
-        this->LogInfo(std::format("音频流总时长: {}秒", this->lastStreamDuration.load()));
+    this->SubscribeSync("MediaSync/StateReport", [](auto&&...) {
+        ins->LogInfo(std::format("音频编码器状态: {}", (ins->aencoder.isOpened() ? "已打开" : "未打开")));
+        ins->LogInfo(std::format("音频流状态: {}", (ins->astream.isValid() ? "有效" : "无效")));
+        ins->LogInfo(std::format("音频流总时长: {}秒", ins->lastStreamDuration.load()));
         });
     return true;
 }

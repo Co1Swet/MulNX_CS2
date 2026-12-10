@@ -5,8 +5,8 @@
 bool TextureMapper::Init() {
     this->pVCD3D11Manager = this->FindModule<VCD3D11Manager>();
 
-    this->SubscribeSync("MediaSync/SetOn", [this](MulNX::Message& msg) {
-        this->nextFrameRelease = true;
+    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
+        ins->nextFrameRelease = true;
         });
 
     return true;

@@ -23,7 +23,8 @@ namespace MulNX {
         };
     private:
         bool attached = false;
-        std::move_only_function<Then(Hook*, RegContext*)> callback;
+        using CB = Then(*)(Hook*, RegContext*);
+        CB callback = nullptr;
         std::atomic<size_t> threadNumInAsm = 0;
 
         void* pAsmDispatcher = nullptr;
@@ -70,7 +71,7 @@ namespace MulNX {
         };
 
         static std::expected<std::unique_ptr<Hook>, MulNX::Exception> Create(
-            uint8_t* target, std::move_only_function<MulNX::Hook::Then(Hook*, RegContext*)> callback,
+            uint8_t* target, CB callback,
             bool extraStackAdjust = false, CreateOptions opts = {},
             std::source_location loc = std::source_location::current());
 
@@ -78,7 +79,7 @@ namespace MulNX {
         Result Detach();
 
         auto GetHookTarget()const { return this->hookTarget; }
-        void ResetCallback(std::move_only_function<MulNX::Hook::Then(Hook*, RegContext*)> callback);
+        void ResetCallback(CB callback);
 
         void* GetRawStackAddr(RegContext* ctx);
         template<MulNX::PodSizeIn<0, 8> T>

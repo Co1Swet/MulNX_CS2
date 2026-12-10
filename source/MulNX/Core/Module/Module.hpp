@@ -64,9 +64,7 @@ namespace MulNX {
         inline static GlobalModuleOwner StartLifetime(Args&&... args) {
             return GlobalModuleStorage<T>::StartLifetime(std::forward<Args>(args)...);
         }
-        inline static T& Ins() noexcept {
-            return GlobalModuleStorage<T>::Ins();
-        }
+        inline static constinit GlobalModuleStorage<T>::Accessor ins{};
 
         inline const char* GetName()const override { return kLeafName.c_str(); }
         inline const std::string_view& GetNameView()const override { return kLeafNameView; }

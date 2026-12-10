@@ -6,20 +6,20 @@ bool HookConsole::Init() {
         .SubscribeAsyncEx<void>("Game/Command/NoReport")
         ;
 
-    this->SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [this](MulNX::Message& msg) {
-        return this->OnTier0Load(msg);
+    this->SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [](MulNX::Message& msg) {
+        return ins->OnTier0Load(msg);
         });
 
-    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [this](MulNX::Message& msg) {
-        return this->OnEngine2Load(msg);
+    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](MulNX::Message& msg) {
+        return ins->OnEngine2Load(msg);
         });
 
-    this->SubscribeSync("Hook/CSMainLoop", [this](auto&&...) {
-        this->OnMainLoop();
+    this->SubscribeSync("Hook/CSMainLoop", [](auto&&...) {
+        ins->OnMainLoop();
         });
 
-    this->SubscribeSync("System/Init/End", [this](auto&&...) {
-        auto* pMsgManager = this->FindModule<MulNX::MessageManager>();
+    this->SubscribeSync("System/Init/End", [](auto&&...) {
+        auto* pMsgManager = ins->FindModule<MulNX::MessageManager>();
         for (auto& [type, meta] : pMsgManager->GetMsgInfo()) {
             if (!meta.isAsync)continue;
             if (!meta.makingHandler)continue;
@@ -33,22 +33,22 @@ bool HookConsole::Init() {
                     makingHandler(msg, raw);
                 }
                 catch (const std::exception& e) {
-                    this->LogError(std::format("转换CS2控制台命令 '{}' 时发生异常: {}", pCmd->pRawString, e.what()));
+                    ins->LogError(std::format("转换CS2控制台命令 '{}' 时发生异常: {}", pCmd->pRawString, e.what()));
                     return;
                 }
 
-                this->PublishAsync(std::move(msg));
+                ins->PublishAsync(std::move(msg));
                 };
 
             MulNXCS2CmdCallback CmdCallback(std::move(callbackCCommand));
             auto full = "MulNX/" + meta.RawString;
             MulNXCmd cmd(std::move(full), "one MulNX Cmd", std::move(CmdCallback));
-            this->CS2Cmds.push_back(std::move(cmd));
+            ins->CS2Cmds.push_back(std::move(cmd));
         }
         });
 
-    this->SendTask("Update", "CSControl", [this]() {
-        this->Update();
+    this->SendTask("Update", "CSControl", []() {
+        ins->Update();
         return true;
         });
 
@@ -75,12 +75,12 @@ void HookConsole::OnTier0Load(MulNX::Message& msg) {
     this->GetNextCvarIterator = IVClass::Assume(VEngineCvar007)->GetVFunc<void* (uint64_t&, uint64_t)>(13);
     this->GetCVarByIndex = IVClass::Assume(VEngineCvar007)->GetVFunc<CS2::Console::ConVar * (uint64_t)>(41);
 
-    this->hkVEngineCvar007_RegisterConCommand = MulNX::Hook::Create((uint8_t*)IVClass::Assume(VEngineCvar007)->GetVFuncPtr(42), [this](MulNX::Hook* hk, RegContext* ctx) {
-        hk->ResetCallback([this](MulNX::Hook* hk, RegContext* ctx) {return this->HandleOnRegisterConCommand(hk, ctx);});
-        this->HandleOnRegisterConCommand(hk, ctx);
+    this->hkVEngineCvar007_RegisterConCommand = MulNX::Hook::Create((uint8_t*)IVClass::Assume(VEngineCvar007)->GetVFuncPtr(42), [](MulNX::Hook* hk, RegContext* ctx) {
+        hk->ResetCallback([](MulNX::Hook* hk, RegContext* ctx) {return ins->HandleOnRegisterConCommand(hk, ctx);});
+        ins->HandleOnRegisterConCommand(hk, ctx);
 
-        this->LogInfo("开始注册MulNX的控制台指令");
-        for (auto& cmd : this->CS2Cmds) {
+        ins->LogInfo("开始注册MulNX的控制台指令");
+        for (auto& cmd : ins->CS2Cmds) {
             CS2::Console::ConCommand conCommand(
                 cmd.name.c_str(),
                 cmd.help.c_str(),
@@ -88,9 +88,9 @@ void HookConsole::OnTier0Load(MulNX::Message& msg) {
                 &cmd.callback
             );
             CS2::Systems::CCvar::HConItem handle;
-            this->pVEngineCvar007->RegisterConCommand(&handle, &conCommand);
+            ins->pVEngineCvar007->RegisterConCommand(&handle, &conCommand);
         }
-        this->LogSucc(std::format("共注册指令数：{}", this->CS2Cmds.size()));
+        ins->LogSucc(std::format("共注册指令数：{}", ins->CS2Cmds.size()));
 
         return MulNX::Hook::Then::Continue;
         }

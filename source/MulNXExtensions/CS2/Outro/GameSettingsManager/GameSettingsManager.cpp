@@ -98,28 +98,28 @@ bool GameSettingsManager::GameHudMenu() {
 }
 
 void GameSettingsManager::UIRegister() {
-    this->UIRegisterCallback("UI.MulNXControl", [this](auto&&...) {return this->Menu();});
-    this->UIRegisterCallback("UI.Sound", [this](auto&&...) {return this->SoundMenu();});
-    this->UIRegisterCallback("UI.CameraSetting", [this](auto&&...) {return this->DofMenu();});
+    this->UIRegisterCallback("UI.MulNXControl", [](auto&&...) {return ins->Menu();});
+    this->UIRegisterCallback("UI.Sound", [](auto&&...) {return ins->SoundMenu();});
+    this->UIRegisterCallback("UI.CameraSetting", [](auto&&...) {return ins->DofMenu();});
 
-    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {return this->GameHudMenu();});
+    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {return ins->GameHudMenu();});
 
-    this->UIRegisterCallback("UI.2DVision", [this](MulNX::UICoordinator* uico,auto&&...) {
+    this->UIRegisterCallback("UI.2DVision", [](MulNX::UICoordinator* uico,auto&&...) {
         if (ImGui::CollapsingHeader("HUD雷达控制")) {
-            ConvarSliderInt<"cl_drawhud_force_radar">("强制雷达渲染", -1, 1);
-            ConvarCheckbox<"cl_radar_square_when_spectating">("在观战时使用方形雷达");
-            ConvarCheckbox<"cl_radar_square_always">("永远使用方形雷达");
+            ins->ConvarSliderInt<"cl_drawhud_force_radar">("强制雷达渲染", -1, 1);
+            ins->ConvarCheckbox<"cl_radar_square_when_spectating">("在观战时使用方形雷达");
+            ins->ConvarCheckbox<"cl_radar_square_always">("永远使用方形雷达");
             uico->CallbackCall("UI.HUDRadar"_hash, nullptr);
         }
         });
     
-    this->UIRegisterCallback("UI.2DVision", [this](MulNX::UICoordinator* uico, auto&&...) {
+    this->UIRegisterCallback("UI.2DVision", [](MulNX::UICoordinator* uico, auto&&...) {
         if (ImGui::CollapsingHeader("HUD聊天区控制")) {
             uico->CallbackCall("UI.HUDChat"_hash, nullptr);
         }
         });
 
-    this->UIRegisterCallback("UI.2DVision", [this](MulNX::UICoordinator* uico, auto&&...) {
+    this->UIRegisterCallback("UI.2DVision", [](MulNX::UICoordinator* uico, auto&&...) {
         if (ImGui::CollapsingHeader("HUD TeamCounter控制（最上方团队信息）")) {
             uico->CallbackCall("UI.HUDTeamCounter"_hash, nullptr);
         }
@@ -127,20 +127,20 @@ void GameSettingsManager::UIRegister() {
 }
 
 bool GameSettingsManager::Init() {
-    this->SubscribeSync("Hook/Source2Client002::Inited", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/Source2Client002::Inited", [](MulNX::Message& msg) {
 
-        this->r_dof_override_near_blurry = this->CS2Con->GetCVarByName("r_dof_override_near_blurry")->GetPtr<float>();
-        this->r_dof_override_near_crisp = this->CS2Con->GetCVarByName("r_dof_override_near_crisp")->GetPtr<float>();
-        this->r_dof_override_far_crisp = this->CS2Con->GetCVarByName("r_dof_override_far_crisp")->GetPtr<float>();
-        this->r_dof_override_far_blurry = this->CS2Con->GetCVarByName("r_dof_override_far_blurry")->GetPtr<float>();
+        ins->r_dof_override_near_blurry = ins->CS2Con->GetCVarByName("r_dof_override_near_blurry")->GetPtr<float>();
+        ins->r_dof_override_near_crisp = ins->CS2Con->GetCVarByName("r_dof_override_near_crisp")->GetPtr<float>();
+        ins->r_dof_override_far_crisp = ins->CS2Con->GetCVarByName("r_dof_override_far_crisp")->GetPtr<float>();
+        ins->r_dof_override_far_blurry = ins->CS2Con->GetCVarByName("r_dof_override_far_blurry")->GetPtr<float>();
 
-        *this->CS2Con->GetCVarByName("cl_trueview_show_status")->GetPtr<int>() = 0;
-        *this->CS2Con->GetCVarByName("cl_radar_square_always")->GetPtr<bool>() = false;
-        *this->CS2Con->GetCVarByName("cl_radar_square_when_spectating")->GetPtr<bool>() = false;
-        *this->CS2Con->GetCVarByName("cl_demo_predict")->GetPtr<bool>() = false;
-        *this->CS2Con->GetCVarByName("cl_spec_show_bindings")->GetPtr<bool>() = false;
+        *ins->CS2Con->GetCVarByName("cl_trueview_show_status")->GetPtr<int>() = 0;
+        *ins->CS2Con->GetCVarByName("cl_radar_square_always")->GetPtr<bool>() = false;
+        *ins->CS2Con->GetCVarByName("cl_radar_square_when_spectating")->GetPtr<bool>() = false;
+        *ins->CS2Con->GetCVarByName("cl_demo_predict")->GetPtr<bool>() = false;
+        *ins->CS2Con->GetCVarByName("cl_spec_show_bindings")->GetPtr<bool>() = false;
 
-        this->UIRegister();
+        ins->UIRegister();
         });
 
     return true;

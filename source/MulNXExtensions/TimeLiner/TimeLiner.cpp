@@ -73,11 +73,11 @@ bool TimeLiner::Init() {
         .SubscribeAsync("TimeLine/Show/Toggle")
         ;
 
-    this->SubscribeSync("System/Init/End", [this](auto&&...) {
-        this->pActiveTimeAdapter = this->pTimeAdapter1;
+    this->SubscribeSync("System/Init/End", [](auto&&...) {
+        ins->pActiveTimeAdapter = ins->pTimeAdapter1;
         });
 
-    this->SendUIRoot(this->GetName(), [this](auto&&...) {return this->Menu();});
+    this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->Menu();});
     
     return true;
 }

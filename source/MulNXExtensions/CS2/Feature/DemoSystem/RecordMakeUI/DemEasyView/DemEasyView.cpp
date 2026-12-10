@@ -75,13 +75,13 @@ bool DemEasyView::Init() {
         .SubscribeAsyncEx<Steam64UID>("Demo/SetLocalSteam")
         ;
 
-    this->SendTask("Update", "DemoSys", [this]() {
-        this->Update();
+    this->SendTask("Update", "DemoSys", []() {
+        ins->Update();
         return true;
         });
 
-    this->UIRegisterCallback("UI.Demos", [this](auto&&...) {
-        this->Window();
+    this->UIRegisterCallback("UI.Demos", [](auto&&...) {
+        ins->Window();
         });
 
     return true;

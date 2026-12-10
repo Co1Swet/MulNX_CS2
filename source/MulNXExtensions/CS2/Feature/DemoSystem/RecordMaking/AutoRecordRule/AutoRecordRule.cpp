@@ -44,12 +44,12 @@ void AutoRecordRule::Window() {
 }
 
 bool AutoRecordRule::Init() {
-    this->UIRegisterCallback("UI.Demos", [this](auto&&...) {
-        this->Window();
+    this->UIRegisterCallback("UI.Demos", [](auto&&...) {
+        ins->Window();
         });
 
-    this->SendTask("Update", "DemoSys", [this]() {
-        this->Update();
+    this->SendTask("Update", "DemoSys", []() {
+        ins->Update();
         return true;
         });
 

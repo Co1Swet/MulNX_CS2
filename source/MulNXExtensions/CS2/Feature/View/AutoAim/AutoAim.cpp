@@ -14,7 +14,7 @@ void AutoAim::Menu() {
 bool AutoAim::Init() {
     this->pTargetPicker = this->FindModule<TargetPicker>();
 
-    this->UIRegisterCallback("UI.CameraSetting", [this](auto&&...) {this->Menu();});
+    this->UIRegisterCallback("UI.CameraSetting", [](auto&&...) {ins->Menu();});
 
     (*this)
         .SubscribeAsync<void>("AutoAim/Enable")

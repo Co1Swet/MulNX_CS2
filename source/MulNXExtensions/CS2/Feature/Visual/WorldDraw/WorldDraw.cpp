@@ -5,13 +5,13 @@ bool WorldDraw::Init() {
     this->pParticleManager = this->FindModule<ParticleManager>();
     this->pParticleSystemMgr = this->FindModule<ParticleSystemMgr>();
 
-    this->SubscribeSync("Hook/CSMainLoop", [this](auto&&...) {
-        this->OnFirst();
+    this->SubscribeSync("Hook/CSMainLoop", [](auto&&...) {
+        ins->OnFirst();
         try {
-            this->UpdateMyDraw();
+            ins->UpdateMyDraw();
         }
         catch (...) {
-            this->LogError("错误");
+            ins->LogError("错误");
         }
         
         });

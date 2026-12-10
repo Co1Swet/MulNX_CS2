@@ -9,47 +9,47 @@ bool RendCtrlCenter::Init() {
     this->pCloudController = this->FindModule<CloudController>();
     this->pCSReShadeController = this->FindModule<CSReShadeController>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/rendersystemdx11.dll", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/rendersystemdx11.dll", [](MulNX::Message& msg) {
         auto rendersystemdx11 = MulNX::Memory::DllModule(L"rendersystemdx11.dll");
         auto pCommit = (uint8_t*)rendersystemdx11.GetTextRegion()
             .FindRegion(CS2::Signatures::Render::Func_SoftwareCommandList_Commit).Data();
-        this->hkCommit = MulNX::Hook::Create(pCommit, [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnCommit(hk, ctx);
+        ins->hkCommit = MulNX::Hook::Create(pCommit, [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnCommit(hk, ctx);
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkCommit, "SoftwareCommandList::Commit");
+        ins->RegisterAttachHook(ins->hkCommit, "SoftwareCommandList::Commit");
         });
 
-    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [this](MulNX::Message& msg) {
-        this->pDrawSceneData = this->pSceneSystem->pDrawSceneData;
-        this->pDrawCurrentPrimitives = this->pSceneSystem->pDrawCurrentPrimitives;
+    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [](MulNX::Message& msg) {
+        ins->pDrawSceneData = ins->pSceneSystem->pDrawSceneData;
+        ins->pDrawCurrentPrimitives = ins->pSceneSystem->pDrawCurrentPrimitives;
 
-        this->hkDrawSceneData = MulNX::Hook::Create((uint8_t*)this->pDrawSceneData, [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnDrawSceneData(hk, ctx);
+        ins->hkDrawSceneData = MulNX::Hook::Create((uint8_t*)ins->pDrawSceneData, [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnDrawSceneData(hk, ctx);
             }, false, { .useXmm = false }) | value_or_throw;
-        this->RegisterAttachHook(this->hkDrawSceneData, "DrawSceneData");
+        ins->RegisterAttachHook(ins->hkDrawSceneData, "DrawSceneData");
 
-        this->hkInitDrawingData = MulNX::Hook::Create((uint8_t*)this->pSceneSystem->pInitDrawingData, [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnInitDrawingData(hk, ctx);
+        ins->hkInitDrawingData = MulNX::Hook::Create((uint8_t*)ins->pSceneSystem->pInitDrawingData, [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnInitDrawingData(hk, ctx);
             }, false, { .useXmm = false }) | value_or_throw;
-        this->RegisterAttachHook(this->hkInitDrawingData, "InitDrawingData");
-        this->pRawInitDrawingData = (SceneSystem::InitDrawingData_t)this->hkInitDrawingData->pMaybeRawFunc;
+        ins->RegisterAttachHook(ins->hkInitDrawingData, "InitDrawingData");
+        ins->pRawInitDrawingData = (SceneSystem::InitDrawingData_t)ins->hkInitDrawingData->pMaybeRawFunc;
 
-        auto t1 = this->CS2->scenesystem.GetTextRegion().FindRegion(
+        auto t1 = ins->CS2->scenesystem.GetTextRegion().FindRegion(
             CS2::Signatures::Render::Pos_Ret_SceneSystem_CreateRenderContextPtr1_With_Fmt_LayerClear)
             .Data();
-        this->hkPos_Ret_SceneSystem_CreateRenderContextPtr1_With_Fmt_LayerClear = MulNX::Hook::Create(t1, [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnCreateRenderContextPtr1_With_Fmt_LayerClear(hk, ctx);
+        ins->hkPos_Ret_SceneSystem_CreateRenderContextPtr1_With_Fmt_LayerClear = MulNX::Hook::Create(t1, [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnCreateRenderContextPtr1_With_Fmt_LayerClear(hk, ctx);
             }, true, { .useXmm = false }) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_Ret_SceneSystem_CreateRenderContextPtr1_With_Fmt_LayerClear,
+        ins->RegisterAttachHook(ins->hkPos_Ret_SceneSystem_CreateRenderContextPtr1_With_Fmt_LayerClear,
             "hkPos_Ret_SceneSystem_CreateRenderContextPtr1_With_Fmt_LayerClear");
 
-        auto t2 = this->CS2->scenesystem.GetTextRegion().FindRegion(
+        auto t2 = ins->CS2->scenesystem.GetTextRegion().FindRegion(
             CS2::Signatures::Render::Pos_Ret_SceneSystem_CreateRenderContextPtr2_With_UpdateBuffers)
             .Data();
-        this->hkPos_Ret_SceneSystem_CreateRenderContextPtr2_With_UpdateBuffers = MulNX::Hook::Create(t2, [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnCreateRenderContextPtr2_With_UpdateBuffers(hk, ctx);
+        ins->hkPos_Ret_SceneSystem_CreateRenderContextPtr2_With_UpdateBuffers = MulNX::Hook::Create(t2, [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnCreateRenderContextPtr2_With_UpdateBuffers(hk, ctx);
             }, true, { .useXmm = false }) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_Ret_SceneSystem_CreateRenderContextPtr2_With_UpdateBuffers,
+        ins->RegisterAttachHook(ins->hkPos_Ret_SceneSystem_CreateRenderContextPtr2_With_UpdateBuffers,
             "hkPos_Ret_SceneSystem_CreateRenderContextPtr2_With_UpdateBuffers");
         });
 

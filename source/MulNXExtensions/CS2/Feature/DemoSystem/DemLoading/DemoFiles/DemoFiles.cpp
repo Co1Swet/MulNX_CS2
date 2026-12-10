@@ -118,12 +118,12 @@ bool DemoFiles::Init() {
         .SubscribeAsync("Demo/Refresh")
         ;
 
-    this->UIRegisterCallback("UI.Demo.Main", [this](auto&&...) {
-        this->Menu();
+    this->UIRegisterCallback("UI.Demo.Main", [](auto&&...) {
+        ins->Menu();
         });
 
-    this->SendTask("Update", "DemoSys", [this]() {
-        this->Update();
+    this->SendTask("Update", "DemoSys", []() {
+        ins->Update();
         return true;
         });
 

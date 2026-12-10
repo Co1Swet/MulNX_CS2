@@ -4,19 +4,19 @@
 #include <Game/StaticWeapons/StaticWeapons.hpp>
 
 bool DamageRecorder::Init() {
-    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [](MulNX::Message& msg) {
         try {
-            this->HandleOnPlayerHurt(msg);
+            ins->HandleOnPlayerHurt(msg);
         }
         catch (const MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         });
 
-    this->SubscribeSync("Hook/Physics/Created", [this](auto&&...) {
-        std::unique_lock lock(this->smutex);
-        this->info.RoundDamageMap.clear();
-        this->LogInfo("伤害记录已清空");
+    this->SubscribeSync("Hook/Physics/Created", [](auto&&...) {
+        std::unique_lock lock(ins->smutex);
+        ins->info.RoundDamageMap.clear();
+        ins->LogInfo("伤害记录已清空");
         });
 
     return true;

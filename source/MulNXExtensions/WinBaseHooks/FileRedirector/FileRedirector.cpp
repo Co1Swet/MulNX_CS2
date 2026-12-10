@@ -2,16 +2,16 @@
 #include "FileListenMixin.hpp"
 
 bool FileRedirector::Init() {
-    this->hkCreateFileW = MulNX::Hook::Create((uint8_t*)&CreateFileW, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkCreateFileW = MulNX::Hook::Create((uint8_t*)&CreateFileW, [](MulNX::Hook* hk, RegContext* ctx) {
         LPCWSTR lpFileName = reinterpret_cast<LPCWSTR>(ctx->rcx);
         if (!lpFileName)return MulNX::Hook::Then::Continue;
 
         CreateFileWControl fc(lpFileName);
 
-        return this->OnCreateFileW(&fc, ctx);
+        return ins->OnCreateFileW(&fc, ctx);
         }) | value_or_throw;
 
-    this->hkGetFileAttributesExW = MulNX::Hook::Create((uint8_t*)&GetFileAttributesExW, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkGetFileAttributesExW = MulNX::Hook::Create((uint8_t*)&GetFileAttributesExW, [](MulNX::Hook* hk, RegContext* ctx) {
         LPCWSTR lpFileName = reinterpret_cast<LPCWSTR>(ctx->rcx);
         if (!lpFileName)return MulNX::Hook::Then::Continue;
 
@@ -23,22 +23,22 @@ bool FileRedirector::Init() {
             return ret;
             };
 
-        return this->OnGetFileAttributesExW(&ac, ctx);
+        return ins->OnGetFileAttributesExW(&ac, ctx);
         }) | value_or_throw;
 
-    this->hkCreateDirectoryW = MulNX::Hook::Create((uint8_t*)&CreateDirectoryW, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkCreateDirectoryW = MulNX::Hook::Create((uint8_t*)&CreateDirectoryW, [](MulNX::Hook* hk, RegContext* ctx) {
         LPCWSTR lpPathName = reinterpret_cast<LPCWSTR>(ctx->rcx);
         if (!lpPathName)return MulNX::Hook::Then::Continue;
 
         CreateDirectoryWControl pdc(lpPathName);
 
-        return this->OnCreateDirectoryW(&pdc, ctx);
+        return ins->OnCreateDirectoryW(&pdc, ctx);
         }) | value_or_throw;
 
-    this->SubscribeSync("System/Init/End", [this](auto&&...) {
-        this->RegisterAttachHook(this->hkCreateFileW, "CreateFileW");
-        this->RegisterAttachHook(this->hkGetFileAttributesExW, "GetFileAttributesExW");
-        this->RegisterAttachHook(this->hkCreateDirectoryW, "CreateDirectoryW");
+    this->SubscribeSync("System/Init/End", [](auto&&...) {
+        ins->RegisterAttachHook(ins->hkCreateFileW, "CreateFileW");
+        ins->RegisterAttachHook(ins->hkGetFileAttributesExW, "GetFileAttributesExW");
+        ins->RegisterAttachHook(ins->hkCreateDirectoryW, "CreateDirectoryW");
         });
 
     return true;

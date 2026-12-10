@@ -7,7 +7,7 @@ int main(int, char**) {
     try {
         // 创建核心
         [[maybe_unused]] auto coreOwner = MulNX::Core::Core::Create("CS2Injector");
-        auto& core = MulNX::Core::Core::Ins();
+        auto& core = *MulNX::Core::Core::ins;
         // 将模块句柄传递给核心，以便后续使用
         core.hMyOriginModule = GetModuleHandleW(NULL);
         // 注册所有模块

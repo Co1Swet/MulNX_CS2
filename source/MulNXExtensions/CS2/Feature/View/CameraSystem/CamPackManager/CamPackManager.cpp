@@ -2,30 +2,30 @@
 #include <nlohmann/json.hpp>
 
 bool CamPackManager::Init() {
-    this->SendUIRoot(this->GetName(), [this](auto&&...) {return this->UI();});
+    this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->UI();});
 
-    this->Path()->CreateKey("kCurrentPack", {}, [this](MulNX::PathManager* pathManager)->bool {
+    this->Path()->CreateKey("kCurrentPack", {}, [](MulNX::PathManager* pathManager)->bool {
         auto o = pathManager->PathGetFromKey("kCurrentPack");
         if (!o) {
-            this->LogError("无法从 kCurrentPack 解析到路径");
+            ins->LogError("无法从 kCurrentPack 解析到路径");
             return false;
         }
         auto dirCamPack = *o;
         if (fs::exists(dirCamPack)) {
-            this->LogSucc(std::format("成功设置运镜包路径为：{}", dirCamPack.string()));
+            ins->LogSucc(std::format("成功设置运镜包路径为：{}", dirCamPack.string()));
             return true;
         }
-        this->LogInfo(std::format("指定的运镜包文件夹不存在，正在创建路径：{}", dirCamPack.string()));
+        ins->LogInfo(std::format("指定的运镜包文件夹不存在，正在创建路径：{}", dirCamPack.string()));
         try {
             fs::create_directory(dirCamPack);
             fs::create_directory(dirCamPack / "Campaths");
             fs::create_directory(dirCamPack / "CamMacros");
         }
         catch (const std::exception& e) {
-            this->LogError(std::format("创建运镜包文件夹失败，错误信息：{}", e.what()));
+            ins->LogError(std::format("创建运镜包文件夹失败，错误信息：{}", e.what()));
             return false;
         }
-        this->LogSucc(std::format("成功创建运镜包文件夹：{}", dirCamPack.string()));
+        ins->LogSucc(std::format("成功创建运镜包文件夹：{}", dirCamPack.string()));
         return true;
         });
     this->Path()->KeyBindDynamic("kCurrentPack", "kCamPacks");
@@ -44,33 +44,33 @@ bool CamPackManager::Init() {
         .SubscribeAsync("Game/NewRound")
         ;
 
-    this->SubscribeSync("System/Init/End", [this](auto&&...) {
-        std::unique_lock lock(this->smutex);
-        auto o = this->Path()->PathGetFromKey("kCamPacks");
+    this->SubscribeSync("System/Init/End", [](auto&&...) {
+        std::unique_lock lock(ins->smutex);
+        auto o = ins->Path()->PathGetFromKey("kCamPacks");
         if (!o) {
-            this->LogError("无法从 kCurrentPack 解析到路径");
+            ins->LogError("无法从 kCurrentPack 解析到路径");
             return;
         }
         auto dirCamPacks = *o;
         auto res = fs::SubDirectoryNames(dirCamPacks);
         if (!res.has_value()) {
-            this->LogError(res.error().message());
+            ins->LogError(res.error().message());
             return;
         }
         auto camPackNames = *res;
         if (camPackNames.empty())return;
         for (const auto& camPackName : camPackNames) {
-            this->CamPackLoad(dirCamPacks / camPackName, camPackName);
+            ins->CamPackLoad(dirCamPacks / camPackName, camPackName);
         }
 
         auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamPack/Apply"_hash);
         rp->str1 = "default";
-        this->PublishAsync(std::move(msg));
+        ins->PublishAsync(std::move(msg));
         });
 
-    this->SubscribeSync("CamSync/SaveAll", [this](auto&&...) {
-        std::unique_lock lock(this->smutex);
-        this->CamPackSave();
+    this->SubscribeSync("CamSync/SaveAll", [](auto&&...) {
+        std::unique_lock lock(ins->smutex);
+        ins->CamPackSave();
         });
 
     return true;

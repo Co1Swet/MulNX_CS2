@@ -4,12 +4,12 @@
 #include <MulNX/Systems/Systems.hpp>
 
 MulNX::Core::Driver::Driver() {
-    this->bootstraps.push_back([this]() {
-        return this->BootstrapFramework();
+    this->bootstraps.push_back([]() {
+        return ins->BootstrapFramework();
         });
 
-    this->preInits.push_back([this]() {
-        this->LogSucc("驱动就绪");
+    this->preInits.push_back([]() {
+        ins->LogSucc("驱动就绪");
         return true;
         });
     this->postInits.clear();
@@ -25,10 +25,10 @@ bool MulNX::Core::Driver::BootstrapFramework() {
 }
 bool MulNX::Core::Driver::Init() {
     std::unique_lock lock(this->endMtx);
-    this->SubscribeSync("Driver/End/Notify", [this](auto&&...) {
-        std::unique_lock lock(this->endMtx);
-        this->endFlag = true;
-        this->cv.notify_one();
+    this->SubscribeSync("Driver/End/Notify", [](auto&&...) {
+        std::unique_lock lock(ins->endMtx);
+        ins->endFlag = true;
+        ins->cv.notify_one();
         });
     // 初始化模块管理器
     this->Core->ModuleManager().EntryInit();
@@ -50,7 +50,7 @@ bool MulNX::Core::Driver::Init() {
 }
 void MulNX::Core::Driver::WaitEnd() {
     std::unique_lock lock(this->endMtx);
-    this->cv.wait(lock, [this] { return this->endFlag; });
+    this->cv.wait(lock, [] { return ins->endFlag; });
     // 设置系统标志位
     this->FindModule<MulNX::GlobalVars>()->SystemReady.store(false, std::memory_order_release);
     // 通知所有模块，以清理资源，包括线程停止

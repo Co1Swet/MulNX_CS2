@@ -26,8 +26,8 @@ bool CS2HelperController::Init() {
         this->ffmpegsDll.push_back(std::move(dllName));
     }
 
-    this->UIRegisterCallback("CS2BootLoad", [this](auto&&...) {
-        MulNX::UI::Checkbox("当reshade被安装时，加载reshade", this->injectReshade);
+    this->UIRegisterCallback("CS2BootLoad", [](auto&&...) {
+        MulNX::UI::Checkbox("当reshade被安装时，加载reshade", ins->injectReshade);
         });
 
     return true;

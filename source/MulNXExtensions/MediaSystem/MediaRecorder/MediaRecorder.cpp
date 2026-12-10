@@ -59,17 +59,17 @@ bool MediaRecorder::Init() {
         .SubscribeAsync("Media/Record/Stop")
         ;
 
-    this->SendTask("Main", "AVEncoding", [this]() {
-        this->Main();
+    this->SendTask("Main", "AVEncoding", []() {
+        ins->Main();
         return true;
         });
 
-    this->UIRegisterBackground("捕获以上所有根触发的UI渲染", [this](auto&&...) {
-        return this->CaptureCallback();
+    this->UIRegisterBackground("捕获以上所有根触发的UI渲染", [](auto&&...) {
+        return ins->CaptureCallback();
         });
 
-    this->UIRegisterCallback("UI.MediaSys/Control", [this](auto&&...) {
-        this->Menu();
+    this->UIRegisterCallback("UI.MediaSys/Control", [](auto&&...) {
+        ins->Menu();
         });
 
     return true;

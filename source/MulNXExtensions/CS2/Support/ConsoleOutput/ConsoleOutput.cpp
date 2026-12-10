@@ -10,8 +10,8 @@ bool ConsoleOutput::Init() {
         .SubscribeAsync("Log/Error")
         ;
 
-    this->SendTask("ConsoleOutput", "MulNXMain", [this]() {
-        this->Update();
+    this->SendTask("ConsoleOutput", "MulNXMain", []() {
+        ins->Update();
         return true;
         });
     

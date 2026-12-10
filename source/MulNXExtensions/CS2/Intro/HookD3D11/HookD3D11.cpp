@@ -4,16 +4,16 @@
 bool HookD3D11::Init() {
     this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/rendersystemdx11.dll", [this](MulNX::Message& msg) {
-        this->rendersystemdx11 = MulNX::Memory::DllModule(L"rendersystemdx11.dll");
-        auto target = this->rendersystemdx11.GetTextRegion().FindRegion(CS2::Signatures::Render::Pos_Call_Present).Data();
+    this->SubscribeSync("Hook/LoadLibraryExW/rendersystemdx11.dll", [](MulNX::Message& msg) {
+        ins->rendersystemdx11 = MulNX::Memory::DllModule(L"rendersystemdx11.dll");
+        auto target = ins->rendersystemdx11.GetTextRegion().FindRegion(CS2::Signatures::Render::Pos_Call_Present).Data();
 
-        this->hkPosCallPresent = MulNX::Hook::Create(target, [this](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkPosCallPresent = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) {
             static std::atomic<int> i = 0;
             if (++i < 30)return MulNX::Hook::Then::Continue;
-            return this->D3D11Init(hk, ctx);
+            return ins->D3D11Init(hk, ctx);
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPosCallPresent, "PosCallPresent");
+        ins->RegisterAttachHook(ins->hkPosCallPresent, "PosCallPresent");
         });
 
     return true;
@@ -26,22 +26,22 @@ void HookD3D11::UpdateRenderXY(IDXGISwapChain* pSwapChain) {
     this->LogInfo(std::format("当前渲染分辨率：{} x {}", sd.BufferDesc.Width, sd.BufferDesc.Height));
 }
 void HookD3D11::HookD3D11DeviceAndContext() {
-    this->hkClearDepthStencilView = MulNX::Hook::Create((uint8_t*)IVClass::Assume(this->pGraphicsManager->pd3dContext)->GetVFuncPtr(53), [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkClearDepthStencilView = MulNX::Hook::Create((uint8_t*)IVClass::Assume(this->pGraphicsManager->pd3dContext)->GetVFuncPtr(53), [](MulNX::Hook* hk, RegContext* ctx) {
         MulNX::Message msg("Hook/ClearDepthStencilView"_hash);
         auto&& [pCtx, pDSV, clearFlags] = msg
             .Access<ID3D11DeviceContext*, ID3D11DepthStencilView*, UINT>();
         pCtx = (ID3D11DeviceContext*)ctx->rcx;
         pDSV = (ID3D11DepthStencilView*)ctx->rdx;
         clearFlags = *(UINT*)(&ctx->r8);
-        this->PublishSync(msg);
+        ins->PublishSync(msg);
         return MulNX::Hook::Then::Continue;
         }) | value_or_throw;
     this->RegisterAttachHook(this->hkClearDepthStencilView, "ClearDepthStencilView");
 }
 void HookD3D11::HookD3D11SwapChain(IDXGISwapChain* pSwapChain) {
     this->hkResizeBuffers = MulNX::Hook::Create(
-        (uint8_t*)IVClass::Assume(pSwapChain)->GetVFuncPtr(13), [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->HandleOnResizeBuffers(hk, ctx);
+        (uint8_t*)IVClass::Assume(pSwapChain)->GetVFuncPtr(13), [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->HandleOnResizeBuffers(hk, ctx);
         }) | value_or_throw;
     this->RegisterAttachHook(this->hkResizeBuffers, "ResizeBuffers");
 
@@ -72,7 +72,7 @@ void HookD3D11::HookD3D11SwapChain(IDXGISwapChain* pSwapChain) {
     this->PublishSync(msg);
 }
 MulNX::Hook::Then HookD3D11::D3D11Init(MulNX::Hook* hk, RegContext* ctx) {
-    hk->ResetCallback([this](MulNX::Hook* hk, RegContext* ctx) {return this->HandleOnPresent(hk, ctx);});
+    hk->ResetCallback([](MulNX::Hook* hk, RegContext* ctx) {return ins->HandleOnPresent(hk, ctx);});
 
     IDXGISwapChain* pSwapChain = std::bit_cast<IDXGISwapChain*>(ctx->rcx);
     this->HookD3D11SwapChain(pSwapChain);

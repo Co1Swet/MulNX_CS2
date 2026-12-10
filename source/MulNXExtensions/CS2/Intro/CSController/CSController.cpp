@@ -13,22 +13,22 @@ void CSController::Window() {
 
 bool CSController::Init() {
     (*this)
-        .SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {return this->OnClientLoad(msg);})
-        .SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [this](MulNX::Message& msg) {return this->OnEngine2Load(msg);})
-        .SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [this](MulNX::Message& msg) {return this->OnTier0Load(msg);})
-        .SubscribeSync("Hook/LoadLibraryExW/panorama.dll", [this](MulNX::Message& msg) {return this->OnPanoramaLoad(msg);})
+        .SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {return ins->OnClientLoad(msg);})
+        .SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](MulNX::Message& msg) {return ins->OnEngine2Load(msg);})
+        .SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [](MulNX::Message& msg) {return ins->OnTier0Load(msg);})
+        .SubscribeSync("Hook/LoadLibraryExW/panorama.dll", [](MulNX::Message& msg) {return ins->OnPanoramaLoad(msg);})
         ;
 
-    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [this](MulNX::Message& msg) {
-        this->scenesystem = MulNX::Memory::DllModule(L"scenesystem.dll");
+    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [](MulNX::Message& msg) {
+        ins->scenesystem = MulNX::Memory::DllModule(L"scenesystem.dll");
         });
 
-    this->SendTask("Update", "CSControl", [this]()->bool {
-        this->Update();
+    this->SendTask("Update", "CSControl", []()->bool {
+        ins->Update();
         return true;
         });
     
-    //this->SendUIRoot("RTEST", [this](auto&&...) {return this->Window();});
+    //this->SendUIRoot("RTEST", [](auto&&...) {return ins->Window();});
     
     return true;
 }
@@ -36,28 +36,28 @@ bool CSController::Init() {
 void CSController::OnClientLoad(MulNX::Message& msg) {
     this->client = CS2::Module::Client(L"client.dll");
     void* pClient = this->client.GetProcAddressT<void* (const char*, int*)>("CreateInterface")("Source2Client002", nullptr);
-    this->hkSource2Client002_Init = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pClient)->GetVFuncPtr(3), [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkSource2Client002_Init = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pClient)->GetVFuncPtr(3), [](MulNX::Hook* hk, RegContext* ctx) {
         using Source2Client002_Init_t = uint64_t(*)(void* pThis);
         ctx->rax = hk->CallMaybeAs<Source2Client002_Init_t>((void*)ctx->rcx);
-        this->PublishSync("Hook/Source2Client002::Inited"_hash);
-        this->hkSource2Client002_Init->Detach();
-        auto t = this->client.GetTextRegion().FindRegion(CS2::Signatures::Steam::GetSteamLocalPlayerUID).Data();
+        ins->PublishSync("Hook/Source2Client002::Inited"_hash);
+        ins->hkSource2Client002_Init->Detach();
+        auto t = ins->client.GetTextRegion().FindRegion(CS2::Signatures::Steam::GetSteamLocalPlayerUID).Data();
         auto msg = MulNX::Message("CS/LocalPlayerUID"_hash);
         auto&& [uid] = msg.Access<Steam64UID>();
         reinterpret_cast<uint64_t* (*)(uint64_t*)>(t)(&uid);
-        this->localSteamUID.store(uid, std::memory_order_seq_cst);
-        this->PublishAsync(std::move(msg));
+        ins->localSteamUID.store(uid, std::memory_order_seq_cst);
+        ins->PublishAsync(std::move(msg));
         return MulNX::Hook::Then::Return;
         }
     ) | value_or_throw;
     this->RegisterAttachHook(this->hkSource2Client002_Init, "Source2Client002::Init");
 
-    this->SendTask("Main", "CSControl", [this]()->bool {
+    this->SendTask("Main", "CSControl", []()->bool {
         try {// 获取CS2全局变量
-            this->CSGlobalVars = MulNX::MRead<CCSGlobalVars*>(this->client.GetBaseAddress() + cs2_dumper::offsets::client_dll::dwGlobalVars);
+            ins->CSGlobalVars = MulNX::MRead<CCSGlobalVars*>(ins->client.GetBaseAddress() + cs2_dumper::offsets::client_dll::dwGlobalVars);
         }
         catch (const MulNX::Exception& e) {
-            this->LogWarning(e);
+            ins->LogWarning(e);
         }
         return true;
         });
@@ -69,12 +69,12 @@ void CSController::OnEngine2Load(MulNX::Message& msg) {
     this->GetDemo = IVClass::Assume(this->Source2EngineToClient001)->GetVFunc<void* ()>(69);
 
     // for show speaker
-    this->hkSource2EngineToClient001_IsPlayingDemo = MulNX::Hook::Create((uint8_t*)IVClass::Assume(Source2EngineToClient001)->GetVFuncPtr(42), [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkSource2EngineToClient001_IsPlayingDemo = MulNX::Hook::Create((uint8_t*)IVClass::Assume(Source2EngineToClient001)->GetVFuncPtr(42), [](MulNX::Hook* hk, RegContext* ctx) {
         using Source2EngineToClient001_IsPlayingDemo_t = bool(*)(void*);
         *(bool*)(&ctx->rax) = reinterpret_cast<Source2EngineToClient001_IsPlayingDemo_t>(hk->pMaybeRawFunc)(reinterpret_cast<void*>(ctx->rcx));
-        // if (this->checkSource2EngineToClient001_IsPlayingDemo.Check(hk, ctx)) {
-        //     if (this->Source2EngineToClient001ForceReturn) {
-        //         *(bool*)(&ctx->rax) = this->Source2EngineToClient001ForceReturnValue;
+        // if (ins->checkSource2EngineToClient001_IsPlayingDemo.Check(hk, ctx)) {
+        //     if (ins->Source2EngineToClient001ForceReturn) {
+        //         *(bool*)(&ctx->rax) = ins->Source2EngineToClient001ForceReturnValue;
         //     }
         // }
         return MulNX::Hook::Then::Return;

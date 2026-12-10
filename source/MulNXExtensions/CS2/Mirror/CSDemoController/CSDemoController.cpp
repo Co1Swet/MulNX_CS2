@@ -2,19 +2,19 @@
 #include <Support/TimeController/TimeController.hpp>
 
 bool CSDemoController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        this->pGetCCSDemoController = (GetCCSDemoController_t)this->CS2->client.GetTextRegion()
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        ins->pGetCCSDemoController = (GetCCSDemoController_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Demo::Pos_Call_GetCCSDemoController).TryGetCallTarget();
-        if (!this->pGetCCSDemoController)MulNX::ErrorTerminate("找不到 pGetCCSDemoController");
+        if (!ins->pGetCCSDemoController)MulNX::ErrorTerminate("找不到 pGetCCSDemoController");
         });
 
-    this->SubscribeSync("Hook/CSMainLoop", [this](auto&&...) {
+    this->SubscribeSync("Hook/CSMainLoop", [](auto&&...) {
         try {
-            this->UpdateRound();
-            this->Update();
+            ins->UpdateRound();
+            ins->Update();
         }
         catch (const MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         });
 

@@ -21,50 +21,50 @@ bool WebSocketManager::Init() {
     // 初始化服务器
     this->server.init_asio();
 
-    this->server.set_open_handler([this](ConnectionHandle handle) {
-        this->connectionHandles.insert(handle);
+    this->server.set_open_handler([](ConnectionHandle handle) {
+        ins->connectionHandles.insert(handle);
         });
-    this->server.set_close_handler([this](ConnectionHandle handle) {
-        this->connectionHandles.erase(handle);
+    this->server.set_close_handler([](ConnectionHandle handle) {
+        ins->connectionHandles.erase(handle);
         });
     
     // 注册句柄
-    this->server.set_message_handler([this](websocketpp::connection_hdl hdl, Server::message_ptr netMsg) {
-        this->OnWebMsg(hdl, netMsg);
+    this->server.set_message_handler([](websocketpp::connection_hdl hdl, Server::message_ptr netMsg) {
+        ins->OnWebMsg(hdl, netMsg);
         });
     
-    this->SubscribeSync("System/Init/End", [this](auto&&...) {
-        auto* pMsgManager = this->FindModule<MulNX::MessageManager>();
+    this->SubscribeSync("System/Init/End", [](auto&&...) {
+        auto* pMsgManager = ins->FindModule<MulNX::MessageManager>();
         for (auto& [type, meta] : pMsgManager->GetMsgInfo()) {
             if (!meta.isAsync)continue;
             if (!meta.makingHandler)continue;
-            this->trans[type] = meta.makingHandler;
+            ins->trans[type] = meta.makingHandler;
         }
 
-        this->SendTask("Update", "MulNXMain", [this]() {
-            this->Update();
+        ins->SendTask("Update", "MulNXMain", []() {
+            ins->Update();
             return true;
             });
 
-        this->SendTask("server::run", "Web", [this]() {
+        ins->SendTask("server::run", "Web", []() {
             try {
-                if (!this->pGlobalVars->SystemReady.load()) {
+                if (!ins->pGlobalVars->SystemReady.load()) {
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));
                     return true;
                 }
                 // 这里还是监听本机吧，高级用户自己改代码
-                this->server.listen("127.0.0.1", std::to_string(this->port));
-                this->server.start_accept();
-                this->LogSucc(std::format("即将监听端口：{}", this->port));
+                ins->server.listen("127.0.0.1", std::to_string(ins->port));
+                ins->server.start_accept();
+                ins->LogSucc(std::format("即将监听端口：{}", ins->port));
                 // 阻塞调用
-                this->serverRunning = true;
-                this->server.run();
+                ins->serverRunning = true;
+                ins->server.run();
             }
             catch (const std::exception& e) {
-                this->LogError(std::format("网络功能启动失败！报错：{}", e.what()));
+                ins->LogError(std::format("网络功能启动失败！报错：{}", e.what()));
             }
-            this->serverRunning = false;
-            this->LogWarning("网络功能已停止运行！");
+            ins->serverRunning = false;
+            ins->LogWarning("网络功能已停止运行！");
             return false;
             });
         });
@@ -122,14 +122,14 @@ void WebSocketManager::OnWebMsg(websocketpp::connection_hdl hdl, Server::message
 void WebSocketManager::PostWebMsg(std::string& msg) {
     if(!this->serverRunning.load())return;
     auto& ios = this->server.get_io_service();
-    ios.post([this, msg]()mutable {
+    ios.post([msg]()mutable {
         // 遍历所有连接并发送
-        for (auto hdl : connectionHandles) {
+        for (auto hdl : ins->connectionHandles) {
             try {
-                this->server.send(hdl, msg, websocketpp::frame::opcode::text);
+                ins->server.send(hdl, msg, websocketpp::frame::opcode::text);
             }
             catch (const websocketpp::exception& e) {
-                this->LogError("网络消息发送失败！内容：" + msg);
+                ins->LogError("网络消息发送失败！内容：" + msg);
             }
         }});
 }

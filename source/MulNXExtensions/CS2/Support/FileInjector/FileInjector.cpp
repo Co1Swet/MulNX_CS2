@@ -4,18 +4,18 @@
 bool FileInjector::Init() {
     this->pVFileSystem = this->FindModule<VFileSystem>();
 
-    this->SubscribeSync("Hook/Source2Client002::Inited", [this](auto&&...) {
-        auto root = this->Path()->GetRoot();
+    this->SubscribeSync("Hook/Source2Client002::Inited", [](auto&&...) {
+        auto root = ins->Path()->GetRoot();
         const auto cs2 = root / "cs2";
 
-        this->pVFileSystem->AddSearchPath(cs2.string().c_str(), "GAME");
+        ins->pVFileSystem->AddSearchPath(cs2.string().c_str(), "GAME");
 
         // 扫描 cs2/materials 下的所有 .vmat_c
         const auto materialRoot = cs2 / "materials";
         std::error_code ec;
 
         if (!fs::exists(materialRoot, ec) || ec) {
-            this->LogError(std::format("材质目录不存在: {}", materialRoot.string()));
+            ins->LogError(std::format("材质目录不存在: {}", materialRoot.string()));
             return;
         }
 
@@ -35,12 +35,12 @@ bool FileInjector::Init() {
             auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>(
                 "Sky/materials/ReportNew"_hash);
             rp->str1 = "materials/" + rel.generic_string();
-            this->PublishAsync(std::move(msg));
+            ins->PublishAsync(std::move(msg));
 
             ++count;
         }
 
-        this->LogSucc(std::format("材质扫描完成，共找到 {} 个 .vmat_c", count));
+        ins->LogSucc(std::format("材质扫描完成，共找到 {} 个 .vmat_c", count));
         });
 
     return true;

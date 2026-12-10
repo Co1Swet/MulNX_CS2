@@ -1,10 +1,10 @@
 #include "SpatialProbeService.hpp"
 
 bool SpatialProbeService::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        auto t = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::World::Pos_LeaCCamPathfindNodeNetwork);
-        this->pCCamPathfindNodeNetwork = reinterpret_cast<CCamPathfindNodeNetwork*>(t.TryGetLeaTarget());
-        this->pBuildCameraPathPointSet = (BuildCameraPathPointSet_t)this->CS2->client.GetTextRegion()
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        auto t = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::World::Pos_LeaCCamPathfindNodeNetwork);
+        ins->pCCamPathfindNodeNetwork = reinterpret_cast<CCamPathfindNodeNetwork*>(t.TryGetLeaTarget());
+        ins->pBuildCameraPathPointSet = (BuildCameraPathPointSet_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::World::Func_BuildCameraPathPointSet).Data();
         });
 

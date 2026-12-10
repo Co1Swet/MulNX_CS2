@@ -5,16 +5,16 @@ bool BufferCopier::Init() {
     this->pVCD3D11Manager = this->FindModule<VCD3D11Manager>();
     this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
 
-    this->SubscribeSync("MediaSync/PresentCallback", [this](MulNX::Message& msg) {
-        this->CopyTexture();
+    this->SubscribeSync("MediaSync/PresentCallback", [](MulNX::Message& msg) {
+        ins->CopyTexture();
         });
 
-    this->SubscribeSync("MediaSync/SetOn", [this](MulNX::Message& msg) {
-        this->shouldCopy.store(true);
+    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
+        ins->shouldCopy.store(true);
         });
 
-    this->SubscribeSync("MediaSync/SetOff", [this](MulNX::Message& msg) {
-        this->shouldCopy.store(false);
+    this->SubscribeSync("MediaSync/SetOff", [](MulNX::Message& msg) {
+        ins->shouldCopy.store(false);
         });
 
     return true;

@@ -16,9 +16,9 @@ bool CamPlayScheduler::Init() {
         .SubscribeAsync<void>("CamPlay/Override/Disable")
         ;
 
-    this->SubscribeSync("System/Init/End", [this](auto&&...) {
-        this->UIRegisterBackground("DrawPlayCamera", [this](auto&&...) {
-            this->DrawPlayCamera();
+    this->SubscribeSync("System/Init/End", [](auto&&...) {
+        ins->UIRegisterBackground("DrawPlayCamera", [](auto&&...) {
+            ins->DrawPlayCamera();
             });
         });
 

@@ -3,7 +3,7 @@
 bool RendCtrlAPI::Init() {
     this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
 
-    this->SubscribeSync("GraphicsSync/ID3D11Device/Ready", [this](MulNX::Message& msg) {
+    this->SubscribeSync("GraphicsSync/ID3D11Device/Ready", [](MulNX::Message& msg) {
         auto&& [pDevice] = msg.Access<ID3D11Device*>();
 
         // 创建 no-draw BlendState
@@ -12,7 +12,7 @@ bool RendCtrlAPI::Init() {
         blendDesc.IndependentBlendEnable = FALSE;
         blendDesc.RenderTarget[0].BlendEnable = FALSE;
         blendDesc.RenderTarget[0].RenderTargetWriteMask = 0; // 不写任何通道
-        pDevice->CreateBlendState(&blendDesc, &this->RT_pBSNoDraw);
+        pDevice->CreateBlendState(&blendDesc, &ins->RT_pBSNoDraw);
 
         // 创建 no-draw DepthStencilState
         D3D11_DEPTH_STENCIL_DESC dsDesc = {};
@@ -20,25 +20,25 @@ bool RendCtrlAPI::Init() {
         dsDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
         dsDesc.DepthFunc = D3D11_COMPARISON_ALWAYS;
         dsDesc.StencilEnable = FALSE;
-        pDevice->CreateDepthStencilState(&dsDesc, &this->RT_pDSSNoDrawDepth);
+        pDevice->CreateDepthStencilState(&dsDesc, &ins->RT_pDSSNoDrawDepth);
         });
 
-    this->SubscribeSync("GraphicsSync/ID3D11DeviceContext/Ready", [this](MulNX::Message& msg) {
+    this->SubscribeSync("GraphicsSync/ID3D11DeviceContext/Ready", [](MulNX::Message& msg) {
         auto&& [pContext] = msg.Access<ID3D11DeviceContext*>();
 
-        this->hkOMSetBlendState = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(35),
-            [this](MulNX::Hook* hk, RegContext* ctx) {
-                return this->RT_OnOMSetBlendState(hk, ctx);
+        ins->hkOMSetBlendState = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(35),
+            [](MulNX::Hook* hk, RegContext* ctx) {
+                return ins->RT_OnOMSetBlendState(hk, ctx);
             }, false, { .useXmm = false }) | value_or_throw;
-        this->RegisterAttachHook(this->hkOMSetBlendState, "OMSetBlendState");
-        this->pRawOMSetBlendState = (OMSetBlendState_t)this->hkOMSetBlendState->pMaybeRawFunc;
+        ins->RegisterAttachHook(ins->hkOMSetBlendState, "OMSetBlendState");
+        ins->pRawOMSetBlendState = (OMSetBlendState_t)ins->hkOMSetBlendState->pMaybeRawFunc;
 
-        this->hkOMSetDepthStencilState = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(36),
-            [this](MulNX::Hook* hk, RegContext* ctx) {
-                return this->RT_OnOMSetDepthStencilState(hk, ctx);
+        ins->hkOMSetDepthStencilState = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(36),
+            [](MulNX::Hook* hk, RegContext* ctx) {
+                return ins->RT_OnOMSetDepthStencilState(hk, ctx);
             }, false, { .useXmm = false }) | value_or_throw;
-        this->RegisterAttachHook(this->hkOMSetDepthStencilState, "OMSetDepthStencilState");
-        this->pRawOMSetDepthStencilState = (OMSetDepthStencilState_t)this->hkOMSetDepthStencilState->pMaybeRawFunc;
+        ins->RegisterAttachHook(ins->hkOMSetDepthStencilState, "OMSetDepthStencilState");
+        ins->pRawOMSetDepthStencilState = (OMSetDepthStencilState_t)ins->hkOMSetDepthStencilState->pMaybeRawFunc;
         });
 
     return true;

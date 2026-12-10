@@ -66,17 +66,17 @@ bool SkyController::Init() {
     this->pResourceSystem = this->FindModule<ResourceSystem>();
     this->pMaterialSystem = this->FindModule<MaterialSystem>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto posCallForce = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sky::Pos_C_EnvSky_VF10_Call_ForceUpdateSkybox).Data();
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        auto posCallForce = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sky::Pos_C_EnvSky_VF10_Call_ForceUpdateSkybox).Data();
         auto leaAddr = posCallForce + 2;
         int32_t disp = *reinterpret_cast<int32_t*>(leaAddr + 3);
         auto targetAddr = leaAddr + 7 + disp;
 
-        this->hkForceUpdateSkybox = MulNX::Hook::Create(targetAddr, [this](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkForceUpdateSkybox = MulNX::Hook::Create(targetAddr, [](MulNX::Hook* hk, RegContext* ctx) {
             auto pEnvSky = (CS2::C_EnvSky*)ctx->rcx;
-            return this->HandleForceUpdateSkybox(pEnvSky);
+            return ins->HandleForceUpdateSkybox(pEnvSky);
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkForceUpdateSkybox, "ForceUpdateSkybox");
+        ins->RegisterAttachHook(ins->hkForceUpdateSkybox, "ForceUpdateSkybox");
         });
 
     auto dir = this->PathGet("Game");
@@ -105,14 +105,14 @@ bool SkyController::Init() {
         .SubscribeAsync("Sky/materials/ReportNew")
         ;
 
-    this->CS2Con->RegisterCmd("MulNX/Sky/UpdateOnMainThread", [this](auto&&...) {
-        this->HandleOnCmd();
+    this->CS2Con->RegisterCmd("MulNX/Sky/UpdateOnMainThread", [](auto&&...) {
+        ins->HandleOnCmd();
         });
 
-    this->UIRegisterCallback("UI.3DVision", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {return ins->Menu();});
 
-    this->SendTask("Update", "CSControl", [this]() {
-        this->Update();
+    this->SendTask("Update", "CSControl", []() {
+        ins->Update();
         return true;
         });
 

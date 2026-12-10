@@ -26,8 +26,8 @@ bool DemoAnalyzer::Init() {
         .SubscribeAsyncEx<void>("Demo/Analyze")
         ;
 
-    this->SendTask("Update", "DemoSys", [this]() {
-        this->Update();
+    this->SendTask("Update", "DemoSys", []() {
+        ins->Update();
         return true;
         });
 

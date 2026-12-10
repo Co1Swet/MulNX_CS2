@@ -7,28 +7,28 @@ void RewardFix::Menu() {
 }
 
 bool RewardFix::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        CS2::C_EconItemView::pGetFromItemID = (CS2::C_EconItemView::GetFromItemID_t)this->CS2->client.GetTextRegion()
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        CS2::C_EconItemView::pGetFromItemID = (CS2::C_EconItemView::GetFromItemID_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CEconItemView::GetEconItemViewFromItemID).Data();
-        CS2::C_EconItemView::pGetVData = (CS2::C_EconItemView::GetVData_t)this->CS2->client.GetTextRegion()
+        CS2::C_EconItemView::pGetVData = (CS2::C_EconItemView::GetVData_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CEconItemView::GetVData).Data();
-        this->pFunc_EmitChatMsgParams = (Func_EmitChatMsgParams_t)this->CS2->client.GetTextRegion()
+        ins->pFunc_EmitChatMsgParams = (Func_EmitChatMsgParams_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::Chat::Func_EmitChatMsgParams).Data();
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [](MulNX::Message& msg) {
         try {
-            if (!this->enable.load(std::memory_order_acquire))return;
+            if (!ins->enable.load(std::memory_order_acquire))return;
             auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
-            return this->OnPlayerDeath(pEvent);
+            return ins->OnPlayerDeath(pEvent);
         }
         catch (const MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         });
 
-    this->UIRegisterCallback("UI.HUDChat", [this](auto&&...) {
-        this->Menu();
+    this->UIRegisterCallback("UI.HUDChat", [](auto&&...) {
+        ins->Menu();
         });
 
     return true;

@@ -28,12 +28,12 @@ bool MapState::Init() {
         .SubscribeAsync("MapRemap/Set")
         ;
 
-    this->UIRegisterCallback("UI.3DVision", [this](auto&&...) {
-        this->Menu();
+    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {
+        ins->Menu();
         });
 
-    this->SendTask("Update", "CSControl", [this] {
-        this->Update();
+    this->SendTask("Update", "CSControl", [] {
+        ins->Update();
         return true;
         });
 

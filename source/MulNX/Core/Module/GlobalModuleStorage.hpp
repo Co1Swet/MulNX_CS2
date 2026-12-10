@@ -1,9 +1,7 @@
 #pragma once
 #include "IModule.hpp"
-#include <cstddef>
 #include <exception>
 #include <memory>
-#include <new>
 #include <utility>
 
 namespace MulNX {
@@ -28,9 +26,7 @@ namespace MulNX {
             Storage() noexcept {}
             ~Storage() {}
         };
-
         inline static Storage storage{};
-
         static void Destroy(IModule* module) noexcept {
             static_cast<T*>(module)->~T();
         }
@@ -38,14 +34,13 @@ namespace MulNX {
     public:
         template<typename... Args>
         static GlobalModuleOwner StartLifetime(Args&&... args) {
-
             ::new (static_cast<void*>(&storage.object)) T(std::forward<Args>(args)...);
             return GlobalModuleOwner(
                 std::addressof(storage.object),
                 GlobalModuleDeleter{ &Destroy });
         }
 
-        static T& Ins() noexcept {
+        static T& ins() noexcept {
             return storage.object;
         }
     };
@@ -53,13 +48,22 @@ namespace MulNX {
     template<typename T>
     class GlobalModuleStorage {
     public:
+        class Accessor final {
+        public:
+            constexpr T* operator->() const noexcept {
+                return std::addressof(GlobalModuleStorageImpl<T>::ins());
+            }
+            constexpr T& operator*() const noexcept {
+                return GlobalModuleStorageImpl<T>::ins();
+            }
+            constexpr operator T&() const noexcept {
+                return GlobalModuleStorageImpl<T>::ins();
+            }
+        };
+
         template<typename... Args>
         static GlobalModuleOwner StartLifetime(Args&&... args) {
             return GlobalModuleStorageImpl<T>::StartLifetime(std::forward<Args>(args)...);
-        }
-
-        static T& Ins() noexcept {
-            return GlobalModuleStorageImpl<T>::Ins();
         }
     };
 }

@@ -57,15 +57,15 @@ bool MulNX::TaskSystem::Init() {
 
     this->pMessageManager = this->FindModule<MessageManager>();
 
-    this->ImCreateTask("Update", "MulNXMain", [this]() {
-        this->Update();
+    this->ImCreateTask("Update", "MulNXMain", []() {
+        ins->Update();
         return true;
         });
 
-    this->ImCreateTask("CreateFor->MessageManager::HandleDispatch", "Messaging", [this]() {
-        this->pMessageManager->dispatchEnable.store(true, std::memory_order_release);
-        if (this->pMessageManager->HandleDispatch())return true;
-        this->pMessageManager->LogWarning("消息派发终止！");
+    this->ImCreateTask("CreateFor->MessageManager::HandleDispatch", "Messaging", []() {
+        ins->pMessageManager->dispatchEnable.store(true, std::memory_order_release);
+        if (ins->pMessageManager->HandleDispatch())return true;
+        ins->pMessageManager->LogWarning("消息派发终止！");
         return false;
         });
 

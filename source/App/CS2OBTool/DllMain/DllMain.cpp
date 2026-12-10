@@ -16,7 +16,7 @@ void StartImpl(HMODULE& hModule) {
 
     hModule = GetModuleHandleW(L"CS2OBTool.dll");
     [[maybe_unused]] auto coreOwner = MulNX::Core::Core::Create("CS2OBTool");
-    auto& core = MulNX::Core::Core::Ins();
+    auto& core = *MulNX::Core::Core::ins;
     core.hMyOriginModule = hModule;
     core.ModuleManager()
         .CreateSystemModules()

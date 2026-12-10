@@ -2,17 +2,17 @@
 
 bool MulNX::GraphicsManager::Init() {
 
-    this->SubscribeSync("Hook/Present", [this](auto&&...) {
-        if (this->refBackBufferView) return;
+    this->SubscribeSync("Hook/Present", [](auto&&...) {
+        if (ins->refBackBufferView) return;
         ComPtr<ID3D11Texture2D> buf = nullptr;
-        this->pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&buf);
+        ins->pSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&buf);
         if (!buf) return;
-        this->pd3dDevice->CreateRenderTargetView(
-            buf.Get(), nullptr, this->refBackBufferView.GetAddressOf());
+        ins->pd3dDevice->CreateRenderTargetView(
+            buf.Get(), nullptr, ins->refBackBufferView.GetAddressOf());
         });
 
-    this->SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [this](auto&&...) {
-        this->refBackBufferView = nullptr;
+    this->SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [](auto&&...) {
+        ins->refBackBufferView = nullptr;
         });
 
     return true;

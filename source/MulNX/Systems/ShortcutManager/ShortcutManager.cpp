@@ -29,8 +29,8 @@ bool MulNX::ShortcutManager::Init() {
         this->binds.push_back(std::move(bind));
     }
 
-    this->SendTask("Check", "MulNXMain", [this]() {
-        this->Check();
+    this->SendTask("Check", "MulNXMain", []() {
+        ins->Check();
         return true;
         });
 

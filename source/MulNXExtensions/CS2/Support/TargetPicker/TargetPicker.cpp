@@ -4,8 +4,8 @@ bool TargetPicker::Init() {
     (*this)
         .SubscribeAsync("TargetPick/Check/SpecM4");
 
-    this->SendTask("Main", "CSControl", [this]() {
-        this->Main();
+    this->SendTask("Main", "CSControl", []() {
+        ins->Main();
         return true;
         });
 

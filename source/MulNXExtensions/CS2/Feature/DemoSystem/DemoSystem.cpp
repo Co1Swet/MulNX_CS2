@@ -16,20 +16,20 @@ bool DemoSystem::Init() {
         .SubscribeAsync("Demo/SetOperating")
         ;
 
-    this->UIRegisterCallback("UI.Advanced", [this](auto&&...) {
-        MulNX::UI::Checkbox("Demo系统", this->showWindow);
+    this->UIRegisterCallback("UI.Advanced", [](auto&&...) {
+        MulNX::UI::Checkbox("Demo系统", ins->showWindow);
         });
 
-    this->SendUIRoot(this->GetName(), [this](auto uico, auto&&...) {
-        return this->Window(uico);
+    this->SendUIRoot(this->GetName(), [](auto uico, auto&&...) {
+        return ins->Window(uico);
         });
 
-    this->SendTask("Update", "DemoSys", [this]() {
-        this->Update();
+    this->SendTask("Update", "DemoSys", []() {
+        ins->Update();
         return true;
         });
 
-    this->Path()->CreateKey("kGAMEDEMOS", "csgo", [this](auto* pm) {
+    this->Path()->CreateKey("kGAMEDEMOS", "csgo", [](auto* pm) {
         return true;
         });
     this->Path()->KeyBindStatic("kGAMEDEMOS", this->CS2Paths->root / "game");

@@ -7,35 +7,35 @@ void HookSpotVisible::Menu() {
 }
 
 bool HookSpotVisible::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
         // 修改绘制状态
-        auto tPos_Spot_CmpToSetShow = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_CmpToSetShow).Data();
-        this->hkPos_Spot_CmpToSetShow = MulNX::Hook::Create(tPos_Spot_CmpToSetShow, [this](MulNX::Hook* hk, RegContext* ctx) {
-            if (!this->forceTeammateDraw.load(std::memory_order_acquire))return MulNX::Hook::Then::Continue;
+        auto tPos_Spot_CmpToSetShow = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_CmpToSetShow).Data();
+        ins->hkPos_Spot_CmpToSetShow = MulNX::Hook::Create(tPos_Spot_CmpToSetShow, [](MulNX::Hook* hk, RegContext* ctx) {
+            if (!ins->forceTeammateDraw.load(std::memory_order_acquire))return MulNX::Hook::Then::Continue;
             auto pPawn = (CS2::C_CSPlayerPawn*)ctx->r15;
             try {
-                auto pOBing = this->CS2Entitys->TryGetObservingPawn();
+                auto pOBing = ins->CS2Entitys->TryGetObservingPawn();
                 if (!pOBing)return MulNX::Hook::Then::Continue;
                 auto teamOBing = MulNX::MRead(pOBing->m_iTeamNum());
                 auto team = MulNX::MRead(pPawn->m_iTeamNum());
                 if (teamOBing == team)return MulNX::Hook::Then::JmpUserSettedTarget;
             }
             catch (MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return MulNX::Hook::Then::Continue;
             }, true, { .userJmpTarget = (uintptr_t)(tPos_Spot_CmpToSetShow + 10) }) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_Spot_CmpToSetShow, "Pos_Spot_CmpToSetShow where r15 is C_CSPlayerPawn*");
+        ins->RegisterAttachHook(ins->hkPos_Spot_CmpToSetShow, "Pos_Spot_CmpToSetShow where r15 is C_CSPlayerPawn*");
         // 修改全局可见性
-        auto tPos_SetAllVisible = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_SetAllVisible).Data();
-        this->hkPos_SetAllVisible = MulNX::Hook::Create(tPos_SetAllVisible, [this](MulNX::Hook* hk, RegContext* ctx) {
-            if (this->noAllVisible.load(std::memory_order_acquire))return MulNX::Hook::Then::SkipAllAndContinue;
+        auto tPos_SetAllVisible = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_SetAllVisible).Data();
+        ins->hkPos_SetAllVisible = MulNX::Hook::Create(tPos_SetAllVisible, [](MulNX::Hook* hk, RegContext* ctx) {
+            if (ins->noAllVisible.load(std::memory_order_acquire))return MulNX::Hook::Then::SkipAllAndContinue;
             return MulNX::Hook::Then::Continue;
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_SetAllVisible, "Pos_SetAllVisible");
+        ins->RegisterAttachHook(ins->hkPos_SetAllVisible, "Pos_SetAllVisible");
         });
 
-    this->UIRegisterCallback("UI.HUDRadar", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.HUDRadar", [](auto&&...) {return ins->Menu();});
 
     return true;
 }

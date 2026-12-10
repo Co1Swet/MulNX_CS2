@@ -1,10 +1,10 @@
 #include "CCStrike15ItemSystem.hpp"
 
 bool CCStrike15ItemSystem::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        this->pGetInner = (GetInner_t)this->CS2->client.GetTextRegion()
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        ins->pGetInner = (GetInner_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CCStrike15ItemSystem::GetInner).Data();
-        this->pFindPaintDefByIndex = (FindPaintDefByIndex_t)this->CS2->client.GetTextRegion()
+        ins->pFindPaintDefByIndex = (FindPaintDefByIndex_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CCStrike15ItemSystem::FindPaintDefByIndex).Data();
         });
 

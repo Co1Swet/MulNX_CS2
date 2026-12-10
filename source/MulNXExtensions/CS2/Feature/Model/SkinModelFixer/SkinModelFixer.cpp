@@ -4,46 +4,46 @@
 bool SkinModelFixer::Init() {
     this->pCCStrike15ItemSystem = this->FindModule<CCStrike15ItemSystem>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        this->pGetPaintKit = this->FindModule<SkinController>()->pGetPaintKit;
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        ins->pGetPaintKit = ins->FindModule<SkinController>()->pGetPaintKit;
 
-        this->pUpdateMeshGroupMask = (UpdateMeshGroupMask_t)this->CS2->client.GetTextRegion()
+        ins->pUpdateMeshGroupMask = (UpdateMeshGroupMask_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CSkeletonInstance::UpdateMeshGroupMask).Data();
-        this->hkUpdateMeshGroupMask = MulNX::Hook::Create((uint8_t*)this->pUpdateMeshGroupMask, [this](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkUpdateMeshGroupMask = MulNX::Hook::Create((uint8_t*)ins->pUpdateMeshGroupMask, [](MulNX::Hook* hk, RegContext* ctx) {
             try {
-                return this->OnUpdateMeshGroupMask(hk, ctx);
+                return ins->OnUpdateMeshGroupMask(hk, ctx);
             }
             catch (const MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return MulNX::Hook::Then::Continue;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkUpdateMeshGroupMask, "UpdateMeshGroupMask");
+        ins->RegisterAttachHook(ins->hkUpdateMeshGroupMask, "UpdateMeshGroupMask");
 
-        auto tNetUpdateMeshGroupMask = this->CS2->client.GetTextRegion()
+        auto tNetUpdateMeshGroupMask = ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CSkeletonInstance::CModelState::NetUpdateMeshGroupMask).Data();
-        this->hkNetUpdateMeshGroupMask = MulNX::Hook::Create(tNetUpdateMeshGroupMask, [this](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkNetUpdateMeshGroupMask = MulNX::Hook::Create(tNetUpdateMeshGroupMask, [](MulNX::Hook* hk, RegContext* ctx) {
             try {
-                return this->OnNetUpdateMeshGroupMask(hk, ctx);
+                return ins->OnNetUpdateMeshGroupMask(hk, ctx);
             }
             catch (const MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return MulNX::Hook::Then::Continue;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkNetUpdateMeshGroupMask, "NetUpdateMeshGroupMask");
+        ins->RegisterAttachHook(ins->hkNetUpdateMeshGroupMask, "NetUpdateMeshGroupMask");
 
-        auto tRegenerateWeaponSkins = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Econ::RegenerateWeaponSkins).Data();
-        this->hkRegenerateWeaponSkins = MulNX::Hook::Create(tRegenerateWeaponSkins, [this](MulNX::Hook* hk, RegContext* ctx) {
+        auto tRegenerateWeaponSkins = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Econ::RegenerateWeaponSkins).Data();
+        ins->hkRegenerateWeaponSkins = MulNX::Hook::Create(tRegenerateWeaponSkins, [](MulNX::Hook* hk, RegContext* ctx) {
             try {
-                return this->OnRegenerateWeaponSkins(hk, ctx);
+                return ins->OnRegenerateWeaponSkins(hk, ctx);
             }
             catch (const MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return MulNX::Hook::Then::Continue;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkRegenerateWeaponSkins, "RegenerateWeaponSkins");
+        ins->RegisterAttachHook(ins->hkRegenerateWeaponSkins, "RegenerateWeaponSkins");
         });
 
     return true;

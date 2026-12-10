@@ -60,7 +60,7 @@ void ViewSmoother::Menu() {
 }
 
 bool ViewSmoother::Init() {
-    this->UIRegisterCallback("UI.CameraSetting", [this](auto&&...) {this->Menu();});
+    this->UIRegisterCallback("UI.CameraSetting", [](auto&&...) {ins->Menu();});
 
     return true;
 }

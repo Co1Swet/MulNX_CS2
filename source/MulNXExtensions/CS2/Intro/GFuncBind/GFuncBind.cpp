@@ -3,15 +3,15 @@
 #include <Game/Consoles.hpp>
 
 bool GFuncBind::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [this](MulNX::Message& msg) {
-        this->pTier0 = &this->CS2->tier0;
-        this->HandleOnTier0Load();
+    this->SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [](MulNX::Message& msg) {
+        ins->pTier0 = &ins->CS2->tier0;
+        ins->HandleOnTier0Load();
         });
 
-    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [this](auto&&...) {
-        CS2::CUtlString::pAssign = (CS2::CUtlString::Assign_t)this->CS2->engine2.GetTextRegion()
+    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](auto&&...) {
+        CS2::CUtlString::pAssign = (CS2::CUtlString::Assign_t)ins->CS2->engine2.GetTextRegion()
             .FindRegion(CS2::Signatures::Utils::CUtlString_Assign).Data();
-        CS2::Memory::pFree = (CS2::Memory::Free_t)this->CS2->engine2.GetTextRegion()
+        CS2::Memory::pFree = (CS2::Memory::Free_t)ins->CS2->engine2.GetTextRegion()
             .FindRegion(CS2::Signatures::Memory::engine2_Free).Data();
         });
 

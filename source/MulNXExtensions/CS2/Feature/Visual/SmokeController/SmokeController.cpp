@@ -67,16 +67,16 @@ void SmokeController::HubTeam(MulNX::Message* umsg) {
 }
 
 bool SmokeController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto target = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Projectile::SetSmokeProps).Data();
-        this->hkSetSmokeProps = MulNX::Hook::Create(target, [this](MulNX::Hook* hook, RegContext* ctx) {
-            this->MySetSmokeProps((CS2::C_SmokeGrenadeProjectile*)(ctx->rcx));
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Projectile::SetSmokeProps).Data();
+        ins->hkSetSmokeProps = MulNX::Hook::Create(target, [](MulNX::Hook* hook, RegContext* ctx) {
+            ins->MySetSmokeProps((CS2::C_SmokeGrenadeProjectile*)(ctx->rcx));
             return MulNX::Hook::Then::Continue;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkSetSmokeProps, "SetSmokeProps");
+        ins->RegisterAttachHook(ins->hkSetSmokeProps, "SetSmokeProps");
 
-        this->SendTask("Update", "CSControl", [this]() {
-            this->Update();
+        ins->SendTask("Update", "CSControl", []() {
+            ins->Update();
             return true;
             });
         });
@@ -90,8 +90,8 @@ bool SmokeController::Init() {
         .SubscribeAsync("Smoke/Team/ClearAll")
         .SubscribeAsync("Smoke/ClearAll");
 
-    this->UIRegisterCallback("UI.Player.Info", [this](auto, auto msg) {this->HubPlayer(msg);});
-    this->UIRegisterCallback("UI.Team.Info", [this](auto, auto msg) {this->HubTeam(msg);});
+    this->UIRegisterCallback("UI.Player.Info", [](auto, auto msg) {ins->HubPlayer(msg);});
+    this->UIRegisterCallback("UI.Team.Info", [](auto, auto msg) {ins->HubTeam(msg);});
 
     return true;
 }

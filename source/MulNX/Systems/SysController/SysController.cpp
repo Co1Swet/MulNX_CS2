@@ -39,10 +39,10 @@ bool SysController::Init() {
         .SubscribeAsync("ModuleManager/ModuleInfo/Response")
         ;
 
-    this->SendUIRoot(this->GetName(), [this](auto uico, auto&&...) {return this->Window(uico);});
+    this->SendUIRoot(this->GetName(), [](auto uico, auto&&...) {return ins->Window(uico);});
 
-    this->SendTask("Main", "MulNXMain", [this]()->bool {
-        this->Main();
+    this->SendTask("Main", "MulNXMain", []()->bool {
+        ins->Main();
         return true;
         });
 

@@ -1,11 +1,11 @@
 #include "ParticleManager.hpp"
 
 bool ParticleManager::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        this->pFuncGet = (GetParticleManager_t)this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_ParticleManager_Get).Data();
-        this->pFuncCreateParticle = (CreateParticle_t)this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_ParticleManager_CreateParticle).Data();
-        this->pFuncUpdateParticle = (UpdateParticle_t)this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_ParticleManager_UpdateParticle).Data();
-        this->pFuncBindTrail = (BindTrail_t)this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_BindTrail).Data();
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        ins->pFuncGet = (GetParticleManager_t)ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_ParticleManager_Get).Data();
+        ins->pFuncCreateParticle = (CreateParticle_t)ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_ParticleManager_CreateParticle).Data();
+        ins->pFuncUpdateParticle = (UpdateParticle_t)ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_ParticleManager_UpdateParticle).Data();
+        ins->pFuncBindTrail = (BindTrail_t)ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_BindTrail).Data();
         });
 
     return true;

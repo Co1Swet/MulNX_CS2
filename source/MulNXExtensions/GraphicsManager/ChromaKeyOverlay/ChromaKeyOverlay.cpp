@@ -10,27 +10,27 @@ bool ChromaKeyOverlay::Menu() {
 bool ChromaKeyOverlay::Init() {
     this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
     this->pShaderCompiler = this->FindModule<MulNX::ShaderCompiler>();
-    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {return ins->Menu();});
 
-    this->SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [this](auto&&...) {
-        this->ReleaseOld();
+    this->SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [](auto&&...) {
+        ins->ReleaseOld();
         });
 
-    this->SubscribeSync("GraphicsSync/D3D11/Init/Post", [this](auto&&...) {
+    this->SubscribeSync("GraphicsSync/D3D11/Init/Post", [](auto&&...) {
         // 创建绿幕着色器资源
-        this->ReleaseOld();
-        this->CreateGreenScreenAssets();
+        ins->ReleaseOld();
+        ins->CreateGreenScreenAssets();
         });
 
-    this->SubscribeSync("Hook/ClearDepthStencilView", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/ClearDepthStencilView", [](MulNX::Message& msg) {
         auto&& [pCtx, pDSV, clearFlags] = msg
             .Access<ID3D11DeviceContext*, ID3D11DepthStencilView*, UINT>();
-        this->OnClearDepthStencilView(pCtx, pDSV, clearFlags);
+        ins->OnClearDepthStencilView(pCtx, pDSV, clearFlags);
         });
 
-    this->SubscribeSync("Hook/Present", [this](auto&&...) {
+    this->SubscribeSync("Hook/Present", [](auto&&...) {
         // 绿幕渲染
-        this->OnPresent();
+        ins->OnPresent();
         });
 
     return true;

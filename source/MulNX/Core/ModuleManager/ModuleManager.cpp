@@ -12,8 +12,8 @@ bool MulNX::Core::ModuleManager::Init() {
     (*this)
         .SubscribeAsync("ModuleManager/ModuleInfo/Request");
 
-    this->SendTask("Update", "MulNXMain", [this]()->bool {
-        this->Update();
+    this->SendTask("Update", "MulNXMain", []()->bool {
+        ins->Update();
         return true;
         });
     return true;
@@ -86,7 +86,7 @@ bool MulNX::Core::ModuleManager::BootstrapSystems() {
     std::shared_lock lock(this->smutex);
     this->LogInfo("正在执行系统引导");
     for (auto& [hModule, pModule] : this->modules) {
-        if (!pModule->DrainBootstraps(&MulNX::Core::Core::Ins())) {
+        if (!pModule->DrainBootstraps(&*MulNX::Core::Core::ins)) {
             MulNX::ErrorTerminate(std::format("在模块引导时出现错误，模块名：{}", pModule->GetNameView()));
             return false;
         }

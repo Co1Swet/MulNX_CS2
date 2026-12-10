@@ -4,8 +4,8 @@
 #include <Windows.h>
 
 bool MulNX::InputSystem::Init() {
-    this->SendTask("UpdateKeysState", "InputSystem", [this]()->bool {
-        this->UpdateKeysState();
+    this->SendTask("UpdateKeysState", "InputSystem", []()->bool {
+        ins->UpdateKeysState();
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
         return true;
         });

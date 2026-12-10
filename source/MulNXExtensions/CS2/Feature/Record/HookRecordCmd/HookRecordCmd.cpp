@@ -2,7 +2,7 @@
 #include <Intro/HookConsole/HookConsole.hpp>
 
 bool HookRecordCmd::Init() {
-    this->SubscribeSync("Hook/RegisterConCommand", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/RegisterConCommand", [](MulNX::Message& msg) {
         auto&& [pCmd] = msg.Access<CS2::Console::ConCommand*>();
 
         // this->LogInfo(pCmd->m_pszName);

@@ -5,16 +5,16 @@
 #include <MulNXThirdParty/pugixml/pugixml.hpp>
 
 MulNX::PathManager::PathManager() {
-    this->bootstraps.push_back([this]() {
+    this->bootstraps.push_back([]() {
         WCHAR path[MAX_PATH] = { 0 };
-        GetModuleFileNameW(this->Core->hMyOriginModule, path, MAX_PATH);
+        GetModuleFileNameW(ins->Core->hMyOriginModule, path, MAX_PATH);
         auto filePath = fs::path(path);
-        this->Root = filePath.parent_path().parent_path();
+        ins->Root = filePath.parent_path().parent_path();
 
-        this->CoreName = this->Core->GetOriginName();
-        this->CoreRoot = this->Root / this->CoreName;
-        this->LoadPathLists(this->Root / "PathLists.xml");
-        this->CheckShared();
+        ins->CoreName = ins->Core->GetOriginName();
+        ins->CoreRoot = ins->Root / ins->CoreName;
+        ins->LoadPathLists(ins->Root / "PathLists.xml");
+        ins->CheckShared();
         return true;
         });
 }

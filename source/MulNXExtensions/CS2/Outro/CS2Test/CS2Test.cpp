@@ -37,19 +37,19 @@ bool CS2Test::Init() {
     //this->AsyncCommand("playdemo 111");
     this->AsyncCommand("tv_listen_voice_indices -1");
 
-    this->SendUIRoot("MyCS2Test", [this](auto&&...) {
+    this->SendUIRoot("MyCS2Test", [](auto&&...) {
         try {
-            this->Update();
-            this->UI();
+            ins->Update();
+            ins->UI();
         }
         catch (MulNX::Exception& e) {
 
         }
         });
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        auto t = this->CS2->client.GetBaseAddress() + 0xEC0DC0;
-        static auto hook = MulNX::Hook::Create((uint8_t*)t, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        auto t = ins->CS2->client.GetBaseAddress() + 0xEC0DC0;
+        static auto hook = MulNX::Hook::Create((uint8_t*)t, [](MulNX::Hook* hk, RegContext* ctx) {
             const char* p = (const char*)(ctx->rdx);
             p += 3;
             auto s = MulNX::Memory::ReadString(p);
@@ -57,8 +57,8 @@ bool CS2Test::Init() {
             }) | value_or_throw;
         //hook->Attach();
 
-        auto tr = this->CS2->client.GetBaseAddress() + 0x11AA290;
-        static auto hookr = MulNX::Hook::Create((uint8_t*)tr, [this](MulNX::Hook* hk, RegContext* ctx) {
+        auto tr = ins->CS2->client.GetBaseAddress() + 0x11AA290;
+        static auto hookr = MulNX::Hook::Create((uint8_t*)tr, [](MulNX::Hook* hk, RegContext* ctx) {
             
             return MulNX::Hook::Then::Continue;
             }) | value_or_throw;
@@ -75,8 +75,8 @@ bool CS2Test::Init() {
 
         });
 
-    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [this](auto&&...) {
-        auto engine2base = (uint8_t*)this->CS2->engine2.GetBaseAddress();
+    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](auto&&...) {
+        auto engine2base = (uint8_t*)ins->CS2->engine2.GetBaseAddress();
 
         // static auto hook2 = MulNX::Hook::Create(engine2base + 0x1ACA70, [this](MulNX::Hook* hk, RegContext* ctx) {
         //     const char* p = (const char*)(ctx->rdx);
@@ -93,8 +93,8 @@ bool CS2Test::Init() {
 
     
     
-    this->SubscribeSync("Hook/CSMainLoop", [&](auto&&...) {
-        auto clientBase = (uint8_t*)this->CS2->client.GetBaseAddress();
+    this->SubscribeSync("Hook/CSMainLoop", [](auto&&...) {
+        auto clientBase = (uint8_t*)ins->CS2->client.GetBaseAddress();
 
         // if (this->pInputSystem->IsKeyPressed('O')) {
         //     auto a1 = this->FindModule<ClientPanorama>()->FindHudElement("CCSGO_HudWinPanel") - 32;

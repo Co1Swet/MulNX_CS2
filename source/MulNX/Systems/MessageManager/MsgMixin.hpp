@@ -1,6 +1,8 @@
 #pragma once
 #include <MulNX/Common/Cmd.hpp>
 #include <source_location>
+#include <type_traits>
+#include <utility>
 
 namespace MulNX {
     class MessageManager;
@@ -27,6 +29,12 @@ namespace MulNX {
     class MsgMixin {
         T* This() { return static_cast<T*>(this); }
         MessageManager* pMsgManager = nullptr;
+
+        template<typename Handler>
+        static void InvokeSyncHandler(MulNX::Message& msg) {
+            Handler{}(msg);
+        }
+
     protected:
         MsgMixin() {
             This()->preInits.push_back([this]() {
@@ -37,7 +45,7 @@ namespace MulNX {
         }
     public:
         // 异步消息
-        auto& SubscribeAsync(const std::string& msgType, Detail::InitOnly = {}) {
+        constexpr auto& SubscribeAsync(const std::string& msgType, Detail::InitOnly = {}) {
             This()->msgChannel->SubscribeAsync(msgType);
             auto full = std::format("{}  Args: <void>", msgType);
             This()->LogSucc(std::format("异步消息订阅：{}", full));
@@ -45,7 +53,7 @@ namespace MulNX {
         }
 
         template<typename... Args>
-        auto& SubscribeAsync(const std::string& msgType, Detail::InitOnly = {}) {
+        constexpr auto& SubscribeAsync(const std::string& msgType, Detail::InitOnly = {}) {
             if constexpr (sizeof...(Args) == 1 && std::is_same_v<void, std::tuple_element_t<0, std::tuple<Args...>>>) {
                 auto h = [](MulNX::Message& msg, std::string_view raw) {return; };
                 This()->msgChannel->SubscribeAsync(msgType, std::move(h));
@@ -62,7 +70,7 @@ namespace MulNX {
             return *this;
         }
         template<typename... PodArgs>
-        auto& SubscribeAsyncEx(const std::string& msgType, Detail::InitOnly = {}) {
+        constexpr auto& SubscribeAsyncEx(const std::string& msgType, Detail::InitOnly = {}) {
             auto handler = MulNX::MakeExFiller<PodArgs...>();
             This()->msgChannel->SubscribeAsync(msgType, std::move(handler));
 
@@ -80,8 +88,22 @@ namespace MulNX {
         }
 
         // 同步消息
-        auto& SubscribeSync(const std::string& msgType, std::move_only_function<void(MulNX::Message&)> handle, Detail::InitOnly = {}) {
-            this->pMsgManager->SubscribeSync(msgType, std::move(handle));
+        using MSCB = void(*)(MulNX::Message&);
+        template<typename Handler>
+        constexpr auto& SubscribeSync(const std::string& msgType, Handler&& handle, Detail::InitOnly = {}) {
+            using HandlerType = std::remove_cvref_t<Handler>;
+            MSCB callback;
+            if constexpr (std::is_function_v<HandlerType> ||
+                (std::is_pointer_v<HandlerType> &&
+                    std::is_function_v<std::remove_pointer_t<HandlerType>>)) {
+                callback = std::forward<Handler>(handle);
+            }
+            else {
+                static_assert(std::is_empty_v<HandlerType> && std::is_default_constructible_v<HandlerType>,
+                    "SubscribeSync requires a function pointer or a captureless callable");
+                callback = &InvokeSyncHandler<HandlerType>;
+            }
+            this->pMsgManager->SubscribeSync(msgType, std::move(callback));
             This()->LogSucc(std::format("同步消息订阅：{}", msgType));
             return *this;
         }

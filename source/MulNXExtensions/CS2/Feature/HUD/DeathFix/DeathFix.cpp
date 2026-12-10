@@ -5,50 +5,50 @@
 bool DeathFix::Init() {
     this->pClientPanorama = this->FindModule<ClientPanorama>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto target = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Pos_DeathPostProcess_GetPlayerPawn);
-        this->hkPos_DeathPostProcess_GetPlayerPawn = MulNX::Hook::Create(target.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnPos_DeathPostProcess_GetPlayerPawn(ctx);
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Pos_DeathPostProcess_GetPlayerPawn);
+        ins->hkPos_DeathPostProcess_GetPlayerPawn = MulNX::Hook::Create(target.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnPos_DeathPostProcess_GetPlayerPawn(ctx);
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_DeathPostProcess_GetPlayerPawn, "Pos_DeathPostProcess_GetPlayerPawn");
+        ins->RegisterAttachHook(ins->hkPos_DeathPostProcess_GetPlayerPawn, "Pos_DeathPostProcess_GetPlayerPawn");
 
-        auto target2 = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Pos_FillInfo_GetPlayerPawn);
-        this->hkPos_FillInfo_GetPlayerPawn = MulNX::Hook::Create(target2.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnPos_FillInfo_GetPlayerPawn(ctx);
+        auto target2 = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Pos_FillInfo_GetPlayerPawn);
+        ins->hkPos_FillInfo_GetPlayerPawn = MulNX::Hook::Create(target2.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnPos_FillInfo_GetPlayerPawn(ctx);
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_FillInfo_GetPlayerPawn, "Pos_FillInfo_GetPlayerPawn");
+        ins->RegisterAttachHook(ins->hkPos_FillInfo_GetPlayerPawn, "Pos_FillInfo_GetPlayerPawn");
 
-        auto target3 = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Pos_SetShow_GetPlayerPawn);
-        this->hkPos_SetShow_GetPlayerPawn = MulNX::Hook::Create(target3.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnPos_SetShow_GetPlayerPawn(ctx);
+        auto target3 = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Pos_SetShow_GetPlayerPawn);
+        ins->hkPos_SetShow_GetPlayerPawn = MulNX::Hook::Create(target3.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnPos_SetShow_GetPlayerPawn(ctx);
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_SetShow_GetPlayerPawn, "Pos_SetShow_GetPlayerPawn");
+        ins->RegisterAttachHook(ins->hkPos_SetShow_GetPlayerPawn, "Pos_SetShow_GetPlayerPawn");
 
-        auto target4 = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Pos_OnThink_GetPlayerPawn);
-        this->hkPos_OnThink_GetPlayerPawn = MulNX::Hook::Create(target4.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnPos_OnThink_GetPlayerPawn(ctx);
+        auto target4 = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Pos_OnThink_GetPlayerPawn);
+        ins->hkPos_OnThink_GetPlayerPawn = MulNX::Hook::Create(target4.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnPos_OnThink_GetPlayerPawn(ctx);
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_OnThink_GetPlayerPawn, "Pos_OnThink_GetPlayerPawn");
+        ins->RegisterAttachHook(ins->hkPos_OnThink_GetPlayerPawn, "Pos_OnThink_GetPlayerPawn");
 
-        this->pDeathPanel_Show = (DeathPanel_Show_t)this->CS2->client.GetTextRegion()
+        ins->pDeathPanel_Show = (DeathPanel_Show_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::DeathPanel::Func_ShowDeathPanel).Data();
-        auto target5 = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Func_HideDeathPanel);
-        this->hkDeathPanel_Hide_t = MulNX::Hook::Create(target5.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
-            this->gameWantHideDeathPanel = true;
+        auto target5 = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::DeathPanel::Func_HideDeathPanel);
+        ins->hkDeathPanel_Hide_t = MulNX::Hook::Create(target5.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            ins->gameWantHideDeathPanel = true;
             return MulNX::Hook::Then::Return;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkDeathPanel_Hide_t, "Func_HideDeathPanel");
+        ins->RegisterAttachHook(ins->hkDeathPanel_Hide_t, "Func_HideDeathPanel");
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_death/Post", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_death/Post", [](MulNX::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
-        this->OnPlayerDeath(pEvent);
+        ins->OnPlayerDeath(pEvent);
         });
-    this->SubscribeSync("Hook/CSMainLoop", [this](auto&&...) {
-        this->OnMainLoop();
+    this->SubscribeSync("Hook/CSMainLoop", [](auto&&...) {
+        ins->OnMainLoop();
         });
-    this->SubscribeSync("Hook/ClearForSee", [this](auto&&...) {
-        this->gameWantHideDeathPanel = true;
+    this->SubscribeSync("Hook/ClearForSee", [](auto&&...) {
+        ins->gameWantHideDeathPanel = true;
         });
 
     return true;

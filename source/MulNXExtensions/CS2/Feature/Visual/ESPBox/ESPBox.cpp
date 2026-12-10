@@ -34,17 +34,17 @@ void ESPBox::Draw() {
 }
 
 bool ESPBox::Init() {
-    this->UIRegisterBackground(this->GetName(), [this](auto&&...) {
+    this->UIRegisterBackground(this->GetName(), [](auto&&...) {
         try {
-            this->Draw();
+            ins->Draw();
         }
         catch (MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         };
         });
 
-    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {
-        MulNX::UI::Checkbox("方框ESP", this->enable);
+    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {
+        MulNX::UI::Checkbox("方框ESP", ins->enable);
         return true;
         });
 

@@ -95,18 +95,18 @@ void DeathMsgController::HubPlayer(MulNX::Message* umsg) {
 }
 
 bool DeathMsgController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto target = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::HudDeathNotice_HandlePlayerDeath).Data();
-        this->hkHudDeathNotice_HandlePlayerDeath = MulNX::Hook::Create(target, [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnPlayerDeath(ctx);
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::HudDeathNotice_HandlePlayerDeath).Data();
+        ins->hkHudDeathNotice_HandlePlayerDeath = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnPlayerDeath(ctx);
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkHudDeathNotice_HandlePlayerDeath, "HudDeathNotice_HandlePlayerDeath");
-        this->pRawHudDeathNotice_HandlePlayerDeath = reinterpret_cast<HudDeathNotice_HandlePlayerDeath_t>
-            (this->hkHudDeathNotice_HandlePlayerDeath->pMaybeRawFunc);
+        ins->RegisterAttachHook(ins->hkHudDeathNotice_HandlePlayerDeath, "HudDeathNotice_HandlePlayerDeath");
+        ins->pRawHudDeathNotice_HandlePlayerDeath = reinterpret_cast<HudDeathNotice_HandlePlayerDeath_t>
+            (ins->hkHudDeathNotice_HandlePlayerDeath->pMaybeRawFunc);
         });
 
-    this->SendTask("Update", "CSControl", [this]()->bool {
-        this->Update();
+    this->SendTask("Update", "CSControl", []()->bool {
+        ins->Update();
         return true;
         });
 
@@ -115,11 +115,11 @@ bool DeathMsgController::Init() {
         .SubscribeAsync<Steam64UID>("DeathMsg/Filter/Remove")
         .SubscribeAsync<void>("DeathMsg/Filter/Clear");
 
-    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {
-        this->Menu();
+    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {
+        ins->Menu();
         });
-    this->UIRegisterCallback("UI.Player.Info", [this](auto, auto msg) {
-        this->HubPlayer(msg);
+    this->UIRegisterCallback("UI.Player.Info", [](auto, auto msg) {
+        ins->HubPlayer(msg);
         });
 
     return true;

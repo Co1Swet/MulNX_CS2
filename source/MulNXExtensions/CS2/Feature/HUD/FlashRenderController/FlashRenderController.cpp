@@ -9,10 +9,10 @@ void FlashRenderController::Menu() {
 }
 
 bool FlashRenderController::Init() {
-    this->SubscribeSync("Hook/Source2Client002::Inited", [this](MulNX::Message& msg) {
-        auto up = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Flash::PosCallCmpDrawFlashUpHUD).Data();
-        this->hkDrawUp = MulNX::Hook::Create(up + 11, [this](MulNX::Hook* hk, RegContext* ctx) {
-            if (this->rendFlashUpHUD.load(std::memory_order_relaxed)) {
+    this->SubscribeSync("Hook/Source2Client002::Inited", [](MulNX::Message& msg) {
+        auto up = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Flash::PosCallCmpDrawFlashUpHUD).Data();
+        ins->hkDrawUp = MulNX::Hook::Create(up + 11, [](MulNX::Hook* hk, RegContext* ctx) {
+            if (ins->rendFlashUpHUD.load(std::memory_order_relaxed)) {
                 ctx->rax = 0ULL;
             }
             else {
@@ -20,11 +20,11 @@ bool FlashRenderController::Init() {
             }
             return MulNX::Hook::Then::Continue;
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkDrawUp, "PosCallCmpDrawFlashUpHUD");
+        ins->RegisterAttachHook(ins->hkDrawUp, "PosCallCmpDrawFlashUpHUD");
 
-        auto down = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Flash::PosCallCmpDrawFlashDownHUD).Data();
-        this->hkDrawDown = MulNX::Hook::Create(down, [this](MulNX::Hook* hk, RegContext* ctx) {
-            if (this->rendFlashDownHUD.load(std::memory_order_relaxed)) {
+        auto down = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Flash::PosCallCmpDrawFlashDownHUD).Data();
+        ins->hkDrawDown = MulNX::Hook::Create(down, [](MulNX::Hook* hk, RegContext* ctx) {
+            if (ins->rendFlashDownHUD.load(std::memory_order_relaxed)) {
                 ctx->rax = 1ULL;
             }
             else {
@@ -32,12 +32,12 @@ bool FlashRenderController::Init() {
             }
             return MulNX::Hook::Then::SkipAllAndContinue;
             }, true, { .callRawFirst = true }) | value_or_throw;
-        this->RegisterAttachHook(this->hkDrawDown, "PosCallCmpDrawFlashDownHUD");
+        ins->RegisterAttachHook(ins->hkDrawDown, "PosCallCmpDrawFlashDownHUD");
 
-        this->r_spectator_flashbang_opacity = this->CS2Con->GetCVarByName("r_spectator_flashbang_opacity")->GetPtr<float>();
+        ins->r_spectator_flashbang_opacity = ins->CS2Con->GetCVarByName("r_spectator_flashbang_opacity")->GetPtr<float>();
         });
 
-    this->UIRegisterCallback("UI.2DVision", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {return ins->Menu();});
 
     return true;
 }

@@ -107,9 +107,9 @@ bool GameCfgManager::Init() {
     this->GamePath = this->CS2Paths->config;
 	//初始化Cfg文件列表
     this->UpdateCfgList();
-    this->SendUIRoot(this->GetName(), [this](auto&&...) {return this->Window();});
-    this->UIRegisterCallback("UI.Advanced", [this](auto&&...) {
-        MulNX::UI::Checkbox("游戏配置管理器", this->showWindow);
+    this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->Window();});
+    this->UIRegisterCallback("UI.Advanced", [](auto&&...) {
+        MulNX::UI::Checkbox("游戏配置管理器", ins->showWindow);
         });
     
     return true;

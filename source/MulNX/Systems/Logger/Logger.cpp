@@ -18,8 +18,8 @@ bool MulNX::Logger::Init() {
     this->kWarning = I18n("log.warning");
     this->kError = I18n("log.error");
 
-    this->ImCreateTask("Log", "Loging", [this]()->bool {
-        this->Log();
+    this->ImCreateTask("Log", "Loging", []()->bool {
+        ins->Log();
         return true;
         });
 

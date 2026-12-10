@@ -1,17 +1,17 @@
 #include "ReShowSpeaker.hpp"
 
 bool ReShowSpeaker::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto target = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::ifShowSpeaker).Data();
-        this->hkPos_ifShowSpeaker = MulNX::Hook::Create(target, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::ifShowSpeaker).Data();
+        ins->hkPos_ifShowSpeaker = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) {
             ctx->rax = 0;
             return MulNX::Hook::Then::Continue;
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_ifShowSpeaker, "Pos_ifShowSpeaker");
+        ins->RegisterAttachHook(ins->hkPos_ifShowSpeaker, "Pos_ifShowSpeaker");
 
-        this->pFuncGetVoiceStatus = (GetVoiceStatus_t)this->CS2->client.GetTextRegion()
+        ins->pFuncGetVoiceStatus = (GetVoiceStatus_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Sound::GetVoiceStatus).Data();
-        this->pFuncUpdateSpeakerStatus = (UpdateSpeakerStatus_t)this->CS2->client.GetTextRegion()
+        ins->pFuncUpdateSpeakerStatus = (UpdateSpeakerStatus_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Sound::UpdateSpeakerStatus).Data();
         // if (*v8) {
         //     n2 = Msg("CVoiceStatus::UpdateSpeakerStatus: ent %d ss[%d] talking = %d\n", n0x3F, v7, v5);
@@ -19,16 +19,16 @@ bool ReShowSpeaker::Init() {
         // }
         });
 
-    this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [this](auto&&...) {
-        auto voiceStatus = this->pFuncGetVoiceStatus();
+    this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [](auto&&...) {
+        auto voiceStatus = ins->pFuncGetVoiceStatus();
         if (!voiceStatus) return;
         for (uint32_t i = 0; i < 64; ++i) {
-            this->pFuncUpdateSpeakerStatus(voiceStatus, i, -1, 0);
+            ins->pFuncUpdateSpeakerStatus(voiceStatus, i, -1, 0);
         }
         });
 
-    this->SubscribeSync("Hook/CSMainLoop", [this](auto&&...) {
-        this->Update();
+    this->SubscribeSync("Hook/CSMainLoop", [](auto&&...) {
+        ins->Update();
         });
 
     (*this)

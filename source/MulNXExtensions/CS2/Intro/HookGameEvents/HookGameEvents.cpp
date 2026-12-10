@@ -33,20 +33,20 @@ consteval uint64_t ParseGameEventPost(const CS2GameEventID& event) {
 }
 
 bool HookGameEvents::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto t = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::GameEvent::Pos_FireEventsClientSide_AcquiredLock).Data();
-        this->hkPos_FireEventsClientSide_AcquiredLock = MulNX::Hook::Create(t, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        auto t = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::GameEvent::Pos_FireEventsClientSide_AcquiredLock).Data();
+        ins->hkPos_FireEventsClientSide_AcquiredLock = MulNX::Hook::Create(t, [](MulNX::Hook* hk, RegContext* ctx) {
             auto event = reinterpret_cast<CS2::CGameEvent*>(ctx->rsi);            
-            return this->OnPre(event);
+            return ins->OnPre(event);
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_FireEventsClientSide_AcquiredLock, "Pos_FireEventsClientSide_AcquiredLock where rsi is *event");
+        ins->RegisterAttachHook(ins->hkPos_FireEventsClientSide_AcquiredLock, "Pos_FireEventsClientSide_AcquiredLock where rsi is *event");
 
-        auto t2 = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::GameEvent::Pos_FireEventsClientSide_BeforeNormalRelease).Data();
-        this->hkPos_FireEventsClientSide_BeforeNormalRelease = MulNX::Hook::Create(t2, [this](MulNX::Hook* hk, RegContext* ctx) {
+        auto t2 = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::GameEvent::Pos_FireEventsClientSide_BeforeNormalRelease).Data();
+        ins->hkPos_FireEventsClientSide_BeforeNormalRelease = MulNX::Hook::Create(t2, [](MulNX::Hook* hk, RegContext* ctx) {
             auto event = reinterpret_cast<CS2::CGameEvent*>(ctx->rsi);
-            return this->OnPost(event);
+            return ins->OnPost(event);
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_FireEventsClientSide_BeforeNormalRelease, "Pos_FireEventsClientSide_BeforeNormalRelease where rsi is *event");
+        ins->RegisterAttachHook(ins->hkPos_FireEventsClientSide_BeforeNormalRelease, "Pos_FireEventsClientSide_BeforeNormalRelease where rsi is *event");
         });
 
     return true;

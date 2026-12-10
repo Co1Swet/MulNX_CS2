@@ -46,7 +46,7 @@ bool MulNX::UICoordinator::Init() {
         .SubscribeAsync("UISystem/UICallback")
         ;
 
-    this->SendUIRoot(this->GetName(), [this](auto&&...) {return this->Window();});
+    this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->Window();});
     return true;
 }
 

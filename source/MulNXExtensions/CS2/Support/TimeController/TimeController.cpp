@@ -73,12 +73,12 @@ bool TimeController::Init() {
     this->pTimeline->pTimeAdapter1 = this;
     this->pCSDemoController = this->FindModule<CSDemoController>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [this](MulNX::Message& msg) {
-        auto demo = this->CS2->GetDemo();
-        this->pDemoPlayer = demo;
-        this->GetDemoTick = IVClass::Assume(demo)->GetVFunc<int()>(3);
-        this->IsPlayingDemo = IVClass::Assume(demo)->GetVFunc<bool()>(11);
-        this->IsDemoPaused = IVClass::Assume(demo)->GetVFunc<bool()>(12);
+    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](MulNX::Message& msg) {
+        auto demo = ins->CS2->GetDemo();
+        ins->pDemoPlayer = demo;
+        ins->GetDemoTick = IVClass::Assume(demo)->GetVFunc<int()>(3);
+        ins->IsPlayingDemo = IVClass::Assume(demo)->GetVFunc<bool()>(11);
+        ins->IsDemoPaused = IVClass::Assume(demo)->GetVFunc<bool()>(12);
         });
 
     return true;

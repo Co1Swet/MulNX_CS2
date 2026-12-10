@@ -6,15 +6,15 @@
 static YAML::Node config{};
 
 MulNX::VarReflSystem::VarReflSystem() {
-    this->bootstraps.push_back([this]() {
-        this->pthCfg = this->Path()->PathGetForShared("Config") /
-            std::format("{}_Refl.yaml", this->Core->GetOriginName());
+    this->bootstraps.push_back([]() {
+        ins->pthCfg = ins->Path()->PathGetForShared("Config") /
+            std::format("{}_Refl.yaml", ins->Core->GetOriginName());
 
         try {
-            config = YAML::LoadFilePath(this->pthCfg);
+            config = YAML::LoadFilePath(ins->pthCfg);
         }
         catch (const std::exception& e) {
-            this->LogError(std::format("文件加载失败，无法执行反序列化：{}", e.what()));
+            ins->LogError(std::format("文件加载失败，无法执行反序列化：{}", e.what()));
         }
         return true;
         });
@@ -27,13 +27,13 @@ bool MulNX::VarReflSystem::Init() {
         .SubscribeAsyncEx<void>("VarRefl/Save")
         ;
 
-    this->SubscribeSync("System/Init/End", [this](auto&&...) {
-        this->LogInfo(std::format("共创建 {} 个可反射变量，并从配置文件中加载初始值成功 {} 个",
-            this->reflVars.size(), this->successCount));
+    this->SubscribeSync("System/Init/End", [](auto&&...) {
+        ins->LogInfo(std::format("共创建 {} 个可反射变量，并从配置文件中加载初始值成功 {} 个",
+            ins->reflVars.size(), ins->successCount));
         });
 
-    this->SendTask("Update", "MulNXMain", [this]() {
-        this->Update();
+    this->SendTask("Update", "MulNXMain", []() {
+        ins->Update();
         return true;
         });
 

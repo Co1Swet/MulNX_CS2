@@ -143,7 +143,7 @@ std::expected<void, std::string> MulNX::Hook::RegisterUnwindInfo() {
 }
 
 std::expected<std::unique_ptr<MulNX::Hook>, MulNX::Exception> MulNX::Hook::Create(
-    uint8_t* target, std::move_only_function<MulNX::Hook::Then(Hook*, RegContext*)> callback,
+    uint8_t* target, CB callback,
     bool extraStackAdjust, CreateOptions opts, std::source_location loc) {
     
     if (target == nullptr)return std::unexpected(MulNX::Exception{ "不能为nullptr创建Hook！", loc });
@@ -220,7 +220,7 @@ void* MulNX::Hook::GetRawStackAddr(RegContext* ctx) {
     return reinterpret_cast<void*>(ctx->rsp + this->frameSize);
 }
 
-void MulNX::Hook::ResetCallback(std::move_only_function<MulNX::Hook::Then(Hook*, RegContext*)> callback) {
+void MulNX::Hook::ResetCallback(CB callback) {
     this->callback = std::move(callback);
 }
 

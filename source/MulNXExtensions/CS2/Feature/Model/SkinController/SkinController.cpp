@@ -9,69 +9,69 @@ void SkinController::Window() {
 bool SkinController::Init() {
     this->pSkinConfigger = this->FindModule<SkinConfigger>();
 
-    this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [this](auto&&...) {
+    this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [](auto&&...) {
         //this->AsyncCommand("regenerate_weapon_skins");
         });
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        auto t = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Econ::CEconItemView::GetPaintKit).Data();
-        void** vtable = (void**)Afx::BinUtils::FindClassVtable(this->CS2->client.hModule,
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        auto t = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Econ::CEconItemView::GetPaintKit).Data();
+        void** vtable = (void**)Afx::BinUtils::FindClassVtable(ins->CS2->client.hModule,
             ".?AVC_EconItemView@@", 0, 0);
         if (!vtable)MulNX::ErrorTerminate(".?AVC_EconItemView@@ 查找失败");
         if ((uint8_t*)(vtable[3]) != t)MulNX::ErrorTerminate("GetPaintKit 查找异常");
 
-        this->pGetPaintKit = (CEconItemView_GetPaintKit_t)t;
-        this->hkGetPaintKit = MulNX::Hook::Create(t, [this](MulNX::Hook* hk, RegContext* ctx) {
+        ins->pGetPaintKit = (CEconItemView_GetPaintKit_t)t;
+        ins->hkGetPaintKit = MulNX::Hook::Create(t, [](MulNX::Hook* hk, RegContext* ctx) {
             auto pRaw = (CEconItemView_GetPaintKit_t)hk->pMaybeRawFunc;
             auto pEconItemView = (CS2::C_EconItemView*)ctx->rcx;
             ctx->rax = pRaw(pEconItemView);
             try {
-                auto o = this->OnGetPaintKit(pEconItemView);
+                auto o = ins->OnGetPaintKit(pEconItemView);
                 if (!o)return MulNX::Hook::Then::Return;
                 ctx->rax = *o;
             }
             catch (const MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return MulNX::Hook::Then::Return;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkGetPaintKit, "GetPaintKit");
+        ins->RegisterAttachHook(ins->hkGetPaintKit, "GetPaintKit");
 
-        this->hkGetSeed = MulNX::Hook::Create((uint8_t*)(vtable[4]), [this](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkGetSeed = MulNX::Hook::Create((uint8_t*)(vtable[4]), [](MulNX::Hook* hk, RegContext* ctx) {
             auto pRaw = (CEconItemView_GetSeed_t)hk->pMaybeRawFunc;
             auto pEconItemView = (CS2::C_EconItemView*)ctx->rcx;
             ctx->rax = pRaw(pEconItemView);
             try {
-                auto o = this->OnGetSeed(pEconItemView);
+                auto o = ins->OnGetSeed(pEconItemView);
                 if (!o)return MulNX::Hook::Then::Return;
                 ctx->rax = *o;
             }
             catch (const MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return MulNX::Hook::Then::Return;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkGetSeed, "GetSeed");
+        ins->RegisterAttachHook(ins->hkGetSeed, "GetSeed");
 
-        this->hkGetWear = MulNX::Hook::Create((uint8_t*)(vtable[5]), [this](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkGetWear = MulNX::Hook::Create((uint8_t*)(vtable[5]), [](MulNX::Hook* hk, RegContext* ctx) {
             auto pRaw = (CEconItemView_GetWear_t)hk->pMaybeRawFunc;
             auto pEconItemView = (CS2::C_EconItemView*)ctx->rcx;
             ctx->xmm0.m128_f32[0] = pRaw(pEconItemView, ctx->xmm1.m128_f32[0]);
             try {
-                auto o = this->OnGetWear(pEconItemView);
+                auto o = ins->OnGetWear(pEconItemView);
                 if (!o)return MulNX::Hook::Then::Return;
                 ctx->xmm0.m128_f32[0] = *o;
             }
             catch (const MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return MulNX::Hook::Then::Return;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkGetWear, "GetWear");
+        ins->RegisterAttachHook(ins->hkGetWear, "GetWear");
         });
 
-    this->SendUIRoot("Models", [this](auto&&...) {
-        this->Window();
+    this->SendUIRoot("Models", [](auto&&...) {
+        ins->Window();
         });
 
     return true;

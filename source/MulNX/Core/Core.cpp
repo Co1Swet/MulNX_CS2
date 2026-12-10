@@ -9,13 +9,13 @@ MulNX::Core::Core::Core(std::string&& name) {
     this->driverOwner = MulNX::Core::Driver::StartLifetime();
     this->moduleManagerOwner = MulNX::Core::ModuleManager::StartLifetime();
 
-    this->bootstraps.push_back([this]() {
-        this->LogInfo("核心引导中");
-        return MulNX::Core::Driver::Ins().DrainBootstraps(this);
+    this->bootstraps.push_back([]() {
+        ins->LogInfo("核心引导中");
+        return MulNX::Core::Driver::ins->DrainBootstraps(std::addressof(*ins));
         });
-    this->preInits.push_back([this]() {
-        this->LogSucc("核心就绪");
-        this->LogInfo(MulNXVersion);
+    this->preInits.push_back([]() {
+        ins->LogSucc("核心就绪");
+        ins->LogInfo(MulNXVersion);
         return true;
         });
 
@@ -25,10 +25,10 @@ MulNX::GlobalModuleOwner MulNX::Core::Core::Create(std::string&& coreName) {
     return MulNX::Core::Core::StartLifetime(std::move(coreName));
 }
 MulNX::Core::Driver& MulNX::Core::Core::Driver() {
-    return MulNX::Core::Driver::Ins();
+    return MulNX::Core::Driver::ins;
 }
 MulNX::Core::ModuleManager& MulNX::Core::Core::ModuleManager() {
-    return MulNX::Core::ModuleManager::Ins();
+    return MulNX::Core::ModuleManager::ins;
 }
 // 专用初始化函数
 bool MulNX::Core::Core::Init() {

@@ -4,9 +4,9 @@ bool VCD3D11Manager::Init() {
     this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
 
     (*this)
-        .SubscribeSync("Hook/Present/First", [this](MulNX::Message& msg) {this->OnPresentFirst(msg);})
-        .SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [this](MulNX::Message& msg) {this->ReleaseTextures();})
-        .SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Post", [this](MulNX::Message& msg) {this->RefreshTextures();})
+        .SubscribeSync("Hook/Present/First", [](MulNX::Message& msg) {ins->OnPresentFirst(msg);})
+        .SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [](MulNX::Message& msg) {ins->ReleaseTextures();})
+        .SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Post", [](MulNX::Message& msg) {ins->RefreshTextures();})
         ;
 
     return true;

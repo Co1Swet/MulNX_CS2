@@ -106,14 +106,14 @@ void MiniMap::Window() {
 }
 
 bool MiniMap::Init() {
-    this->SendUIRoot(this->GetName(), [this](auto&&...) { this->Window();});
+    this->SendUIRoot(this->GetName(), [](auto&&...) { ins->Window();});
 
-    this->UIRegisterCallback("UI.Advanced", [this](auto&&...) {
-        MulNX::UI::Checkbox("小地图", this->showWindow);
+    this->UIRegisterCallback("UI.Advanced", [](auto&&...) {
+        MulNX::UI::Checkbox("小地图", ins->showWindow);
         });
 
-    this->SendTask("Main", "MulNXMain", [this]()->bool {
-        this->Main();
+    this->SendTask("Main", "MulNXMain", []()->bool {
+        ins->Main();
         return true;
         });
     return true;

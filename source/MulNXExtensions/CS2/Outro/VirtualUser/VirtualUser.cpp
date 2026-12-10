@@ -7,12 +7,12 @@ bool VirtualUser::Init() {
         .SubscribeAsync("Core/Tick60")
         .SubscribeAsync("Game/NewRound");
 
-    this->UIRegisterCallback("UI.MulNXControl", [this](auto&&...) {
-        MulNX::UI::Checkbox("启用自动化增强（Alt+O可快速切换）", this->enabled);
+    this->UIRegisterCallback("UI.MulNXControl", [](auto&&...) {
+        MulNX::UI::Checkbox("启用自动化增强（Alt+O可快速切换）", ins->enabled);
         return true;
         });
-    this->SendTask("Main", "MulNXMain", [this]()->bool {
-        this->Main();
+    this->SendTask("Main", "MulNXMain", []()->bool {
+        ins->Main();
         return true;
         });
     return true;

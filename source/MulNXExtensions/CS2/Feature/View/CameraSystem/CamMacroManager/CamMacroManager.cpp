@@ -2,15 +2,15 @@
 #include <CameraSystem/CameraSystem.hpp>
 
 bool CamMacroManager::Init() {
-    this->SendUIRoot(this->GetName(), [this](auto&&...) {return this->UI();});
+    this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->UI();});
 
-    this->Path()->CreateKey("kCamMacros", "CamMacros", [this](MulNX::PathManager* PathManager)->bool {
+    this->Path()->CreateKey("kCamMacros", "CamMacros", [](MulNX::PathManager* PathManager)->bool {
         auto o = PathManager->PathGetFromKey("kCamMacros");
         if (!o) {
-            this->LogError("无法从key解析路径");
+            ins->LogError("无法从key解析路径");
             return false;
         }
-        this->LogSucc(std::format("成功设置运镜宏路径为：{}", o->string()));
+        ins->LogSucc(std::format("成功设置运镜宏路径为：{}", o->string()));
         return true;
         });
     this->Path()->KeyBindDynamic("kCamMacros", "kCurrentPack");
@@ -27,34 +27,34 @@ bool CamMacroManager::Init() {
         .SubscribeAsync("CamMacro/RemoveCampath")
         ;
 
-    this->SubscribeSync("CamSync/Clear", [this](auto&&...) {
-        std::unique_lock lock(this->smutex);
-        this->CamMacroClearAll();
+    this->SubscribeSync("CamSync/Clear", [](auto&&...) {
+        std::unique_lock lock(ins->smutex);
+        ins->CamMacroClearAll();
         });
 
-    this->SubscribeSync("CamSync/SaveAll", [this](auto&&...) {
-        std::unique_lock lock(this->smutex);
-        this->CamMacroSaveAll();
+    this->SubscribeSync("CamSync/SaveAll", [](auto&&...) {
+        std::unique_lock lock(ins->smutex);
+        ins->CamMacroSaveAll();
         });
 
-    this->SubscribeSync("CamSync/Load", [this](auto&&...) {
-        std::unique_lock lock(this->smutex);
-        auto o = this->Path()->PathGetFromKey("kCamMacros");
+    this->SubscribeSync("CamSync/Load", [](auto&&...) {
+        std::unique_lock lock(ins->smutex);
+        auto o = ins->Path()->PathGetFromKey("kCamMacros");
         if (!o) {
-            this->LogError("无法解析 kCamMacros 到路径");
+            ins->LogError("无法解析 kCamMacros 到路径");
             return;
         }
         auto res = fs::SubFileNames(*o);
         if (!res.has_value()) {
-            this->LogError(res.error().message());
+            ins->LogError(res.error().message());
             return;
         }
         auto camMacroNames = res.value();
         for (const auto& camMacroName : camMacroNames) {
-            this->CamMacroLoad(*o / camMacroName);
+            ins->CamMacroLoad(*o / camMacroName);
         }
-        this->LogInfo(std::format("尝试加载运镜宏总数：{}", camMacroNames.size()));
-        this->LogSucc(std::format("成功加载运镜宏总数：{}", this->camMacros.size()));
+        ins->LogInfo(std::format("尝试加载运镜宏总数：{}", camMacroNames.size()));
+        ins->LogSucc(std::format("成功加载运镜宏总数：{}", ins->camMacros.size()));
         });
 
     return true;

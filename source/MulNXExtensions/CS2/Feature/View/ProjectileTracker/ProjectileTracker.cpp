@@ -6,17 +6,17 @@ void ProjectileTracker::Menu() {
 }
 
 bool ProjectileTracker::Init() {
-    this->SendTask("Main", "CSControl", [this]() {
-        this->Main();
+    this->SendTask("Main", "CSControl", []() {
+        ins->Main();
         return true;
         });
 
     (*this)
-        .SubscribeSync("Hook/AddEntity", [this](MulNX::Message& msg) {return this->OnEntityAdd(msg);})
-        .SubscribeSync("Hook/RemoveEntity", [this](MulNX::Message& msg) {return this->OnEntityRemove(msg);})
+        .SubscribeSync("Hook/AddEntity", [](MulNX::Message& msg) {return ins->OnEntityAdd(msg);})
+        .SubscribeSync("Hook/RemoveEntity", [](MulNX::Message& msg) {return ins->OnEntityRemove(msg);})
         ;
 
-    this->UIRegisterCallback("UI.CameraSetting", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.CameraSetting", [](auto&&...) {return ins->Menu();});
 
     return true;
 }

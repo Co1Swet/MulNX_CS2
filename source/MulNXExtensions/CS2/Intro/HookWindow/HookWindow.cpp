@@ -5,17 +5,17 @@
 bool HookWindow::Init() {
     this->pUISystem = this->FindModule<MulNX::UISystem>();
 
-    this->SubscribeSync("Hook/hWnd", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/hWnd", [](MulNX::Message& msg) {
         auto&& [hWnd] = msg.Access<HWND>();
-        this->hCS2Wnd = hWnd;
+        ins->hCS2Wnd = hWnd;
         // 窗口过程钩子
-        this->hkWndProc = MulNX::Hook::Create((uint8_t*)GetWindowLongPtrW(this->hCS2Wnd, GWLP_WNDPROC), [this](MulNX::Hook* hk, RegContext* ctx) {
-            auto then = this->HandleWndProc((HWND)ctx->rcx, ctx->rdx, ctx->r8, ctx->r9);
+        ins->hkWndProc = MulNX::Hook::Create((uint8_t*)GetWindowLongPtrW(ins->hCS2Wnd, GWLP_WNDPROC), [](MulNX::Hook* hk, RegContext* ctx) {
+            auto then = ins->HandleWndProc((HWND)ctx->rcx, ctx->rdx, ctx->r8, ctx->r9);
             if (then == MulNX::Hook::Then::Return)ctx->rax = 0;
             return then;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkWndProc, "WndProc");
-        ImGui_ImplWin32_Init(this->hCS2Wnd);
+        ins->RegisterAttachHook(ins->hkWndProc, "WndProc");
+        ImGui_ImplWin32_Init(ins->hCS2Wnd);
         });
     return true;
 }

@@ -2,8 +2,8 @@
 #include <MulNX/Base/UI/UI.hpp>
 
 bool DemoEventsRender::Init() {
-    this->SendTask("Update", "DemoSys", [this]() {
-        this->Update();
+    this->SendTask("Update", "DemoSys", []() {
+        ins->Update();
         return true;
         });
 

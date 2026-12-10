@@ -41,7 +41,7 @@ bool DemoPlayerInfoRender::Init() {
         .SubscribeAsyncEx<bool>("Demo/Info/Notify")
         ;
 
-    this->UIRegisterCallback("UI.Player.Info", [this](auto uico, auto umsg) {this->Menu(umsg);});
+    this->UIRegisterCallback("UI.Player.Info", [](auto uico, auto umsg) {ins->Menu(umsg);});
 
     return true;
 }

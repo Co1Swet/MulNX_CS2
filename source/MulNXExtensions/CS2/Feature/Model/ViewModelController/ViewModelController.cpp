@@ -53,35 +53,35 @@ void ViewModelController::MenuPlayer(MulNX::Message* umsg) {
 }
 
 bool ViewModelController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
 
-        auto tGetViewModelInfo = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::ViewModel::Func_GetViewModelInfo).Data();
-        this->hkGetViewModelInfo = MulNX::Hook::Create(tGetViewModelInfo, [this](MulNX::Hook* hk, RegContext* ctx) {
+        auto tGetViewModelInfo = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::ViewModel::Func_GetViewModelInfo).Data();
+        ins->hkGetViewModelInfo = MulNX::Hook::Create(tGetViewModelInfo, [](MulNX::Hook* hk, RegContext* ctx) {
             float* pOffsets = std::bit_cast<float*>(ctx->rdx);
             float* pFov = std::bit_cast<float*>(ctx->r8);
             hk->CallMaybeAs<GetViewModelInfo_t>((void*)ctx->rcx, pOffsets, pFov);
-            if (this->enableX.load(std::memory_order_acquire))
-                pOffsets[0] = this->offsetX.load(std::memory_order_acquire);
-            if (this->enableY.load(std::memory_order_acquire))
-                pOffsets[1] = this->offsetY.load(std::memory_order_acquire);
-            if (this->enableZ.load(std::memory_order_acquire))
-                pOffsets[2] = this->offsetZ.load(std::memory_order_acquire);
+            if (ins->enableX.load(std::memory_order_acquire))
+                pOffsets[0] = ins->offsetX.load(std::memory_order_acquire);
+            if (ins->enableY.load(std::memory_order_acquire))
+                pOffsets[1] = ins->offsetY.load(std::memory_order_acquire);
+            if (ins->enableZ.load(std::memory_order_acquire))
+                pOffsets[2] = ins->offsetZ.load(std::memory_order_acquire);
 
-            if (this->enableFov.load(std::memory_order_acquire))
-                *pFov = this->myFov.load(std::memory_order_acquire);
+            if (ins->enableFov.load(std::memory_order_acquire))
+                *pFov = ins->myFov.load(std::memory_order_acquire);
 
             return MulNX::Hook::Then::Return;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkGetViewModelInfo, "GetViewModelInfo");
+        ins->RegisterAttachHook(ins->hkGetViewModelInfo, "GetViewModelInfo");
 
-        auto tGetIfHandLeftSide = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::ViewModel::Func_GetIfHandLeftSide).Data();
-        this->hkGetIfHandLeftSide = MulNX::Hook::Create(tGetIfHandLeftSide, [this](MulNX::Hook* hk, RegContext* ctx) {
+        auto tGetIfHandLeftSide = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::ViewModel::Func_GetIfHandLeftSide).Data();
+        ins->hkGetIfHandLeftSide = MulNX::Hook::Create(tGetIfHandLeftSide, [](MulNX::Hook* hk, RegContext* ctx) {
             ctx->rax = hk->CallMaybeAs<GetHandSide_t>((void*)ctx->rcx);
-            if (this->enableHandSide.load(std::memory_order_acquire))
-                ctx->rax = this->isLeftHandSide.load(std::memory_order_acquire);
+            if (ins->enableHandSide.load(std::memory_order_acquire))
+                ctx->rax = ins->isLeftHandSide.load(std::memory_order_acquire);
             return MulNX::Hook::Then::Return;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkGetIfHandLeftSide, "GetIfHandLeftSide");
+        ins->RegisterAttachHook(ins->hkGetIfHandLeftSide, "GetIfHandLeftSide");
 
         });
 
@@ -90,18 +90,18 @@ bool ViewModelController::Init() {
         .SubscribeAsync<void>("ViewModel/DisableAll")
         ;
 
-    this->UIRegisterCallback("UI.3DVision", [this](auto&&...) {this->Menu();});
-    this->UIRegisterCallback("UI.Player.Info", [this](auto uico, auto umsg) {
+    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {ins->Menu();});
+    this->UIRegisterCallback("UI.Player.Info", [](auto uico, auto umsg) {
         try {
-            this->MenuPlayer(umsg);
+            ins->MenuPlayer(umsg);
         }
         catch (const MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         });
 
-    this->SendTask("Update", "CSControl", [this]() {
-        this->Update();
+    this->SendTask("Update", "CSControl", []() {
+        ins->Update();
         return true;
         });
 

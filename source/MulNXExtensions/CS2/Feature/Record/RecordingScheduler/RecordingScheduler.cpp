@@ -2,8 +2,8 @@
 
 bool RecordingScheduler::Init() {
 
-    this->SubscribeSync("Hook/CSMainLoop", [this](auto&&...)->bool {
-        this->Update();
+    this->SubscribeSync("Hook/CSMainLoop", [](auto&&...)->bool {
+        ins->Update();
         return true;
         });
 
@@ -42,8 +42,8 @@ void RecordingScheduler::ProcessMsg(MulNX::Message& msg) {
 
 MulNX::CoTask RecordingScheduler::Main() {
     while (true) {
-        co_await this->WaitUntil([this]() {
-            return !this->recordQueue.empty();
+        co_await this->WaitUntil([]() {
+            return !ins->recordQueue.empty();
             });
         auto unit = this->recordQueue.front();
         this->recordQueue.pop();

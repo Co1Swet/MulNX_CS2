@@ -23,25 +23,25 @@ bool CSReShadeController::Init() {
         .SubscribeAsync<void>("ReShade/Off")
         ;
 
-    this->SubscribeSync("Hook/Present/First", [this](auto&&...) {
-        return this->InitInterface();
+    this->SubscribeSync("Hook/Present/First", [](auto&&...) {
+        return ins->InitInterface();
         });
 
-    this->SubscribeSync("GraphicsSync/ID3D11DeviceContext/Ready", [this](MulNX::Message& msg) {
+    this->SubscribeSync("GraphicsSync/ID3D11DeviceContext/Ready", [](MulNX::Message& msg) {
         auto&& [pContext] = msg.Access<ID3D11DeviceContext*>();
         auto t = (uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(33);
-        this->hkOMSetRenderTargets = MulNX::Hook::Create(t, [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->OnOMSetRenderTargets(hk, ctx);
+        ins->hkOMSetRenderTargets = MulNX::Hook::Create(t, [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnOMSetRenderTargets(hk, ctx);
             }, false, { .useXmm = false }) | value_or_throw;
-        this->RegisterAttachHook(this->hkOMSetRenderTargets, "OMSetRenderTargets");
+        ins->RegisterAttachHook(ins->hkOMSetRenderTargets, "OMSetRenderTargets");
         });
 
-    this->UIRegisterCallback("UI.3DVision", [this](auto&&...) {
-        this->Menu();
+    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {
+        ins->Menu();
         });
 
-    this->SendTask("Update", "CSControl", [this]() {
-        this->Update();
+    this->SendTask("Update", "CSControl", []() {
+        ins->Update();
         return true;
         });
 

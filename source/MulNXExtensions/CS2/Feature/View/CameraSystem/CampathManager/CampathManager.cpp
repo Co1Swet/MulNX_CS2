@@ -6,15 +6,15 @@ bool CampathManager::Init() {
     this->pCamDrawer = this->FindModule<CamDrawer>();
     this->pSpatialProbeService = this->FindModule<SpatialProbeService>();
 
-    this->SendUIRoot(this->GetName(), [this](auto&&...) {return this->UI();});
+    this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->UI();});
 
-    this->Path()->CreateKey("kCampaths", "Campaths", [this](MulNX::PathManager* pathManager)->bool {
+    this->Path()->CreateKey("kCampaths", "Campaths", [](MulNX::PathManager* pathManager)->bool {
         auto oPath = pathManager->PathGetFromKey("kCampaths");
         if (!oPath) {
-            this->LogError("无法从 kCampaths 解析到路径");
+            ins->LogError("无法从 kCampaths 解析到路径");
             return false;
         }
-        this->LogSucc(std::format("成功设置运镜轨道资源路径为：{}", oPath->string()));
+        ins->LogSucc(std::format("成功设置运镜轨道资源路径为：{}", oPath->string()));
         return true;
         });
     this->Path()->KeyBindDynamic("kCampaths", "kCurrentPack");
@@ -35,39 +35,39 @@ bool CampathManager::Init() {
         .SubscribeAsync("Campath/UnDrawOne")
         ;
 
-    this->SubscribeSync("CamSync/Clear", [this](auto&&...) {
-        std::unique_lock lock(this->smutex);
-        this->CampathClearAll();
+    this->SubscribeSync("CamSync/Clear", [](auto&&...) {
+        std::unique_lock lock(ins->smutex);
+        ins->CampathClearAll();
         });
 
-    this->SubscribeSync("CamSync/SaveAll", [this](auto&&...) {
-        std::unique_lock lock(this->smutex);
-        this->CampathSaveAll();
+    this->SubscribeSync("CamSync/SaveAll", [](auto&&...) {
+        std::unique_lock lock(ins->smutex);
+        ins->CampathSaveAll();
         });
 
-    this->SubscribeSync("CamSync/Load", [this](auto&&...) {
-        std::unique_lock lock(this->smutex);
-        auto o = this->Path()->PathGetFromKey("kCampaths");
+    this->SubscribeSync("CamSync/Load", [](auto&&...) {
+        std::unique_lock lock(ins->smutex);
+        auto o = ins->Path()->PathGetFromKey("kCampaths");
         if (!o) {
-            this->LogError("无法从 kCampaths 解析到路径");
+            ins->LogError("无法从 kCampaths 解析到路径");
             return;
         }
         fs::path dirCampaths = *o;
         auto res = fs::SubFileNames(dirCampaths);
         if (!res.has_value()) {
-            this->LogError(res.error().message());
+            ins->LogError(res.error().message());
             return;
         }
         auto campathNames = res.value();
         for (const std::string& campathName : campathNames) {
-            if (!this->CampathLoad(dirCampaths / campathName)) {
-                this->LogError(std::format("运镜轨道加载失败：{}", campathName));
+            if (!ins->CampathLoad(dirCampaths / campathName)) {
+                ins->LogError(std::format("运镜轨道加载失败：{}", campathName));
             }
         }
-        this->LogInfo(std::format("尝试加载运镜轨道总数： {}", campathNames.size()));
-        this->LogSucc(std::format("成功加载运镜轨道总数： {}", this->campaths.size()));
-        if (campathNames.size() != this->campaths.size()) {
-            this->LogError("存在加载失败！");
+        ins->LogInfo(std::format("尝试加载运镜轨道总数： {}", campathNames.size()));
+        ins->LogSucc(std::format("成功加载运镜轨道总数： {}", ins->campaths.size()));
+        if (campathNames.size() != ins->campaths.size()) {
+            ins->LogError("存在加载失败！");
         }
         });
 

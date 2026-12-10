@@ -87,7 +87,7 @@ bool MulNX::MessageManager::HandleDispatch()const {
     return false;
 }
 
-bool MulNX::MessageManager::SubscribeSync(const std::string& type, std::move_only_function<void(MulNX::Message&)> handle) {
+bool MulNX::MessageManager::SubscribeSync(const std::string& type, MSCB handle) {
     MulNX::MsgType hashed = MulNX::HashString(type);
     this->AddMsgMeta(type, hashed);
     this->syncMap[hashed].push_back(std::move(handle));
@@ -100,7 +100,7 @@ bool MulNX::MessageManager::PublishSync(MulNX::Message& msg)const {
     auto& subscribers = it->second;
     try {
         for (auto& subscriber : subscribers) {
-            const_cast<std::move_only_function<void(MulNX::Message&)>&>(subscriber)(msg);
+            const_cast<MSCB&>(subscriber)(msg);
         }
     }
     catch (const std::exception& e) {

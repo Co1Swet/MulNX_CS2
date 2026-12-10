@@ -9,24 +9,24 @@ bool HookDamageReport::Init() {
     this->pClientPanorama = this->FindModule<ClientPanorama>();
     this->pDamageRecorder = this->FindModule<DamageRecorder>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        auto tPos_Check_m_nSendUpdate = this->CS2->client.GetTextRegion()
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        auto tPos_Check_m_nSendUpdate = ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::DamageReport::Pos_Check_m_nSendUpdate).Data();
-        this->hkPos_Check_m_nSendUpdate = MulNX::Hook::Create(tPos_Check_m_nSendUpdate, [this](MulNX::Hook* hk, RegContext* ctx) {
-            if (this->enable.load(std::memory_order_acquire) == false)return MulNX::Hook::Then::Continue;
-            this->needUpdate = true;
+        ins->hkPos_Check_m_nSendUpdate = MulNX::Hook::Create(tPos_Check_m_nSendUpdate, [](MulNX::Hook* hk, RegContext* ctx) {
+            if (ins->enable.load(std::memory_order_acquire) == false)return MulNX::Hook::Then::Continue;
+            ins->needUpdate = true;
             return MulNX::Hook::Then::Continue;
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_Check_m_nSendUpdate, "Pos_Check_m_nSendUpdate");
+        ins->RegisterAttachHook(ins->hkPos_Check_m_nSendUpdate, "Pos_Check_m_nSendUpdate");
 
-        auto tPos_GettedController = this->CS2->client.GetTextRegion()
+        auto tPos_GettedController = ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::DamageReport::Pos_GettedController).Data();
-        this->hkPos_GettedController = MulNX::Hook::Create(tPos_GettedController, [this](MulNX::Hook* hk, RegContext* ctx) {
-            CS2::C_CSPlayerPawn* pObservingPawn = this->CS2Entitys->TryGetObservingPawn();
+        ins->hkPos_GettedController = MulNX::Hook::Create(tPos_GettedController, [](MulNX::Hook* hk, RegContext* ctx) {
+            CS2::C_CSPlayerPawn* pObservingPawn = ins->CS2Entitys->TryGetObservingPawn();
             if (!pObservingPawn)
                 return MulNX::Hook::Then::Continue;
 
-            auto* pObservingController = this->CS2Entitys
+            auto* pObservingController = ins->CS2Entitys
                 ->GetBaseEntityFromHandle(MulNX::MRead(pObservingPawn->m_hController()))
                 ->As<CS2::CCSPlayerController>();
 
@@ -35,16 +35,16 @@ bool HookDamageReport::Init() {
             }
             return MulNX::Hook::Then::Continue;
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_GettedController, "Pos_GettedController");
+        ins->RegisterAttachHook(ins->hkPos_GettedController, "Pos_GettedController");
 
-        auto tFunc_UpdateDamageReport = this->CS2->client.GetTextRegion()
+        auto tFunc_UpdateDamageReport = ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::DamageReport::Func_UpdateDamageReport).Data();
-        this->pFunc_UpdateDamageReport = reinterpret_cast<UpdateDamageReport_t>(tFunc_UpdateDamageReport);
-        this->hkFunc_UpdateDamageReport = MulNX::Hook::Create(tFunc_UpdateDamageReport, [this](MulNX::Hook* hk, RegContext* ctx) {
-            auto* pObservingPawn = this->CS2Entitys->TryGetObservingPawn();
+        ins->pFunc_UpdateDamageReport = reinterpret_cast<UpdateDamageReport_t>(tFunc_UpdateDamageReport);
+        ins->hkFunc_UpdateDamageReport = MulNX::Hook::Create(tFunc_UpdateDamageReport, [](MulNX::Hook* hk, RegContext* ctx) {
+            auto* pObservingPawn = ins->CS2Entitys->TryGetObservingPawn();
             if (!pObservingPawn)return MulNX::Hook::Then::Continue;
 
-            auto* pObservedController = this->CS2Entitys
+            auto* pObservedController = ins->CS2Entitys
                 ->GetBaseEntityFromHandle(MulNX::MRead(pObservingPawn->m_hController()))
                 ->As<CS2::CCSPlayerController>();
             if (!pObservedController)return MulNX::Hook::Then::Continue;
@@ -52,12 +52,12 @@ bool HookDamageReport::Init() {
             auto* pDamageServices = MulNX::MRead(pObservedController->m_pDamageServices());
             if (!pDamageServices)return MulNX::Hook::Then::Continue;
 
-            auto hObserved = this->CS2Entitys->TryGetControllerHandle(pObservedController).value_or(CS2::CHandleBase());
+            auto hObserved = ins->CS2Entitys->TryGetControllerHandle(pObservedController).value_or(CS2::CHandleBase());
             if (!hObserved.Valid())return MulNX::Hook::Then::Continue;
             // 替换
             auto origSize = pDamageServices->m_DamageList.m_nSize;
             auto origData = pDamageServices->m_DamageList.m_pData;
-            this->RefreshPool(pObservedController, hObserved);
+            ins->RefreshPool(pObservedController, hObserved);
             auto& pool = CFakeDamageRecordPool::Get();
             pDamageServices->m_DamageList.m_nSize = pool.Count();
             pDamageServices->m_DamageList.m_pData = pool.Data();
@@ -69,31 +69,31 @@ bool HookDamageReport::Init() {
             pDamageServices->m_DamageList.m_pData = origData;
             return MulNX::Hook::Then::Return;
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkFunc_UpdateDamageReport, "Func_UpdateDamageReport");
+        ins->RegisterAttachHook(ins->hkFunc_UpdateDamageReport, "Func_UpdateDamageReport");
 
-        this->pFunc_DispatchClearAllPostRoundDamageReportPanels = (DispatchClearAllPostRoundDamageReportPanels_t)
-            this->CS2->client.GetTextRegion()
+        ins->pFunc_DispatchClearAllPostRoundDamageReportPanels = (DispatchClearAllPostRoundDamageReportPanels_t)
+            ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::DamageReport::Pos_Call_DispatchClearAllPostRoundDamageReportPanels)
             .TryGetCallTarget();
         });
 
-    this->SubscribeSync("Hook/CSMainLoop", [this](auto&&...) {
-        if (this->needUpdate == false)return;
-        this->needUpdate = false;
-        this->UpdateDamageReport();
+    this->SubscribeSync("Hook/CSMainLoop", [](auto&&...) {
+        if (ins->needUpdate == false)return;
+        ins->needUpdate = false;
+        ins->UpdateDamageReport();
         });
 
-    this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [this](auto&&...) {
-        this->ClearDamageReport();
+    this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [](auto&&...) {
+        ins->ClearDamageReport();
         });
 
-    this->SubscribeSync("Hook/ClearForSee", [this](auto&&...) {
+    this->SubscribeSync("Hook/ClearForSee", [](auto&&...) {
         // 录制前清空伤害报告
-        this->ClearDamageReport();
+        ins->ClearDamageReport();
         });
 
-    this->UIRegisterCallback("UI.HUDTeamCounter", [this](auto&&...) {
-        this->Menu();
+    this->UIRegisterCallback("UI.HUDTeamCounter", [](auto&&...) {
+        ins->Menu();
         });
 
     return true;

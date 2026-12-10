@@ -15,6 +15,6 @@ bool MediaSystem::Init() {
     av::init();
     av::set_logging_level(AV_LOG_WARNING);
     this->LogSucc("FFmpeg 初始化成功");
-    this->SendUIRoot(this->GetName(), [this](auto uico, auto&&...) { this->Window(uico); });
+    this->SendUIRoot(this->GetName(), [](auto uico, auto&&...) { ins->Window(uico); });
     return true;
 }

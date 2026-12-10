@@ -58,12 +58,12 @@ bool CameraSystem::Init() {
     this->pCamPackManager = this->FindModule<CamPackManager>();
     this->pCamPlayScheduler = this->FindModule<CamPlayScheduler>();
 
-    this->Path()->CreateKey("kCamPacks", {}, [this](MulNX::PathManager* PathManager)->bool {
+    this->Path()->CreateKey("kCamPacks", {}, [](MulNX::PathManager* PathManager)->bool {
         return true;
         });
     auto dirCameraSystem = this->PathGet("CamPacks").parent_path();
     this->Path()->KeyBindStatic("kCamPacks", dirCameraSystem);
-    this->SendUIRoot(this->GetName(), [this](auto uico, auto&&...) {return this->Window(uico);});
+    this->SendUIRoot(this->GetName(), [](auto uico, auto&&...) {return ins->Window(uico);});
 
     (*this)
         .SubscribeAsync("Global/Save")
@@ -71,8 +71,8 @@ bool CameraSystem::Init() {
         .SubscribeAsync("Command/SpecPlayer")
         ;
 
-    this->SubscribeSync("System/Init/End", [this](auto&&...) {
-        auto* PathManager = this->Path();
+    this->SubscribeSync("System/Init/End", [](auto&&...) {
+        auto* PathManager = ins->Path();
         PathManager->KeySetCurrent("kCurrentPack", {});
         PathManager->KeySetCurrent("kCamPacks", "CamPacks");
         });

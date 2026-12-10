@@ -159,16 +159,16 @@ void PlayerHub::TimeRend(const TimeLiner* timeline, ImDrawList*) {
 bool PlayerHub::Init() {
     this->pUico = this->FindModule<MulNX::UICoordinator>();
 
-    this->SendUIRoot(this->GetName(), [this](auto* uico, auto&&...) {
+    this->SendUIRoot(this->GetName(), [](auto* uico, auto&&...) {
         try {
-            this->Window(uico);
+            ins->Window(uico);
         }
         catch (const std::exception& e) {
-            this->LogWarning(std::format("在绘制玩家信息时捕获到异常：{}", e.what()));
+            ins->LogWarning(std::format("在绘制玩家信息时捕获到异常：{}", e.what()));
         }
         });
-    this->UIRegisterCallback("UI.Advanced", [this](auto&&...) {
-        MulNX::UI::Checkbox("玩家信息管理", this->showWindow);
+    this->UIRegisterCallback("UI.Advanced", [](auto&&...) {
+        MulNX::UI::Checkbox("玩家信息管理", ins->showWindow);
         });
     return true;
 }

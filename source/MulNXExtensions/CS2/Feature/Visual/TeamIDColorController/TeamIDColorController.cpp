@@ -38,30 +38,30 @@ void TeamIDColorController::HubTeam(MulNX::Message* umsg) {
 }
 
 bool TeamIDColorController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/panorama.dll", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/panorama.dll", [](MulNX::Message& msg) {
         // Hook CLayoutFile::LoadFromFile
-        auto target = this->CS2->panorama.GetTextRegion().FindRegion(CS2::Signatures::Hud::CLayoutFile_LoadFromFile).Data();
+        auto target = ins->CS2->panorama.GetTextRegion().FindRegion(CS2::Signatures::Hud::CLayoutFile_LoadFromFile).Data();
 
-        this->hkLoadFromFile = MulNX::Hook::Create(target, [this](MulNX::Hook* hk, RegContext* ctx) -> MulNX::Hook::Then {
+        ins->hkLoadFromFile = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) -> MulNX::Hook::Then {
             // RCX=this, RDX=filePath, R8=unk
             const char* filePath = reinterpret_cast<const char*>(ctx->rdx);
             if (filePath && strstr(filePath, "hudreticle.xml")) {
-                this->inHudReticle = true;
+                ins->inHudReticle = true;
                 auto result = reinterpret_cast<CLayoutFile_LoadFromFile_t>(hk->pMaybeRawFunc)((void*)ctx->rcx, filePath, ctx->r8);
                 *reinterpret_cast<int*>(&ctx->rax) = result;
-                this->inHudReticle = false;
+                ins->inHudReticle = false;
                 return MulNX::Hook::Then::Return;
             }
             return MulNX::Hook::Then::Continue;
             }
         ) | value_or_throw;
-        this->RegisterAttachHook(this->hkLoadFromFile, "CLayoutFile::LoadFromFile");
+        ins->RegisterAttachHook(ins->hkLoadFromFile, "CLayoutFile::LoadFromFile");
 
         // 获取 CStylePropertyWashColor 的虚表
-        void** vtable = (void**)Afx::BinUtils::FindClassVtable(this->CS2->panorama.hModule,
+        void** vtable = (void**)Afx::BinUtils::FindClassVtable(ins->CS2->panorama.hModule,
             ".?AVCStylePropertyWashColor@panorama@@", 0, 0);
         if (!vtable) {
-            this->LogError("查找失败");
+            ins->LogError("查找失败");
             return;
         }
 
@@ -70,36 +70,36 @@ bool TeamIDColorController::Init() {
         auto cloneFunc = (void(__fastcall*)(void*, void*))(vtable[1]);
 
         // Hook Parse
-        this->hkWashColorParse = MulNX::Hook::Create((uint8_t*)parseFunc, [this](MulNX::Hook* hk, RegContext* ctx) -> MulNX::Hook::Then {
-            if (!this->inHudReticle) return MulNX::Hook::Then::Continue;
+        ins->hkWashColorParse = MulNX::Hook::Create((uint8_t*)parseFunc, [](MulNX::Hook* hk, RegContext* ctx) -> MulNX::Hook::Then {
+            if (!ins->inHudReticle) return MulNX::Hook::Then::Continue;
 
             const char* colorStr = reinterpret_cast<const char*>(ctx->r8);
             WashColor* objPtr = reinterpret_cast<WashColor*>(ctx->rcx);
 
             if (colorStr && strcmp(colorStr, "#eabe54") == 0) {
-                this->tWashColors.insert(objPtr);
+                ins->tWashColors.insert(objPtr);
             }
             else if (colorStr && strcmp(colorStr, "rgb(150, 200, 250)") == 0) {
-                this->ctWashColors.insert(objPtr);
+                ins->ctWashColors.insert(objPtr);
             }
             return MulNX::Hook::Then::Continue;
             }
         ) | value_or_throw;
-        this->RegisterAttachHook(this->hkWashColorParse, "CStylePropertyWashColor::Parse");
+        ins->RegisterAttachHook(ins->hkWashColorParse, "CStylePropertyWashColor::Parse");
 
         // Hook Clone
-        this->hkWashColorClone = MulNX::Hook::Create((uint8_t*)cloneFunc, [this](MulNX::Hook* hk, RegContext* ctx) -> MulNX::Hook::Then {
-            if (!this->inHudReticle) return MulNX::Hook::Then::Continue;
+        ins->hkWashColorClone = MulNX::Hook::Create((uint8_t*)cloneFunc, [](MulNX::Hook* hk, RegContext* ctx) -> MulNX::Hook::Then {
+            if (!ins->inHudReticle) return MulNX::Hook::Then::Continue;
 
             WashColor* src = reinterpret_cast<WashColor*>(ctx->rcx);
             WashColor* dst = reinterpret_cast<WashColor*>(ctx->rdx);
 
-            if (this->tWashColors.count(src)) this->tWashColors.insert(dst);
-            if (this->ctWashColors.count(src)) this->ctWashColors.insert(dst);
+            if (ins->tWashColors.count(src)) ins->tWashColors.insert(dst);
+            if (ins->ctWashColors.count(src)) ins->ctWashColors.insert(dst);
             return MulNX::Hook::Then::Continue;
             }
         ) | value_or_throw;
-        this->RegisterAttachHook(this->hkWashColorClone, "CStylePropertyWashColor::Clone");
+        ins->RegisterAttachHook(ins->hkWashColorClone, "CStylePropertyWashColor::Clone");
         });
 
     (*this)
@@ -109,12 +109,12 @@ bool TeamIDColorController::Init() {
         .SubscribeAsync<void>("TeamIDColor/CT/Reset")
         ;
 
-    this->SendTask("Update", "CSControl", [this]() {
-        this->Update();
+    this->SendTask("Update", "CSControl", []() {
+        ins->Update();
         return true;
         });
 
-    this->UIRegisterCallback("UI.Team.Info", [this](auto, auto msg) {this->HubTeam(msg);});
+    this->UIRegisterCallback("UI.Team.Info", [](auto, auto msg) {ins->HubTeam(msg);});
 
     return true;
 }

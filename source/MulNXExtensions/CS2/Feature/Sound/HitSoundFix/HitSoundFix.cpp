@@ -4,29 +4,29 @@
 #include <Mirror/CS2Hash/CS2Hash.hpp>
 
 bool HitSoundFix::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto pFunc = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::PlayEntitySound);
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        auto pFunc = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::PlayEntitySound);
         if (!pFunc.IsValid())MulNX::ErrorTerminate("无法找到 PlayEntitySount 函数的签名！");
-        this->pPlayEntitySound = std::bit_cast<CS2::PlayEntitySound_t>(pFunc.Data());
+        ins->pPlayEntitySound = std::bit_cast<CS2::PlayEntitySound_t>(pFunc.Data());
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [](MulNX::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         try {
-            this->HandleOnPlayerHurt(pEvent);
+            ins->HandleOnPlayerHurt(pEvent);
         }
         catch (MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [](MulNX::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         try {
-            this->HandleOnPlayerDeath(pEvent);
+            ins->HandleOnPlayerDeath(pEvent);
         }
         catch (MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         });
 

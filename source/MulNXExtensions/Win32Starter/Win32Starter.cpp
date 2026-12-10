@@ -37,20 +37,20 @@ bool Win32Starter::Init() {
 
     this->clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
-    this->pUISystem->FrameBefore = [this]() {
+    this->pUISystem->FrameBefore = []() {
         // Handle window being minimized or screen locked
-        if (this->SwapChainOccluded && this->pSwapChain->Present(0, DXGI_PRESENT_TEST) == DXGI_STATUS_OCCLUDED) {
+        if (ins->SwapChainOccluded && ins->pSwapChain->Present(0, DXGI_PRESENT_TEST) == DXGI_STATUS_OCCLUDED) {
             ::Sleep(10);
             return false;
         }
-        this->SwapChainOccluded = false;
+        ins->SwapChainOccluded = false;
 
         // Handle window resize (we don't resize directly in the WM_SIZE handler)
-        if (this->ResizeWidth != 0 && this->ResizeHeight != 0) {
-            CleanupRenderTarget();
-            this->pSwapChain->ResizeBuffers(0, this->ResizeWidth, this->ResizeHeight, DXGI_FORMAT_UNKNOWN, 0);
-            this->ResizeWidth = this->ResizeHeight = 0;
-            CreateRenderTarget();
+        if (ins->ResizeWidth != 0 && ins->ResizeHeight != 0) {
+            ins->CleanupRenderTarget();
+            ins->pSwapChain->ResizeBuffers(0, ins->ResizeWidth, ins->ResizeHeight, DXGI_FORMAT_UNKNOWN, 0);
+            ins->ResizeWidth = ins->ResizeHeight = 0;
+            ins->CreateRenderTarget();
         }
 
         // Start the Dear ImGui frame
@@ -60,22 +60,22 @@ bool Win32Starter::Init() {
         return true;
         };
 
-    this->pUISystem->FrameBehind = [this]() {
+    this->pUISystem->FrameBehind = []() {
         // Rendering
         ImGui::Render();
         const float clear_color_with_alpha[4] = {
-            this->clear_color.x * this->clear_color.w,
-            this->clear_color.y * this->clear_color.w,
-            this->clear_color.z * this->clear_color.w,
-            this->clear_color.w
+            ins->clear_color.x * ins->clear_color.w,
+            ins->clear_color.y * ins->clear_color.w,
+            ins->clear_color.z * ins->clear_color.w,
+            ins->clear_color.w
         };
-        this->pd3dDeviceContext->OMSetRenderTargets(1, &this->mainRenderTargetView, nullptr);
-        this->pd3dDeviceContext->ClearRenderTargetView(this->mainRenderTargetView, clear_color_with_alpha);
+        ins->pd3dDeviceContext->OMSetRenderTargets(1, &ins->mainRenderTargetView, nullptr);
+        ins->pd3dDeviceContext->ClearRenderTargetView(ins->mainRenderTargetView, clear_color_with_alpha);
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
         // Present
-        HRESULT hr = this->pSwapChain->Present(1, 0);   // Present with vsync
+        HRESULT hr = ins->pSwapChain->Present(1, 0);   // Present with vsync
         //HRESULT hr = g_pSwapChain->Present(0, 0); // Present without vsync
-        this->SwapChainOccluded = (hr == DXGI_STATUS_OCCLUDED);
+        ins->SwapChainOccluded = (hr == DXGI_STATUS_OCCLUDED);
         };
     
     // 发送UI启动命令
@@ -101,8 +101,8 @@ void Win32Starter::Run() {
     }
     this->LogWarning(I18n("sys.shutdown_warning"));
     this->PublishAsync("System/Stop"_hash);
-    this->SendTask("Stop", "MulNXMain", [this]() {
-        this->pUISystem->HandleUpdate();
+    this->SendTask("Stop", "MulNXMain", []() {
+        ins->pUISystem->HandleUpdate();
         return true;
         });
 }

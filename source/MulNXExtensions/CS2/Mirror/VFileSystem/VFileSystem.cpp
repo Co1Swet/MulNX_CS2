@@ -1,9 +1,9 @@
 #include "VFileSystem.hpp"
 
 bool VFileSystem::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/filesystem_stdio.dll", [this](auto&&...) {
-        this->filesystem_stdio = MulNX::Memory::DllModule(L"filesystem_stdio.dll");
-        this->pGameVFileSystem = (void*)(this->filesystem_stdio.GetBaseAddress() +
+    this->SubscribeSync("Hook/LoadLibraryExW/filesystem_stdio.dll", [](auto&&...) {
+        ins->filesystem_stdio = MulNX::Memory::DllModule(L"filesystem_stdio.dll");
+        ins->pGameVFileSystem = (void*)(ins->filesystem_stdio.GetBaseAddress() +
             cs2_dumper::interfaces::filesystem_stdio_dll::VFileSystem017);
         });
 

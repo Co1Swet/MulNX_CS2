@@ -32,54 +32,54 @@ void NameController::UIPlayer(MulNX::Message* msg) {
 bool NameController::Init() {
     this->SubscribeAsyncEx<Steam64UID>("Name/Player/Set");
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
 
-        auto pFnGetDecoratedPlayerName = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Utils::GetDecoratedPlayerName).Data();
-        this->hkGetDecoratedPlayerName = MulNX::Hook::Create(pFnGetDecoratedPlayerName, [this](MulNX::Hook* hk, RegContext* ctx) {
+        auto pFnGetDecoratedPlayerName = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Utils::GetDecoratedPlayerName).Data();
+        ins->hkGetDecoratedPlayerName = MulNX::Hook::Create(pFnGetDecoratedPlayerName, [](MulNX::Hook* hk, RegContext* ctx) {
             try {
-                return this->HandleGetDecoratedPlayerName(hk, ctx);
+                return ins->HandleGetDecoratedPlayerName(hk, ctx);
             }
             catch (MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return MulNX::Hook::Then::SkipAllAndContinue;
             }, true, { .callRawFirst = true }) | value_or_throw;
-        this->RegisterAttachHook(this->hkGetDecoratedPlayerName,
+        ins->RegisterAttachHook(ins->hkGetDecoratedPlayerName,
             "PosInFunc_GetDecoratedPlayerName");
 
         // fn has 3rd reference to string "WWWWWWWWWWWWWWWW"
-        uint8_t** vtable = (uint8_t**)Afx::BinUtils::FindClassVtable(this->CS2->client.hModule, ".?AVCCSPlayerController@@", 0, 0);
+        uint8_t** vtable = (uint8_t**)Afx::BinUtils::FindClassVtable(ins->CS2->client.hModule, ".?AVCCSPlayerController@@", 0, 0);
         if (!vtable)MulNX::ErrorTerminate("找不到pCCSPlayerController::vtable");
         
         auto pCCSPlayerController_GetPlayerName = vtable[230];
-        this->hkGetPlayerName = MulNX::Hook::Create(pCCSPlayerController_GetPlayerName, [this](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkGetPlayerName = MulNX::Hook::Create(pCCSPlayerController_GetPlayerName, [](MulNX::Hook* hk, RegContext* ctx) {
             auto playerController = (CS2::CCSPlayerController*)ctx->rcx;
             // 调用原始函数获取原始名字
             ctx->rax = (uint64_t)reinterpret_cast<GetPlayerName_t>(hk->pMaybeRawFunc)(playerController);
             // 获取 SteamID
             uint64_t steamId = *playerController->m_steamID();
             // 而在这里，我们则需要加锁，因为我们要访问替换表了
-            std::shared_lock lock(this->smutex);
-            auto it = this->nameReplaceInfo.find(steamId);
+            std::shared_lock lock(ins->smutex);
+            auto it = ins->nameReplaceInfo.find(steamId);
 
             // 根据映射表决定返回值
-            if (it != this->nameReplaceInfo.end()) {
-                ctx->rax = (uintptr_t)this->nameReplace[it->second];
+            if (it != ins->nameReplaceInfo.end()) {
+                ctx->rax = (uintptr_t)ins->nameReplace[it->second];
             }
 
             return MulNX::Hook::Then::Return; // 已调用原始函数，不再重复执行
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkGetPlayerName, "GetPlayerName");
+        ins->RegisterAttachHook(ins->hkGetPlayerName, "GetPlayerName");
 
-        this->SendTask("Update", "CSControl", [this]() {
-            this->Update();
+        ins->SendTask("Update", "CSControl", []() {
+            ins->Update();
             return true;
             });
 
 
         });
 
-    this->UIRegisterCallback("UI.Player.Info", [this](auto, auto msg) {return this->UIPlayer(msg);});
+    this->UIRegisterCallback("UI.Player.Info", [](auto, auto msg) {return ins->UIPlayer(msg);});
 
     return true;
 }

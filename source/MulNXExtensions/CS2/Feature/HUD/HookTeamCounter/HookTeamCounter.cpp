@@ -35,23 +35,23 @@ void HookTeamCounter::Menu() {
 }
 
 bool HookTeamCounter::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        this->OnClient();
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        ins->OnClient();
         });
 
-    this->UIRegisterCallback("UI.HUDTeamCounter", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.HUDTeamCounter", [](auto&&...) {return ins->Menu();});
 
     return true;
 }
 void HookTeamCounter::OnClient() {
     auto target = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Func_FillPlayerSlotCache).FindFuncStart().Data();
-    this->hkTeamCounterFillPlayerSlotCache = MulNX::Hook::Create(target, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkTeamCounterFillPlayerSlotCache = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) {
         try {
-            this->HandleTeamCounterFillPlayerSlotCacheHook(hk, ctx);
+            ins->HandleTeamCounterFillPlayerSlotCacheHook(hk, ctx);
         }
         catch (const MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         return MulNX::Hook::Then::Continue;
         }) | value_or_throw;
@@ -59,22 +59,22 @@ void HookTeamCounter::OnClient() {
 
     auto tPos_UpdatePanoramaFullInfoVisible = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Pos_UpdatePanoramaFullInfoVisible).Data();
-    this->hkPos_UpdatePanoramaFullInfoVisible = MulNX::Hook::Create(tPos_UpdatePanoramaFullInfoVisible, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkPos_UpdatePanoramaFullInfoVisible = MulNX::Hook::Create(tPos_UpdatePanoramaFullInfoVisible, [](MulNX::Hook* hk, RegContext* ctx) {
         try {
-            if (!this->showEquipmentInfo.load(std::memory_order_acquire)) {
+            if (!ins->showEquipmentInfo.load(std::memory_order_acquire)) {
                 ctx->r8 = false;
                 return MulNX::Hook::Then::Continue;
             }
-            if (this->hideEquipmentInfoWhenActive.load(std::memory_order_acquire)) {
-                auto pGameRules = this->CS2->client.dwGameRules();
+            if (ins->hideEquipmentInfoWhenActive.load(std::memory_order_acquire)) {
+                auto pGameRules = ins->CS2->client.dwGameRules();
                 if (!pGameRules)return MulNX::Hook::Then::Continue;
                 if (pGameRules->IsGameActive()) {
                     ctx->r8 = false;
                     return MulNX::Hook::Then::Continue;
                 }
             }
-            if (this->hideEnemyEquipmentInfo.load(std::memory_order_acquire)) {
-                auto pOBingPawn = this->CS2Entitys->TryGetObservingPawn();
+            if (ins->hideEnemyEquipmentInfo.load(std::memory_order_acquire)) {
+                auto pOBingPawn = ins->CS2Entitys->TryGetObservingPawn();
                 if (!pOBingPawn)return MulNX::Hook::Then::Continue;
                 auto pCtrl = (CS2::CCSPlayerController*)ctx->rdi;
                 auto OBTeam = MulNX::MRead(pOBingPawn->m_iTeamNum());
@@ -84,7 +84,7 @@ void HookTeamCounter::OnClient() {
             }
         }
         catch (const MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         return MulNX::Hook::Then::Continue;
         }, true) | value_or_throw;
@@ -92,21 +92,21 @@ void HookTeamCounter::OnClient() {
 
     auto tPos_UpdatePanoramaNameVisible = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Pos_UpdatePanoramaNameVisible).Data();
-    this->hkPos_UpdatePanoramaNameVisible = MulNX::Hook::Create(tPos_UpdatePanoramaNameVisible, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkPos_UpdatePanoramaNameVisible = MulNX::Hook::Create(tPos_UpdatePanoramaNameVisible, [](MulNX::Hook* hk, RegContext* ctx) {
         try {
-            if (!this->showName) {
+            if (!ins->showName) {
                 ctx->r8 = false;
                 return MulNX::Hook::Then::Continue;
             }
-            if (this->hideNameWhenActive) {
-                auto pGameRules = this->CS2->client.dwGameRules();
+            if (ins->hideNameWhenActive) {
+                auto pGameRules = ins->CS2->client.dwGameRules();
                 if (!pGameRules)return MulNX::Hook::Then::Continue;
                 if (!pGameRules->IsGameActive())return MulNX::Hook::Then::Continue;
                 ctx->r8 = false;
             }
         }
         catch (const MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         }
         return MulNX::Hook::Then::Continue;
         }, true) | value_or_throw;
@@ -114,14 +114,14 @@ void HookTeamCounter::OnClient() {
 
     auto tPos_UpdatePanoramaNameVisible2 = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Pos_UpdatePanoramaNameVisible2).Data();
-    this->hkPos_UpdatePanoramaNameVisible2 = MulNX::Hook::Create(tPos_UpdatePanoramaNameVisible2, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkPos_UpdatePanoramaNameVisible2 = MulNX::Hook::Create(tPos_UpdatePanoramaNameVisible2, [](MulNX::Hook* hk, RegContext* ctx) {
         return MulNX::Hook::Then::SkipAllAndContinue;
         }, true) | value_or_throw;
     this->RegisterAttachHook(this->hkPos_UpdatePanoramaNameVisible2, "Pos_UpdatePanoramaNameVisible2");
 
     auto tPos_UpdatePanoramaSpecTargetVisible = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Pos_UpdatePanoramaSpecTargetVisible).Data() + 7;
-    this->hkPos_UpdatePanoramaSpecTargetVisible = MulNX::Hook::Create(tPos_UpdatePanoramaSpecTargetVisible, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkPos_UpdatePanoramaSpecTargetVisible = MulNX::Hook::Create(tPos_UpdatePanoramaSpecTargetVisible, [](MulNX::Hook* hk, RegContext* ctx) {
         ctx->r8 = false;
         return MulNX::Hook::Then::Continue;
         }, true) | value_or_throw;

@@ -15,7 +15,7 @@ void MediaParamManager::Menu() {
 }
 
 bool MediaParamManager::Init() {
-    this->UIRegisterCallback("UI.MediaSys", [this](auto&&...) {this->Menu();});
+    this->UIRegisterCallback("UI.MediaSys", [](auto&&...) {ins->Menu();});
 
     return true;
 }

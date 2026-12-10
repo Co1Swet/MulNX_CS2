@@ -6,8 +6,8 @@
 
 bool MulNX::GlobalVars::Init() {
 
-    this->SendTask("Main", "MulNXMain", [this]()->bool {
-        this->Main();
+    this->SendTask("Main", "MulNXMain", []()->bool {
+        ins->Main();
         return true;
         });
     return true;

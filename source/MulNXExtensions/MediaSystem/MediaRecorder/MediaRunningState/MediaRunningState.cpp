@@ -4,8 +4,8 @@ bool MediaRunningState::Init() {
     (*this)
         .SubscribeAsync("Media/Record/Stop");
 
-    this->SendTask("Update", "MediaState", [this](auto&&...) {
-        this->Update();
+    this->SendTask("Update", "MediaState", [](auto&&...) {
+        ins->Update();
         return true;
         });
 

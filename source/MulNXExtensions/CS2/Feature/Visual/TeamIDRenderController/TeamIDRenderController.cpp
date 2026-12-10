@@ -6,13 +6,13 @@ void TeamIDRenderController::Menu() {
 }
 
 bool TeamIDRenderController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        auto target = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::PosTeamID_CmpForHide);
-        auto jmp = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::PosTeamID_xxIt);
-        this->hkPosTeamID_CmpForHide = MulNX::Hook::Create(target.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
-            return this->HandleForShowTeamID((CS2::C_CSPlayerPawn*)ctx->rbx);
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::PosTeamID_CmpForHide);
+        auto jmp = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::PosTeamID_xxIt);
+        ins->hkPosTeamID_CmpForHide = MulNX::Hook::Create(target.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->HandleForShowTeamID((CS2::C_CSPlayerPawn*)ctx->rbx);
             }, true, { .userJmpTarget = (uintptr_t)jmp.Begin() }) | value_or_throw;
-        this->RegisterAttachHook(this->hkPosTeamID_CmpForHide,
+        ins->RegisterAttachHook(ins->hkPosTeamID_CmpForHide,
             "cl_teamid_overhead_maxdist_spec is read here for the comparison to decide Team ID display where rbx is C_CSPlayerPawn*");
         });
 
@@ -21,9 +21,9 @@ bool TeamIDRenderController::Init() {
         .SubscribeAsync<void>("TeamID/HideEnemy/Disable")
         ;
 
-    this->UIRegisterCallback("UI.3DVision", [this](auto&&...) {return this->Menu();});
-    this->SendTask("Update", "CSControl", [this]() {
-        this->Update();
+    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {return ins->Menu();});
+    this->SendTask("Update", "CSControl", []() {
+        ins->Update();
         return true;
         });
 

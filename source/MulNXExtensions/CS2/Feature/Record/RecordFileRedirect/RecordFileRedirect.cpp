@@ -4,16 +4,16 @@
 bool RecordFileRedirect::Init() {
     this->dirVideos = this->Path()->PathGetForShared("Videos");
 
-    this->SubscribeSync("MediaSync/SetOn", [this](MulNX::Message&) {
-        auto current = this->pMediaState->pCurrentOutputDir.load(std::memory_order_acquire);
-        fs::path snapshotDir = current ? *current : this->dirVideos;
+    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message&) {
+        auto current = ins->pMediaState->pCurrentOutputDir.load(std::memory_order_acquire);
+        fs::path snapshotDir = current ? *current : ins->dirVideos;
 
-        this->redirectBaseSnapshot.store(
+        ins->redirectBaseSnapshot.store(
             std::make_shared<fs::path>(snapshotDir),
             std::memory_order_release
         );
 
-        this->LogInfo(std::string("重定向文件夹快照已更新: ") + snapshotDir.string());
+        ins->LogInfo(std::string("重定向文件夹快照已更新: ") + snapshotDir.string());
     });
 
     return true;

@@ -99,20 +99,20 @@ void TrailsController::Menu() {
 bool TrailsController::Init() {
     this->pParticleMgr = this->FindModule<ParticleManager>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message&) {
-        auto target = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Projectile::Func_BaseCSGrenadeProjectile_DrawStuff).Data();
-        this->hkFunc_BaseCSGrenadeProjectile_DrawStuff = MulNX::Hook::Create(target, [this](MulNX::Hook* hk, RegContext* ctx) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message&) {
+        auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Projectile::Func_BaseCSGrenadeProjectile_DrawStuff).Data();
+        ins->hkFunc_BaseCSGrenadeProjectile_DrawStuff = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) {
             auto pProjectile = (CS2::C_BaseCSGrenadeProjectile*)ctx->rcx;
             char flag = *(char*)&ctx->rdx;
             if (*pProjectile->m_nSnapshotTrajectoryEffectIndex() == -1)
-                return this->HandleOnCreate(pProjectile);
+                return ins->HandleOnCreate(pProjectile);
             hk->CallMaybeAs<DrawStuff_t>(pProjectile, flag);
-            return this->HandleOnUpdate(pProjectile);
+            return ins->HandleOnUpdate(pProjectile);
             }) | value_or_throw;
-        this->RegisterAttachHook(this->hkFunc_BaseCSGrenadeProjectile_DrawStuff, "C_BaseCSGrenadeProjectile_DrawStuff");
+        ins->RegisterAttachHook(ins->hkFunc_BaseCSGrenadeProjectile_DrawStuff, "C_BaseCSGrenadeProjectile_DrawStuff");
 
-        this->sv_grenade_trajectory_prac_pipreview = this->CS2Con->GetCVarByName("sv_grenade_trajectory_prac_pipreview")->GetPtr<bool>();
-        this->sv_grenade_trajectory_time_spectator = this->CS2Con->GetCVarByName("sv_grenade_trajectory_time_spectator")->GetPtr<float>();
+        ins->sv_grenade_trajectory_prac_pipreview = ins->CS2Con->GetCVarByName("sv_grenade_trajectory_prac_pipreview")->GetPtr<bool>();
+        ins->sv_grenade_trajectory_time_spectator = ins->CS2Con->GetCVarByName("sv_grenade_trajectory_time_spectator")->GetPtr<float>();
         });
 
     (*this)
@@ -129,14 +129,14 @@ bool TrailsController::Init() {
         .SubscribeAsync<void>("Trails/ClearAll")
         .SubscribeAsync<float, float, float>("Trails/Prop");
 
-    this->SendTask("Update", "CSControl", [this]() {
-        this->Update();
+    this->SendTask("Update", "CSControl", []() {
+        ins->Update();
         return true;
         });
 
-    this->UIRegisterCallback("UI.3DVision", [this](auto&&...) {return this->Menu();});
-    this->UIRegisterCallback("UI.Player.Info", [this](auto, auto msg) {this->HubPlayer(msg);});
-    this->UIRegisterCallback("UI.Team.Info", [this](auto, auto msg) {this->HubTeam(msg);});
+    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {return ins->Menu();});
+    this->UIRegisterCallback("UI.Player.Info", [](auto, auto msg) {ins->HubPlayer(msg);});
+    this->UIRegisterCallback("UI.Team.Info", [](auto, auto msg) {ins->HubTeam(msg);});
 
     return true;
 }

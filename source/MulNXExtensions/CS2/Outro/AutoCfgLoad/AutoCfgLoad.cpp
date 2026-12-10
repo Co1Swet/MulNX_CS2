@@ -2,9 +2,9 @@
 #include <Support/TimeController/TimeController.hpp>
 
 bool AutoCfgLoad::Init() {
-    this->SubscribeSync("Hook/Present/First", [this](MulNX::Message& msg) {
-        auto dir = this->PathGet("GameLaunch");
-        this->FireAsyncCfg(dir);
+    this->SubscribeSync("Hook/Present/First", [](MulNX::Message& msg) {
+        auto dir = ins->PathGet("GameLaunch");
+        ins->FireAsyncCfg(dir);
         });
 
     (*this)
@@ -16,8 +16,8 @@ bool AutoCfgLoad::Init() {
         .SubscribeAsync<void>("CSCfg/Match")
         ;
 
-    this->SendTask("Main", "CSControl", [this]() {
-        this->Main();
+    this->SendTask("Main", "CSControl", []() {
+        ins->Main();
         return true;
         });
 

@@ -8,36 +8,36 @@ void HookSpotColor::Menu() {
 
 bool HookSpotColor::Init() {
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
         // 修改汇编分支进入着色
-        auto Pos_CmpToSetColor = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_CmpToSetColor);
-        this->hkPos_CmpToSetColor = MulNX::Hook::Create(Pos_CmpToSetColor.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
-            if (this->TColorMulti.load(std::memory_order_acquire) || this->CTColorMulti.load(std::memory_order_acquire))
+        auto Pos_CmpToSetColor = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_CmpToSetColor);
+        ins->hkPos_CmpToSetColor = MulNX::Hook::Create(Pos_CmpToSetColor.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            if (ins->TColorMulti.load(std::memory_order_acquire) || ins->CTColorMulti.load(std::memory_order_acquire))
                 ctx->rbx = 0;
             return MulNX::Hook::Then::Continue;
             }, true) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_CmpToSetColor, "Pos_CmpToSetColor");
+        ins->RegisterAttachHook(ins->hkPos_CmpToSetColor, "Pos_CmpToSetColor");
 
         // 让T显示五颜色
-        auto Pos_CmpToSetTColor = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_CmpToSetTColor);
-        this->hkPos_CmpToSetTColor = MulNX::Hook::Create(Pos_CmpToSetTColor.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
-            if (this->TColorMulti.load(std::memory_order_acquire))
+        auto Pos_CmpToSetTColor = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_CmpToSetTColor);
+        ins->hkPos_CmpToSetTColor = MulNX::Hook::Create(Pos_CmpToSetTColor.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            if (ins->TColorMulti.load(std::memory_order_acquire))
                 ctx->rax = 2;
             return MulNX::Hook::Then::SkipAllAndContinue;
             }, true, { .callRawFirst = true }) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_CmpToSetTColor, "Pos_CmpToSetTColor");
+        ins->RegisterAttachHook(ins->hkPos_CmpToSetTColor, "Pos_CmpToSetTColor");
 
         // 让CT显示五颜色
-        auto Pos_CmpToSetCTColor = this->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_CmpToSetCTColor);
-        this->hkPos_CmpToSetCTColor = MulNX::Hook::Create(Pos_CmpToSetCTColor.Data(), [this](MulNX::Hook* hk, RegContext* ctx) {
-            if (this->CTColorMulti.load(std::memory_order_acquire))
+        auto Pos_CmpToSetCTColor = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Spot::Pos_CmpToSetCTColor);
+        ins->hkPos_CmpToSetCTColor = MulNX::Hook::Create(Pos_CmpToSetCTColor.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            if (ins->CTColorMulti.load(std::memory_order_acquire))
                 ctx->rax = 3;
             return MulNX::Hook::Then::SkipAllAndContinue;
             }, true, { .callRawFirst = true }) | value_or_throw;
-        this->RegisterAttachHook(this->hkPos_CmpToSetCTColor, "Pos_CmpToSetCTColor");
+        ins->RegisterAttachHook(ins->hkPos_CmpToSetCTColor, "Pos_CmpToSetCTColor");
         });
 
-    this->UIRegisterCallback("UI.HUDRadar", [this](auto&&...) {return this->Menu();});
+    this->UIRegisterCallback("UI.HUDRadar", [](auto&&...) {return ins->Menu();});
 
     return true;
 }

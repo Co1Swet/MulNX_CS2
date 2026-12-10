@@ -2,13 +2,13 @@
 #include "EntityIterationMixin.hpp"
 
 bool BackgroundEntityScan::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](MulNX::Message& msg) {
-        this->SendTask("Main", "CSControl", [this]() {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+        ins->SendTask("Main", "CSControl", []() {
             try {
-                this->Main();
+                ins->Main();
             }
             catch (MulNX::Exception& e) {
-                this->LogError(e);
+                ins->LogError(e);
             }
             return true;
             });

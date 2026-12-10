@@ -11,17 +11,17 @@ bool ThrowableVoiceFix::Init() {
     this->pCSInventoryManager = this->FindModule<CSInventoryManager>();
     this->pResponseSystemMgr = this->FindModule<ResponseSystemMgr>();
     
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        this->pPlayEntitySound = this->FindModule<HitSoundFix>()->pPlayEntitySound;
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        ins->pPlayEntitySound = ins->FindModule<HitSoundFix>()->pPlayEntitySound;
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/weapon_fire/Pre", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/weapon_fire/Pre", [](MulNX::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
-        return this->OnWeaponFire(pEvent);
+        return ins->OnWeaponFire(pEvent);
         });
 
-    this->UIRegisterCallback("UI.Sound", [this](auto&&...) {
-        return this->Menu();
+    this->UIRegisterCallback("UI.Sound", [](auto&&...) {
+        return ins->Menu();
         });
 
     return true;

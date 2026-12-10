@@ -51,12 +51,12 @@ uint64_t MurmurHash64B(const void* key, int len, uint64_t seed) {
 }
 
 bool ResourceSystem::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/resourcesystem.dll", [this](MulNX::Message& msg) {
-        this->resourcesystem = MulNX::Memory::DllModule(L"resourcesystem.dll");
-        this->pGameResourcesystem = (void*)(this->resourcesystem.GetBaseAddress() +
+    this->SubscribeSync("Hook/LoadLibraryExW/resourcesystem.dll", [](MulNX::Message& msg) {
+        ins->resourcesystem = MulNX::Memory::DllModule(L"resourcesystem.dll");
+        ins->pGameResourcesystem = (void*)(ins->resourcesystem.GetBaseAddress() +
             cs2_dumper::interfaces::resourcesystem_dll::ResourceSystem013);
-        if (!this->pGameResourcesystem)MulNX::ErrorTerminate("找不到游戏资源系统");
-        this->LogSucc("查找到游戏资源系统");
+        if (!ins->pGameResourcesystem)MulNX::ErrorTerminate("找不到游戏资源系统");
+        ins->LogSucc("查找到游戏资源系统");
         });
 
     return true;

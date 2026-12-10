@@ -1,7 +1,7 @@
 #include "ResponseSystemMgr.hpp"
 
 bool ResponseSystemMgr::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/server.dll", [&](auto&&...) {
+    this->SubscribeSync("Hook/LoadLibraryExW/server.dll", [](auto&&...) {
         auto server = MulNX::Memory::DllModule(L"server.dll");
         CS2::CResponseCriteriaSet::pCtor = (CS2::CResponseCriteriaSet::Ctor_t)server.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CResponseCriteriaSet::Ctor).Data();
@@ -16,8 +16,8 @@ bool ResponseSystemMgr::Init() {
             .FindRegion(CS2::Signatures::Econ::CResponseQueryResult::Dtor).Data();
         });
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        this->ppResponseSystemManager = (CS2::CResponseSystemManager**)this->CS2->client.GetTextRegion()
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        ins->ppResponseSystemManager = (CS2::CResponseSystemManager**)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::Pos_GetResponseSystemManager).TryGetMovRipTarget();
         });
 

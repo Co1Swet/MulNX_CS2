@@ -69,12 +69,12 @@ void SpecTargetUI::TimeRend(const TimeLiner*, ImDrawList*) {
 
 bool SpecTargetUI::Init() {
     this->pUico = this->FindModule<MulNX::UICoordinator>();
-    this->SendUIRoot(this->GetName(), [this](auto uico, auto&&...) {
+    this->SendUIRoot(this->GetName(), [](auto uico, auto&&...) {
         try {
-            this->Window(uico);
+            ins->Window(uico);
         }
         catch (const std::exception& e) {
-            this->LogWarning(e.what());
+            ins->LogWarning(e.what());
         }
         });
 

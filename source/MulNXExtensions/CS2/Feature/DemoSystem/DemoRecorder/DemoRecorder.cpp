@@ -114,13 +114,13 @@ bool DemoRecorder::Init() {
 
     this->Main().Fire();
 
-    this->SubscribeSync("Hook/CSMainLoop", [this](auto&&...)->bool {
-        this->Update();
+    this->SubscribeSync("Hook/CSMainLoop", [](auto&&...)->bool {
+        ins->Update();
         return true;
         });
 
-    this->UIRegisterCallback("UI.Demos", [this](auto&&...) {
-        return this->Window();
+    this->UIRegisterCallback("UI.Demos", [](auto&&...) {
+        return ins->Window();
         });
 
     return true;

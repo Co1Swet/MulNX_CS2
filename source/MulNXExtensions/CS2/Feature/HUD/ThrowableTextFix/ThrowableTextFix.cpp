@@ -75,18 +75,18 @@ void ThrowableTextFix::Menu() {
     MulNX::UI::Checkbox("投掷物文字提示", this->enable);
 }
 bool ThrowableTextFix::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [this](auto&&...) {
-        this->pEmitRadioMsgParams = (EmitRadioMsgParams_t)this->CS2->client.GetTextRegion()
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
+        ins->pEmitRadioMsgParams = (EmitRadioMsgParams_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::Chat::Func_EmitRadioMsgParams).Data();
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/weapon_fire/Pre", [this](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/weapon_fire/Pre", [](MulNX::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
-        return this->OnWeaponFire(pEvent);
+        return ins->OnWeaponFire(pEvent);
         });
 
-    this->UIRegisterCallback("UI.HUDChat", [this](auto&&...) {
-        this->Menu();
+    this->UIRegisterCallback("UI.HUDChat", [](auto&&...) {
+        ins->Menu();
         });
 
     return true;

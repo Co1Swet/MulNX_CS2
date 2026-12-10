@@ -26,17 +26,17 @@ void EntityListScanner::Window() {
 }
 
 bool EntityListScanner::Init() {
-    this->SendUIRoot(this->GetName(), [this](auto&&...) {
+    this->SendUIRoot(this->GetName(), [](auto&&...) {
         try {
-            return this->Window();
+            return ins->Window();
         }
         catch (MulNX::Exception& e) {
-            this->LogError(e);
+            ins->LogError(e);
         };
         });
 
-    this->UIRegisterCallback("UI.Advanced", [this](auto&&...) {
-        MulNX::UI::Checkbox("实体列表信息", this->showWindow);
+    this->UIRegisterCallback("UI.Advanced", [](auto&&...) {
+        MulNX::UI::Checkbox("实体列表信息", ins->showWindow);
         });
 
     return true;

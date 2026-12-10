@@ -19,10 +19,10 @@ bool DemoJSONReader::Init() {
     this->dirData = this->Path()->PathGetForShared("Data");
     this->SubscribeAsync("Demo/JSON/Read");
 
-    this->UIRegisterCallback("UI.Demos", [this](auto&&...) {return this->Window();});
+    this->UIRegisterCallback("UI.Demos", [](auto&&...) {return ins->Window();});
 
-    this->SendTask("Update", "DemoSys", [this]()->bool {
-        this->Update();
+    this->SendTask("Update", "DemoSys", []()->bool {
+        ins->Update();
         return true;
         });
 
