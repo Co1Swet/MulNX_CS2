@@ -4,12 +4,19 @@
 
 bool HookMainLoop::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](MulNX::Message& msg) {
-        auto Pos_Call_CInputService_ProcessCommands = ins->CS2->engine2.GetTextRegion().FindRegion(CS2::Signatures::Console::Pos_Call_CInputService_ProcessCommands);
+        auto Pos_Call_CInputService_ProcessCommands = ins->CS2->engine2.GetTextRegion().FindRegion(CS2::Signatures::Engine::Pos_Call_CInputService_ProcessCommands);
         ins->hkPos_Call_CInputService_ProcessCommands = MulNX::Hook::Create(Pos_Call_CInputService_ProcessCommands.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
             ins->OnMainLoop();
             return MulNX::Hook::Then::Continue;
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_Call_CInputService_ProcessCommands, "Pos_Call_CInputService_ProcessCommands");
+
+        auto Pos_DemoSkipFinish = ins->CS2->engine2.GetTextRegion().FindRegion(CS2::Signatures::Engine::Pos_DemoSkipFinish).Data();
+        ins->hkPos_DemoSkipFinish = MulNX::Hook::Create(Pos_DemoSkipFinish, [](MulNX::Hook* hk, RegContext* ctx) {
+            ins->jmp = true;
+            return MulNX::Hook::Then::Continue;
+            }, true) | value_or_throw;
+        ins->RegisterAttachHook(ins->hkPos_DemoSkipFinish, "Pos_DemoSkipFinish");
         });
 
     this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
@@ -24,22 +31,21 @@ bool HookMainLoop::Init() {
     this->SubscribeSync("Hook/RegisterConCommand", [](MulNX::Message& msg) {
         auto&& [pCmd] = msg.Access<CS2::Console::ConCommand*>();
         std::string_view name = pCmd->m_pszName;
-        if (name == "quit") {
-            ins->hkQuit = MulNX::Hook::Create((uint8_t*)pCmd->pConCmdCallback, [](MulNX::Hook* hk, RegContext* ctx) {
-                int result = MessageBoxW(NULL,
-                    L"要关闭游戏前，必须先关闭 MulNX。\n点击“确定”关闭 MulNX，之后可再次尝试关闭游戏。",
-                    L"MulNX 警告",
-                    MB_OKCANCEL | MB_ICONWARNING | MB_TOPMOST
-                    );
-                if (result == IDOK) {
-                    ins->LogWarning(I18n("sys.shutdown_warning"));
-                    ins->PublishAsync("System/Stop"_hash);
-                }
-                ctx->rax = 0;
-                return MulNX::Hook::Then::Return;
-                }) | value_or_throw;
-            ins->RegisterAttachHook(ins->hkQuit, "Quit");
-        }
+        if (name != "quit")return;
+        ins->hkQuit = MulNX::Hook::Create((uint8_t*)pCmd->pConCmdCallback, [](MulNX::Hook* hk, RegContext* ctx) {
+            int result = MessageBoxW(NULL,
+                L"要关闭游戏前，必须先关闭 MulNX。\n点击“确定”关闭 MulNX，之后可再次尝试关闭游戏。",
+                L"MulNX 警告",
+                MB_OKCANCEL | MB_ICONWARNING | MB_TOPMOST
+                );
+            if (result == IDOK) {
+                ins->LogWarning(I18n("sys.shutdown_warning"));
+                ins->PublishAsync("System/Stop"_hash);
+            }
+            ctx->rax = 0;
+            return MulNX::Hook::Then::Return;
+            }) | value_or_throw;
+        ins->RegisterAttachHook(ins->hkQuit, "Quit");
         });
 
     return true;
@@ -48,19 +54,8 @@ bool HookMainLoop::Init() {
 void HookMainLoop::OnMainLoop() {
     if (!this->pGlobalVars->SystemReady.load(std::memory_order_relaxed))return;
     this->PublishSync("Hook/CSMainLoop"_hash);
-
-    auto now = this->CS2Time->GetDemoTick();
-    auto old = this->lastUpdateTick.load(std::memory_order_acquire);
-    this->lastUpdateTick.store(now, std::memory_order_release);
-    if (old == 0)return;
-    
-    auto cached = this->cachedTickJump.load(std::memory_order_acquire);
-    if (cached && std::abs(*cached - now) > 5) {
-        this->PublishSync("Hook/MainLoop/TickJumpDetected"_hash);
-        this->PublishSync("Hook/ClearForSee"_hash);
-        this->cachedTickJump.store(std::nullopt, std::memory_order_release);
-    }
-    if (std::abs(old - now) > 5) {
-        this->cachedTickJump.store(now, std::memory_order_release);
-    }
+    if (!this->jmp)return;
+    this->jmp = false;
+    this->PublishSync("Hook/MainLoop/TickJumpDetected"_hash);
+    this->PublishSync("Hook/ClearForSee"_hash);
 }

@@ -3,10 +3,10 @@
 
 class HookMainLoop final :public CSModule<HookMainLoop> {
     std::unique_ptr<MulNX::Hook> hkPos_Call_CInputService_ProcessCommands = nullptr;
+    std::unique_ptr<MulNX::Hook> hkPos_DemoSkipFinish = nullptr;
     std::unique_ptr<MulNX::Hook> hkPos_PhysicsCreated = nullptr;
     std::unique_ptr<MulNX::Hook> hkQuit = nullptr;
-    std::atomic<int> lastUpdateTick = 0;
-    std::atomic<std::optional<int>> cachedTickJump;
+    bool jmp = false;
     void OnMainLoop();
 
     bool Init()override;

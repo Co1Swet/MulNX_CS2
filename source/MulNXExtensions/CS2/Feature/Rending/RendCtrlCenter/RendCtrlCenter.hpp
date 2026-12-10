@@ -7,6 +7,9 @@ class RendCtrlCenter final :public CSModule<RendCtrlCenter> {
     class CloudController* pCloudController = nullptr;
     class CSReShadeController* pCSReShadeController = nullptr;
 
+    std::unique_ptr<MulNX::Hook> hkRenderService_OnClientOutput = nullptr;
+    void OnClientOutput();
+
     std::unique_ptr<MulNX::Hook> hkDrawSceneData = nullptr;
     MulNX::Hook::Then OnDrawSceneData(MulNX::Hook* hk, RegContext* ctx);
 

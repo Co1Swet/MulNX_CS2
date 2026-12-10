@@ -9,6 +9,10 @@ namespace CS2::Signatures {
         inline constexpr MulNX::Memory::Pattern Pos_FireEventsClientSide_AcquiredLock("C7 44 24 ?? 00 00 00 00 33 D2 48 8B CE");
         inline constexpr MulNX::Memory::Pattern Pos_FireEventsClientSide_BeforeNormalRelease("FF 50 50 48 8B 7C 24 60 B8 FF FF 00 00 66 01 43 04 75 1E C7");
     }
+    namespace Engine {
+        inline constexpr MulNX::Memory::Pattern Pos_Call_CInputService_ProcessCommands("E8 ?? ?? ?? ?? 4C 8B BC 24 ?? ?? 00 00 45 84 ED");
+        inline constexpr MulNX::Memory::Pattern Pos_DemoSkipFinish("C7 87 ?? ?? ?? ?? FF FF FF FF 48 C7 87 ?? ?? ?? ?? FF FF FF FF FF 15");
+    }
     namespace Utils {
         inline constexpr MulNX::Memory::Pattern CSHashString("48 83 EC 28 45 8B D0 4C 8B C9 48 83 FA 04 0F 82 ?? ?? ?? ?? 0F B6 09 48 89 5C 24 20 8D 41 BF 3C 19 77 03 80 C1 20");
         inline constexpr MulNX::Memory::Pattern CUtlString_Assign("48 89 5C 24 10 57 48 83 EC 20 48 8B 41 18 49 8B F8 48 8B D9 4C 3B C0 77 34");
@@ -20,7 +24,6 @@ namespace CS2::Signatures {
             inline constexpr MulNX::Memory::Pattern Func_Init("48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 20 33 ED 48 8D B1");
             inline constexpr MulNX::Memory::Pattern Func_Tokenize("48 89 6C 24 20 4C 89 44 24 18 56 57 41 54 41 56 41 57");
         }
-        inline constexpr MulNX::Memory::Pattern Pos_Call_CInputService_ProcessCommands("E8 ?? ?? ?? ?? 4C 8B BC 24 ?? ?? 00 00 45 84 ED");
         inline constexpr MulNX::Memory::Pattern TrySetConVarValueFromString("48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 4C 8B 59 08");
     }
     namespace Entity {
@@ -44,6 +47,7 @@ namespace CS2::Signatures {
         inline constexpr MulNX::Memory::Pattern Pos_Ret_SceneSystem_CreateRenderContextPtr1_With_Fmt_LayerClear("F6 83 ?? ?? ?? ?? 04 48 8B ?? ?? 74 3F");
         // "UpdateBuffers"
         inline constexpr MulNX::Memory::Pattern Pos_Ret_SceneSystem_CreateRenderContextPtr2_With_UpdateBuffers("49 8B 14 24 8B 82 ?? ?? ?? ?? 44 8B 82");
+        inline constexpr MulNX::Memory::Pattern RenderService_OnClientOutput("4C 8B DC 49 89 5B ?? 49 89 6B ?? 49 89 73 ?? 57 41 56");
     }
     namespace Steam {
         inline constexpr MulNX::Memory::Pattern GetSteamLocalPlayerUID("40 53 48 83 EC 20 48 8B D9 E8 ?? ?? ?? ?? 48 8B 40 ?? 48");

@@ -1,4 +1,5 @@
 #include "RendCtrlCenter.hpp"
+#include <Support/TimeController/TimeController.hpp>
 #include <Feature/Rending/RendCtrlAPI/RendCtrlAPI.hpp>
 #include <Feature/Rending/CloudController/CloudController.hpp>
 #include <Feature/Rending/CSReShadeController/CSReShadeController.hpp>
@@ -53,6 +54,15 @@ bool RendCtrlCenter::Init() {
             "hkPos_Ret_SceneSystem_CreateRenderContextPtr2_With_UpdateBuffers");
         });
 
+    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](MulNX::Message& msg) {
+        auto t = ins->CS2->engine2.GetTextRegion().FindRegion(CS2::Signatures::Render::RenderService_OnClientOutput);
+        ins->hkRenderService_OnClientOutput = MulNX::Hook::Create(t.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+            ins->OnClientOutput();
+            return MulNX::Hook::Then::Continue;
+            }) | value_or_throw;
+        ins->RegisterAttachHook(ins->hkRenderService_OnClientOutput, "Pos_Call_CInputService_ProcessCommands");
+        });
+
     return true;
 }
 
@@ -81,6 +91,10 @@ MulNX::Hook::Then RendCtrlCenter::OnInitDrawingData(MulNX::Hook* hk, RegContext*
     }
 
     return MulNX::Hook::Then::Return;
+}
+
+void RendCtrlCenter::OnClientOutput() {
+    
 }
 
 MulNX::Hook::Then RendCtrlCenter::OnDrawSceneData(MulNX::Hook* hk, RegContext* ctx) {
