@@ -8,7 +8,7 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: false
+UISystem.ifDrawMid: true
 TaskSystem.showWindow: false
 Logger.showWindow: false
 Debugger.showWindow: false
@@ -177,6 +177,7 @@ RecordTaskConfiger.postRecordSeconds: 2.75
 RecordTaskConfiger.mergeThresholdSeconds: 12
 RecordTaskConfiger.preBekilledSeconds: 1.8
 RecordTaskConfiger.postBekilledSeconds: 1.8
+RecordTaskConfiger.preRoundBeginSeconds: 3
 RecordTaskConfiger.postRoundEndSeconds: 1
 RecordTaskMaker.showWindow: false
 DemRecordPassManager.showWindow: false

@@ -9,6 +9,7 @@ bool RoundRecordMaker::Init() {
         .SubscribeAsyncEx<Steam64UID, size_t>("Demo/Record/Make/RoundKill")
         .SubscribeAsyncEx<Steam64UID, size_t>("Demo/Record/Make/Death")
         .SubscribeAsyncEx<Steam64UID, size_t>("Demo/Record/Make/FullRound")
+        .SubscribeAsyncEx<size_t>("Demo/Record/Make/FullRound/EveryOne")
         .SubscribeAsync<int>("Demo/Record/Commit/Round")
         ;
 
@@ -27,6 +28,42 @@ void RoundRecordMaker::PublishRecordTask(Demo::Record::Task&& rTask)const {
     this->PublishAsync(std::move(msg));
 }
 
+void RoundRecordMaker::MakeFullRoundTask(const std::string& kDir, const std::string& demoName,
+    Steam64UID uid, size_t round) {
+    auto pDemoInfo = this->pDemSys->GetDemoInfo(kDir, demoName);
+    if (!pDemoInfo)return this->LogError(std::format("无法获取Demo信息：{}{}", kDir, demoName));
+
+    auto itPlayer = pDemoInfo->players.find(uid);
+    if (itPlayer == pDemoInfo->players.end())return this->LogError(std::format("无法找到玩家：{}", uid));
+    
+    auto itRound = std::find_if(pDemoInfo->rounds.begin(), pDemoInfo->rounds.end(),
+        [&](const Demo::Round& r) { return r.number == round; });
+    if (itRound == pDemoInfo->rounds.end())return this->LogError(std::format("查找不到回合：{}", round));
+        
+    int startTickFull = std::max(0, itRound->freezeTimeEndTick - this->pConfiger->GetPreRoundBeginTicks());
+    int endTickFull = itRound->endTick;
+    const auto& player = itPlayer->second;
+    if (player.roundInfo.contains(static_cast<int>(round))) {
+        auto info = player.roundInfo.at(static_cast<int>(round));
+        if (info.Bekilled.has_value()) {
+            endTickFull = std::min(info.Bekilled->tick + 64, endTickFull);
+        }
+    }
+    endTickFull += this->pConfiger->GetPostRoundEndTicks();
+
+    Demo::Record::Task rTask{};
+    rTask.kPath = kDir;
+    rTask.demoName = demoName;
+    rTask.uid = player.steamId;
+    rTask.tickStart = startTickFull;
+    rTask.tickEnd = endTickFull;
+    rTask.roundNumber = static_cast<int>(round);
+    rTask.desc = std::format("玩家 {} 第 {} 回合整段录制（{} ~ {} tick）",
+        player.name, round, rTask.tickStart, rTask.tickEnd);
+    rTask.fileNameNoExt = std::format("{}_{}_r{}_full", demoName, uid, round);
+    this->PublishRecordTask(std::move(rTask));
+}
+
 void RoundRecordMaker::ProcessMsg(MulNX::Message& msg) {
     switch (msg.type) {
     case "Demo/Record/Commit/Round"_hash: {
@@ -37,10 +74,8 @@ void RoundRecordMaker::ProcessMsg(MulNX::Message& msg) {
     }
     case "Demo/Record/Make/Kill"_hash: {
         auto r= this->ParseDemoPath(msg);
-        if (!r) {
-            this->LogError(std::format("无法解析Demo路径: {}", r.error()));
-            break;
-        }
+        if (!r)return this->LogError(std::format("无法解析Demo路径: {}", r.error()));
+
         auto&& [kDir, demoName, path] = *r;
         auto&& [uid, round, idx] = msg.Access<Steam64UID, size_t, size_t>();
 
@@ -69,10 +104,8 @@ void RoundRecordMaker::ProcessMsg(MulNX::Message& msg) {
     case "Demo/Record/Make/RoundKill"_hash: {
         try {
             auto r = this->ParseDemoPath(msg);
-            if (!r) {
-                this->LogError(std::format("无法解析Demo路径: {}", r.error()));
-                break;
-            }
+            if (!r)return this->LogError(std::format("无法解析Demo路径: {}", r.error()));
+
             auto&& [kDir, demoName, path] = *r;
             auto&& [uid, round] = msg.Access<Steam64UID, size_t>();
 
@@ -107,15 +140,13 @@ void RoundRecordMaker::ProcessMsg(MulNX::Message& msg) {
     case "Demo/Record/Make/Death"_hash: {
         auto* pExt = msg.asp.get<MulNX::NetExt>();
         auto r = this->ParseDemoPath(msg);
-        if (!r) {
-            this->LogError(std::format("无法解析Demo路径: {}", r.error()));
-            break;
-        }
+        if (!r)return this->LogError(std::format("无法解析Demo路径: {}", r.error()));
+
         auto&& [kDir, demoName, path] = *r;
         auto&& [uid, round] = msg.Access<Steam64UID, size_t>();
         auto pDemoInfo = this->pDemSys->GetDemoInfo(kDir, demoName);
         const auto& info = pDemoInfo->players.at(uid).roundInfo.at(round);
-        if (!info.Bekilled)break;
+        if (!info.Bekilled)return;
         auto& ev = *info.Bekilled;
 
         Demo::Record::Task rTask{};
@@ -135,46 +166,29 @@ void RoundRecordMaker::ProcessMsg(MulNX::Message& msg) {
     }
     case "Demo/Record/Make/FullRound"_hash: {
         auto r = this->ParseDemoPath(msg);
-        if (!r) {
-            this->LogError(std::format("无法解析Demo路径: {}", r.error()));
-            break;
-        }
+        if (!r)return this->LogError(std::format("无法解析Demo路径: {}", r.error()));
+
         auto&& [kDir, demoName, path] = *r;
         auto&& [uid, round] = msg.Access<Steam64UID, size_t>();
-        auto pDemoInfo = this->pDemSys->GetDemoInfo(kDir, demoName);
+        this->MakeFullRoundTask(kDir, demoName, uid, round);
+        break;
+    }
+    case "Demo/Record/Make/FullRound/EveryOne"_hash: {
+        auto r = this->ParseDemoPath(msg);
+        if (!r)return this->LogError(std::format("无法解析Demo路径: {}", r.error()));
 
-        // 查找当前回合的元数据（startTick, endTick）
-        auto itRound = std::find_if(pDemoInfo->rounds.begin(), pDemoInfo->rounds.end(),
-            [&](const Demo::Round& r) { return r.number == round; });
-        if (itRound == pDemoInfo->rounds.end()) {
-            this->LogError(std::format("查找不到回合：{}", round));
+        auto&& [kDir, demoName, path] = *r;
+        auto&& [round] = msg.Access<size_t>();
+        auto pDemoInfo = this->pDemSys->GetDemoInfo(kDir, demoName);
+        if (!pDemoInfo) {
+            this->LogError(std::format("无法获取Demo信息：{}{}", kDir, demoName));
             break;
         }
+        this->LogInfo(std::format("为第 {} 回合的所有玩家准备整回合录制", round));
 
-        // 计算起点：提前3秒（3 * 64 = 192 ticks）
-        int startTickFull = std::max(0, itRound->freezeTimeEndTick - 192);
-        // 计算终点
-        int endTickFull = itRound->endTick;
-        const auto& player = pDemoInfo->players.at(uid);
-        if (player.roundInfo.contains(round)) {
-            auto info = player.roundInfo.at(round);
-            if (info.Bekilled.has_value()) {
-                endTickFull = std::min(info.Bekilled->tick + 64, endTickFull);
-            }
+        for (const auto& [uid, player] : pDemoInfo->players) {
+            this->MakeFullRoundTask(kDir, demoName, uid, round);
         }
-        endTickFull += this->pConfiger->GetPostRoundEndTicks();
-
-        Demo::Record::Task rTask{};
-        rTask.kPath = kDir;
-        rTask.demoName = demoName;
-        rTask.uid = player.steamId;
-        rTask.tickStart = startTickFull;
-        rTask.tickEnd = endTickFull;
-        rTask.roundNumber = static_cast<int>(round);
-        rTask.desc = std::format("玩家 {} 第 {} 回合整段录制（{} ~ {} tick）",
-            player.name, round, rTask.tickStart, rTask.tickEnd);
-        rTask.fileNameNoExt = std::format("{}_{}_r{}_full", demoName, uid, round);
-        this->PublishRecordTask(std::move(rTask));
         break;
     }
     }

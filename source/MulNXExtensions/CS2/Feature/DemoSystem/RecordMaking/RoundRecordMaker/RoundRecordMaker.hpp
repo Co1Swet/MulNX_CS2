@@ -7,4 +7,6 @@ class RoundRecordMaker final :public DemModule<RoundRecordMaker> {
     bool Init()override;
     void ProcessMsg(MulNX::Message& msg)override;
     void PublishRecordTask(Demo::Record::Task&& rTask)const;
+    void MakeFullRoundTask(const std::string& kDir, const std::string& demoName,
+        Steam64UID uid, size_t round);
 };

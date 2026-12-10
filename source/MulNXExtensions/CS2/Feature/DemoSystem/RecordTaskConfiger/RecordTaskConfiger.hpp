@@ -17,13 +17,13 @@ class RecordTaskConfiger final :public DemModule<RecordTaskConfiger> {
     MulReflFloat(preBekilledSeconds, 1.8f);
     MulReflFloat(postBekilledSeconds, 1.8f);
     // 回合后保留秒数
+    MulReflFloat(preRoundBeginSeconds, 3.0f);
     MulReflFloat(postRoundEndSeconds, 1.0f);
 public:
     inline int GetPreRecordTicks()const {
         auto t = this->preRecordSeconds.load(std::memory_order_acquire);
         return static_cast<int>(t * 64.0f);
     }
-
     inline int GetPostRecordTicks()const {
         auto t = this->postRecordSeconds.load(std::memory_order_acquire);
         return static_cast<int>(t * 64.0f);
@@ -38,12 +38,15 @@ public:
         auto t = this->preBekilledSeconds.load(std::memory_order_acquire);
         return static_cast<int>(t * 64.0f);
     }
-
     inline int GetPostBekilledTicks()const {
         auto t = this->postBekilledSeconds.load(std::memory_order_acquire);
         return static_cast<int>(t * 64.0f);
     }
 
+    inline int GetPreRoundBeginTicks()const {
+        auto t = this->preRoundBeginSeconds.load(std::memory_order_acquire);
+        return static_cast<int>(t * 64.0f);
+    }
     inline int GetPostRoundEndTicks()const {
         auto t = this->postRoundEndSeconds.load(std::memory_order_acquire);
         return static_cast<int>(t * 64.0f);

@@ -24,6 +24,7 @@ add_library(DemoSystem STATIC
     RecordMaking/PassRecordMaker/PassRecordMaker.cpp
     DemoRecorder/DemoRecording.cpp
     Demos.cpp
+    DemRecordPassManager/DemRecordPassUI.cpp
 )
 
 target_link_libraries(DemoSystem PUBLIC

@@ -29,7 +29,7 @@ void RecordTaskMaker::Window(MulNX::UICoordinator* uico) {
     ImGui::SeparatorText(player.name.c_str());
     ImGui::Checkbox("展示被击杀记录", &this->showBekillEvent);
 
-    if (ImGui::Button(std::format("为所有回合生成录制任务##{}", player.steamId).c_str())) {
+    if (ImGui::Button(std::format("为当前玩家录制所有回合##{}", player.steamId).c_str())) {
         auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/FullRoundAll"_hash);
         rp->str1 = pDemoInfo->kDir;
         rp->str2 = pDemoInfo->demoFileName;
@@ -38,7 +38,7 @@ void RecordTaskMaker::Window(MulNX::UICoordinator* uico) {
         this->PublishAsync(std::move(msg));
     }
     ImGui::SameLine();
-    if (ImGui::Button(std::format("为所有击杀生成录制任务##{}", player.steamId).c_str())) {
+    if (ImGui::Button(std::format("为当前玩家录制所有击杀##{}", player.steamId).c_str())) {
         auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/RoundKillAll"_hash);
         rp->str1 = pDemoInfo->kDir;
         rp->str2 = pDemoInfo->demoFileName;
@@ -50,12 +50,21 @@ void RecordTaskMaker::Window(MulNX::UICoordinator* uico) {
     for (int i = demoInfo.rounds.front().number;i <= demoInfo.rounds.back().number;++i) {
         ImGui::SeparatorText(std::format("第 {} 回合", i).c_str());
 
-        if (ImGui::Button(std::format("录制整回合##round_{}", i).c_str())) {
+        if (ImGui::Button(std::format("录制整回合（当前玩家）##round_{}", i).c_str())) {
             auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/FullRound"_hash);
             rp->str1 = pDemoInfo->kDir;
             rp->str2 = pDemoInfo->demoFileName;
             auto&& [rUid, rRound] = msg.Access<Steam64UID, size_t>();
             rUid = player.steamId;
+            rRound = i;
+            this->PublishAsync(std::move(msg));
+        }
+        ImGui::SameLine();
+        if (ImGui::Button(std::format("录制整回合（所有玩家）##round_{}", i).c_str())) {
+            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/FullRound/EveryOne"_hash);
+            rp->str1 = pDemoInfo->kDir;
+            rp->str2 = pDemoInfo->demoFileName;
+            auto&& [rRound] = msg.Access<size_t>();
             rRound = i;
             this->PublishAsync(std::move(msg));
         }

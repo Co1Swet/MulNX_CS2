@@ -11,7 +11,8 @@ void RecordTaskConfiger::Window() {
     MulNX::UI::SliderFloat("被击杀者视角-后保留秒数", this->postBekilledSeconds, 0.1f, 30.0f);
 
     ImGui::SeparatorText("回合配置");
-    MulNX::UI::SliderFloat("回合结束-后保留秒数", this->postRoundEndSeconds, 0, 500);
+    MulNX::UI::SliderFloat("回合开始-前保留秒数", this->preRoundBeginSeconds, 0, 30.0f);
+    MulNX::UI::SliderFloat("回合结束-后保留秒数", this->postRoundEndSeconds, 0, 30.0f);
 }
 
 bool RecordTaskConfiger::Init() {

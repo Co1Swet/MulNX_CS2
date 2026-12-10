@@ -20,6 +20,7 @@ class DemRecordPassManager final :public DemModule<DemRecordPassManager> {
 
     void AddTask(Demo::Record::Task&& task);
     void OnRemove(MulNX::Message& msg);
+    void OnRemovePass(MulNX::Message& msg);
 
     void OnCommitAll(MulNX::Message& msg);
     void OnCommit(MulNX::Message& msg);
