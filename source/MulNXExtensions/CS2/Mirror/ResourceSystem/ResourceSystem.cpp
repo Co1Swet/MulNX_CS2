@@ -67,14 +67,14 @@ void ResourceSystem::GetMaterials(uint64_t magic, GetMaterialsArrayResult* out, 
     auto pGetMaterials_t = (GetMaterials_t)IVClass::Assume(this->pGameResourcesystem)->GetVFuncPtr(32);
     return pGetMaterials_t(this->pGameResourcesystem, magic, out, unk);
 }
-CS2::CMaterial2** ResourceSystem::PreCache(CBufferStringForSky* name, const char* unk) {
-    using PreCacheFn_t = CS2::CMaterial2** (*)(void* pThis, CBufferStringForSky* name, const char* unk);
+CS2::CResourceBinding* ResourceSystem::PreCache(CBufferStringForSky* path, const char* name) {
+    using PreCacheFn_t = CS2::CResourceBinding* (*)(void* pThis, CBufferStringForSky* path, const char* name);
     auto pPreCache = (PreCacheFn_t)IVClass::Assume(this->pGameResourcesystem)->GetVFuncPtr(40);
-    return pPreCache(this->pGameResourcesystem, name, unk);
+    return pPreCache(this->pGameResourcesystem, path, name);
 }
-CS2::CMaterial2** ResourceSystem::PreCache(const char* name) {
+CS2::CResourceBinding* ResourceSystem::PreCache(const char* path) {
 
-    CBufferStringForSky wrapper{ name };
+    CBufferStringForSky wrapper{ path };
     wrapper.buf.FixupPathName(0x5C); // back slash
     wrapper.buf.ToLowerFast(0);
     wrapper.buf.FixSlashes(0x2F); // forward slash

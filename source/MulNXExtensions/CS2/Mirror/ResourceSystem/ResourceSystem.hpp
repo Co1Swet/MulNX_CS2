@@ -18,9 +18,9 @@ class ResourceSystem final :public CSModule<ResourceSystem> {
     MulNX::Memory::DllModule resourcesystem{};
     void* pGameResourcesystem = nullptr;
     bool Init()override;
+
+    CS2::CResourceBinding* PreCache(CBufferStringForSky* path, const char* name);
 public:
     void GetMaterials(uint64_t magic, GetMaterialsArrayResult* out, uint8_t unk);
-    CS2::CMaterial2** PreCache(CBufferStringForSky* name, const char* unk);
-    // 这是封装的
-    CS2::CMaterial2** PreCache(const char* name);
+    CS2::CResourceBinding* PreCache(const char* path);
 };

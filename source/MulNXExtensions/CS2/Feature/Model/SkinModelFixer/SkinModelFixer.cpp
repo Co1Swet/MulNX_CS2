@@ -152,7 +152,7 @@ void SkinModelFixer::CheckHudWeaponMesh(CS2::C_CSPlayerPawn* pPawn) {
     auto* pWorldModelState = pWorldSkel->m_modelState();
     auto ppWorldModel = pWorldModelState->m_hModel();
 
-    if (MulNX::MRead(&ppWorldModel->m_pObject) == nullptr)return;
+    if (MulNX::MRead(&ppWorldModel->binding) == nullptr)return;
 
     auto* pHudModelState = pHudWeaponSkel->m_modelState();
     auto* pWorldMS = pWorldSkel->m_modelState();

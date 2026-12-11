@@ -18,8 +18,8 @@ public:
     int32_t Count() const { return m_nCount; }
     CS2::CDamageRecord* Data() { return m_Records; }
 
-    void Add(const CS2::CHandleBase& hDamager,
-        const CS2::CHandleBase& hRecipient,
+    void Add(const CS2::CBaseHandle& hDamager,
+        const CS2::CBaseHandle& hRecipient,
         float flDamage,
         int32_t nNumHits,
         CS2::EKillTypes_t eKillType) {

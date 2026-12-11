@@ -20,25 +20,17 @@ void MapProto::OnEngine2Load(MulNX::Memory::Region& textRegion) {
             uint64_t pHeader = ctx->rsi;
             if (!pHeader) return MulNX::Hook::Then::Continue;
             uint32_t hasBits = *(uint32_t*)(pHeader + 0x10);
-            // field 5: map_name
             [&]()->void {
                 if (!(hasBits & 0b1000))return;
-                CS2::CUtlStringRef ref((uint64_t*)(pHeader + 0x30));
-                auto sv = ref.View();
-                auto pInfo = ins->pMapState->GetRemapInfo(sv.data());
-                if (!pInfo)return;
-                ins->LogInfo(std::format("[DemoHeader/map_name] {} → {}", sv, pInfo->targetMapName.c_str()));
-                ref.Assign(pInfo->targetMapName.c_str(), pInfo->targetMapName.size());
-                }();
-            // field 10: addons
-            [&]()->void {
                 if (!(hasBits & 0b100000))return;
-                CS2::CUtlStringRef ref((uint64_t*)(pHeader + 0x40));
-                auto sv = ref.View();
-                auto pInfo = ins->pMapState->GetRemapInfo(sv.data());
+                CS2::CUtlStringRef refMapName((uint64_t*)(pHeader + 0x30));
+                CS2::CUtlStringRef refAddon((uint64_t*)(pHeader + 0x40));
+                auto pInfo = ins->pMapState->GetRemapInfo(refMapName.View().data());
                 if (!pInfo)return;
-                ins->LogInfo(std::format("[DemoHeader/addons] {} -> {}", sv, pInfo->targetAddonID.c_str()));
-                ref.Assign(pInfo->targetAddonID.c_str(), pInfo->targetAddonID.size());
+                ins->LogInfo(std::format("[DemoHeader/map_name] {} → {}", refMapName.View(), pInfo->targetMapName.c_str()));
+                refMapName.Assign(pInfo->targetMapName.c_str(), pInfo->targetMapName.size());
+                ins->LogInfo(std::format("[DemoHeader/addons] {} -> {}", refAddon.View(), pInfo->targetAddonID.c_str()));
+                refAddon.Assign(pInfo->targetAddonID.c_str(), pInfo->targetAddonID.size());
                 }();
             return MulNX::Hook::Then::Continue;
         }, true) | value_or_throw;

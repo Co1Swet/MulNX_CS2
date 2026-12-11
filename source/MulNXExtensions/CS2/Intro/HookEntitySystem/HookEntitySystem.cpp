@@ -1,7 +1,7 @@
 #include "HookEntitySystem.hpp"
 
-using AddEntity_t = void* (*)(void*, CS2::C_BaseEntity*, CS2::CHandleBase);
-using RemoveEntity_t = void* (*)(void*, CS2::C_BaseEntity*, CS2::CHandleBase);
+using AddEntity_t = void* (*)(void*, CS2::C_BaseEntity*, CS2::CBaseHandle);
+using RemoveEntity_t = void* (*)(void*, CS2::C_BaseEntity*, CS2::CBaseHandle);
 
 bool HookEntitySystem::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
@@ -9,10 +9,10 @@ bool HookEntitySystem::Init() {
         ins->hkAddEntity = MulNX::Hook::Create(pAddEntity, [](MulNX::Hook* hk, RegContext* ctx) {
             auto pThis = (void*)ctx->rcx;
             auto pEntity = (CS2::C_BaseEntity*)ctx->rdx;
-            auto pHandle = (CS2::CHandleBase*)&(ctx->r8);
+            auto pHandle = (CS2::CBaseHandle*)&(ctx->r8);
 
             MulNX::Message msg("Hook/AddEntity"_hash);
-            auto&& [pMsgEntity, hMsgEntity] = msg.Access<CS2::C_BaseEntity*, CS2::CHandleBase>();
+            auto&& [pMsgEntity, hMsgEntity] = msg.Access<CS2::C_BaseEntity*, CS2::CBaseHandle>();
             pMsgEntity = pEntity;
             hMsgEntity = *pHandle;
 

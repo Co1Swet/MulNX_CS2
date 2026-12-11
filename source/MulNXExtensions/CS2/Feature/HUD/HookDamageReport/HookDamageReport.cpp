@@ -52,7 +52,7 @@ bool HookDamageReport::Init() {
             auto* pDamageServices = MulNX::MRead(pObservedController->m_pDamageServices());
             if (!pDamageServices)return MulNX::Hook::Then::Continue;
 
-            auto hObserved = ins->CS2Entitys->TryGetControllerHandle(pObservedController).value_or(CS2::CHandleBase());
+            auto hObserved = ins->CS2Entitys->TryGetControllerHandle(pObservedController).value_or(CS2::CBaseHandle());
             if (!hObserved.Valid())return MulNX::Hook::Then::Continue;
             // 替换
             auto origSize = pDamageServices->m_DamageList.m_nSize;
@@ -132,7 +132,7 @@ namespace {
     };
 }
 
-void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController, CS2::CHandleBase hObserved) {
+void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController, CS2::CBaseHandle hObserved) {
     auto& pool = CFakeDamageRecordPool::Get();
     pool.Clear();
 
@@ -167,7 +167,7 @@ void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController
         auto* pEnemy = this->CS2Entitys->FindControllerBySteam64UID(enemyId);
         if (!pEnemy) continue;
         if (MulNX::MRead(pEnemy->m_iTeamNum()) == observedTeam) continue;
-        auto hEnemy = this->CS2Entitys->TryGetControllerHandle(pEnemy).value_or(CS2::CHandleBase());
+        auto hEnemy = this->CS2Entitys->TryGetControllerHandle(pEnemy).value_or({});
         if (!hEnemy.Valid()) continue;
 
         pool.Add(hObserved, hEnemy, agg.damage, agg.hits, agg.killType);
@@ -177,7 +177,7 @@ void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController
         auto* pEnemy = this->CS2Entitys->FindControllerBySteam64UID(enemyId);
         if (!pEnemy) continue;
         if (MulNX::MRead(pEnemy->m_iTeamNum()) == observedTeam) continue;
-        auto hEnemy = this->CS2Entitys->TryGetControllerHandle(pEnemy).value_or(CS2::CHandleBase());
+        auto hEnemy = this->CS2Entitys->TryGetControllerHandle(pEnemy).value_or({});
         if (!hEnemy.Valid()) continue;
 
         pool.Add(hEnemy, hObserved, agg.damage, agg.hits, agg.killType);

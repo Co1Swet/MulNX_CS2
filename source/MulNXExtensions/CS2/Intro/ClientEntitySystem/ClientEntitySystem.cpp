@@ -20,7 +20,7 @@ CS2::C_BaseEntity* ClientEntitySystem::GetBaseEntity(int index) {
     return MulNX::MRead<CS2::C_BaseEntity*>(entityListBase + (0x70 * (index & 0x1FF)));
 }
 
-CS2::C_BaseEntity* ClientEntitySystem::GetBaseEntityFromHandle(CS2::CHandleBase handle) {
+CS2::C_BaseEntity* ClientEntitySystem::GetBaseEntityFromHandle(CS2::CBaseHandle handle) {
     if (!handle.Valid())return nullptr;
     return this->GetBaseEntity(handle.GetIndexInEntityList());
 }
@@ -92,7 +92,7 @@ std::optional<Steam64UID> ClientEntitySystem::TryGetObservingSteam64UID()noexcep
     }
 }
 
-std::optional<CS2::CHandleBase> ClientEntitySystem::TryGetControllerHandle(CS2::CCSPlayerController* pController) {
+std::optional<CS2::CBaseHandle> ClientEntitySystem::TryGetControllerHandle(CS2::CCSPlayerController* pController) {
     try {
         if (!pController)return std::nullopt;
         auto hPawn = MulNX::MRead(pController->m_hPawn());

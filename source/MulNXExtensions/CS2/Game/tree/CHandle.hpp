@@ -2,40 +2,36 @@
 #include <cstdint>
 
 namespace CS2 {
-    class CHandleBase {
+    class CBaseHandle {
     public:
         uint32_t value;
-        CHandleBase(uint32_t handle) :value(handle) {}
+        CBaseHandle(uint32_t handle) :value(handle) {}
         int GetIndexInEntityList() { return this->value & 0x7FFF; }
         bool Valid() { return this->value != 0xFFFFFFFF; }
 
-        bool operator<(const CHandleBase& rhs) const noexcept {
+        bool operator<(const CBaseHandle& rhs) const noexcept {
             return this->value < rhs.value;
         }
 
-        bool operator==(const CHandleBase& rhs) const noexcept {
+        bool operator==(const CBaseHandle& rhs) const noexcept {
             return this->value == rhs.value;
         }
 
-        CHandleBase() :value(0xFFFFFFFF) {}
+        CBaseHandle() :value(0xFFFFFFFF) {}
     };
 
     template<typename T>
-    class CHandle :public CHandleBase {
+    class CHandle :public CBaseHandle {
     public:
 
     };
 
-    template<typename T>
-    class CStrongHandle {
-    public:
-        T* m_pObject;
+    struct CResourceBinding {
+        void* pData;
+    };
 
-        CStrongHandle() = delete;
-        CStrongHandle(const CStrongHandle&) = delete;
-        CStrongHandle(CStrongHandle&&) = delete;
-        CStrongHandle& operator=(const CStrongHandle&) = delete;
-        CStrongHandle& operator=(CStrongHandle&&) = delete;
-        ~CStrongHandle() = delete;
+    template <typename T>
+    struct CStrongHandle {
+        const CResourceBinding* binding;
     };
 }
