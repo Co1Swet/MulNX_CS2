@@ -74,7 +74,7 @@ bool TimeController::Init() {
     this->pCSDemoController = this->FindModule<CSDemoController>();
 
     this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](MulNX::Message& msg) {
-        auto demo = ins->CS2->GetDemo();
+        auto demo = IVClass::Assume(ins->CS2->Source2EngineToClient001)->GetVFunc<void* ()>(69)();
         ins->pDemoPlayer = demo;
         ins->GetDemoTick = IVClass::Assume(demo)->GetVFunc<int()>(3);
         ins->IsPlayingDemo = IVClass::Assume(demo)->GetVFunc<bool()>(11);

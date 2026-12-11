@@ -25,12 +25,14 @@ class CSController final :public MulNX::Module<CSController>, public HookMixin<C
 public:
     CS2::Module::Client client{};
     CS2::Module::engine2 engine2{};
-    void* Source2EngineToClient001 = nullptr;
+
     MulNX::Memory::DllModule tier0{};
     MulNX::Memory::DllModule panorama{};
     MulNX::Memory::DllModule scenesystem{};
-    // 获取Demo内存
-    VExecutor<void* ()> GetDemo{};
+
+    void* pSource2Client002 = nullptr;
+    void* Source2EngineToClient001 = nullptr;
+    
     // CS2全局变量
     CCSGlobalVars* CSGlobalVars{};
     std::atomic<Steam64UID> localSteamUID{};

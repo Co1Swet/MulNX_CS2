@@ -27,27 +27,28 @@ bool CSController::Init() {
         ins->Update();
         return true;
         });
-    
+
     //this->SendUIRoot("RTEST", [](auto&&...) {return ins->Window();});
-    
+
     return true;
 }
 
 void CSController::OnClientLoad(MulNX::Message& msg) {
     this->client = CS2::Module::Client(L"client.dll");
-    void* pClient = this->client.GetProcAddressT<void* (const char*, int*)>("CreateInterface")("Source2Client002", nullptr);
-    this->hkSource2Client002_Init = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pClient)->GetVFuncPtr(3), [](MulNX::Hook* hk, RegContext* ctx) {
-        using Source2Client002_Init_t = uint64_t(*)(void* pThis);
-        ctx->rax = hk->CallMaybeAs<Source2Client002_Init_t>((void*)ctx->rcx);
-        ins->PublishSync("Hook/Source2Client002::Inited"_hash);
-        ins->hkSource2Client002_Init->Detach();
-        auto t = ins->client.GetTextRegion().FindRegion(CS2::Signatures::Steam::GetSteamLocalPlayerUID).Data();
-        auto msg = MulNX::Message("CS/LocalPlayerUID"_hash);
-        auto&& [uid] = msg.Access<Steam64UID>();
-        reinterpret_cast<uint64_t* (*)(uint64_t*)>(t)(&uid);
-        ins->localSteamUID.store(uid, std::memory_order_seq_cst);
-        ins->PublishAsync(std::move(msg));
-        return MulNX::Hook::Then::Return;
+    this->pSource2Client002 = this->client.GetProcAddressT<void* (const char*, int*)>("CreateInterface")("Source2Client002", nullptr);
+    this->hkSource2Client002_Init = MulNX::Hook::Create((uint8_t*)IVClass::Assume(this->pSource2Client002)->GetVFuncPtr(3),
+        [](MulNX::Hook* hk, RegContext* ctx) {
+            using Source2Client002_Init_t = uint64_t(*)(void* pThis);
+            ctx->rax = hk->CallMaybeAs<Source2Client002_Init_t>((void*)ctx->rcx);
+            ins->PublishSync("Hook/Source2Client002::Inited"_hash);
+            ins->hkSource2Client002_Init->Detach();
+            auto t = ins->client.GetTextRegion().FindRegion(CS2::Signatures::Steam::GetSteamLocalPlayerUID).Data();
+            auto msg = MulNX::Message("CS/LocalPlayerUID"_hash);
+            auto&& [uid] = msg.Access<Steam64UID>();
+            reinterpret_cast<uint64_t* (*)(uint64_t*)>(t)(&uid);
+            ins->localSteamUID.store(uid, std::memory_order_seq_cst);
+            ins->PublishAsync(std::move(msg));
+            return MulNX::Hook::Then::Return;
         }
     ) | value_or_throw;
     this->RegisterAttachHook(this->hkSource2Client002_Init, "Source2Client002::Init");
@@ -65,9 +66,6 @@ void CSController::OnClientLoad(MulNX::Message& msg) {
 void CSController::OnEngine2Load(MulNX::Message& msg) {
     this->engine2 = CS2::Module::engine2(L"engine2.dll");
     this->Source2EngineToClient001 = this->engine2.GetProcAddressT<void* (const char*, int*)>("CreateInterface")("Source2EngineToClient001", nullptr);
-    // demo
-    this->GetDemo = IVClass::Assume(this->Source2EngineToClient001)->GetVFunc<void* ()>(69);
-
     // for show speaker
     this->hkSource2EngineToClient001_IsPlayingDemo = MulNX::Hook::Create((uint8_t*)IVClass::Assume(Source2EngineToClient001)->GetVFuncPtr(42), [](MulNX::Hook* hk, RegContext* ctx) {
         using Source2EngineToClient001_IsPlayingDemo_t = bool(*)(void*);

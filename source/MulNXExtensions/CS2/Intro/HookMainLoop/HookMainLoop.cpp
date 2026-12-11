@@ -26,6 +26,11 @@ bool HookMainLoop::Init() {
             return MulNX::Hook::Then::Continue;
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_PhysicsCreated, "Pos_PhysicsCreated");
+
+        ins->hkFrameStage = MulNX::Hook::Create((uint8_t*)IVClass::Assume(ins->CS2->pSource2Client002)->GetVFuncPtr(36), [](MulNX::Hook* hk, RegContext* ctx) {
+            return ins->OnFrameStage(hk, ctx);
+            }) | value_or_throw;
+        ins->RegisterAttachHook(ins->hkFrameStage, "hkFrameStage");
         });
 
     this->SubscribeSync("Hook/RegisterConCommand", [](MulNX::Message& msg) {
@@ -58,4 +63,13 @@ void HookMainLoop::OnMainLoop() {
     this->jmp = false;
     this->PublishSync("Hook/MainLoop/TickJumpDetected"_hash);
     this->PublishSync("Hook/ClearForSee"_hash);
+}
+MulNX::Hook::Then HookMainLoop::OnFrameStage(MulNX::Hook* hk, RegContext* ctx) {
+    using Raw = __int64(*)(__int64 pSource2Client, int a2);
+    auto& a2 = (int&)ctx->rdx;
+    reinterpret_cast<Raw>(hk->pMaybeRawFunc)(ctx->rcx, a2);
+    if (a2 == 7) {
+        this->PublishSync("Hook/FrameStage/NetworkAnimationUpdate/Post"_hash);
+    }
+    return MulNX::Hook::Then::Return;
 }
