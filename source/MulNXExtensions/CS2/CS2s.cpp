@@ -64,6 +64,7 @@ MulNX::Core::ModuleManager& CreateCS2Modules(MulNX::Core::ModuleManager& manager
         | CreateModule<SmokeController>
         | CreateModule<TeamIDColorController>
         | CreateModule<TeamIDRenderController>
+        | CreateModule<WeatherSystem>
         //| CreateModule<WorldDraw>
 
         // CS2 视觉（HUD）功能模块

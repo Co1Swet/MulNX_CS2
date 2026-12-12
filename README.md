@@ -62,6 +62,7 @@ MulNX 采用 AGPL v3，详见 [LICENSE.txt](LICENSE.txt) 与 [COPYRIGHT.md](COPY
 **正规赛事的临时特殊授权**：若正规赛事组织方对 AGPL v3 的传染性条款存在顾虑，可联系开发者申请临时特殊授权。该授权同样**完全免费**，仅需必要的评估时间，评估流程**不收取**任何费用，不负责申请方在**其他方面**的合规性。授权目的仅为解决 AGPL 合规问题。
 
 `source/MulNXThirdParty/` 下的各第三方库**不适用** MulNX 的许可证，各自遵循其原始许可证，详见 [licenses/](licenses/)。
+`vsource    bin` 下的所有_c产物或v社版权所有物**不适用** MulNX 的许可证，MulNX对其的分发遵守免费、非商业化、无门槛的要求。
 
 Counter-Strike 2、CS2、Counter-Strike、Steam、Valve 等名称与标识归其各自权利人所有。
 本项目不声明与 Valve Corporation 及其他相关平台的从属、合作、赞助或背书关系。

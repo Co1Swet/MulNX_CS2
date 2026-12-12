@@ -8,6 +8,7 @@
 #include <Mirror/CS2Hash/CS2Hash.hpp>
 #include <Support/TimeController/TimeController.hpp>
 #include <Game/tree/Econ.hpp>
+#include <Mirror/ResourceSystem/ResourceSystem.hpp>
 
 void CS2Test::UI() {
     auto pLocalPawn = this->CS2Entitys->GetLocalPlayerPawnEx();
@@ -91,8 +92,6 @@ bool CS2Test::Init() {
 
         });
 
-    
-    
     this->SubscribeSync("Hook/CSMainLoop", [](auto&&...) {
         auto clientBase = (uint8_t*)ins->CS2->client.GetBaseAddress();
 

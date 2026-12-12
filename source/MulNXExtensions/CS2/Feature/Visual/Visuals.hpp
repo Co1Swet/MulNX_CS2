@@ -10,3 +10,4 @@
 #include "SkyController/SkyController.hpp"
 #include "SpecTargetUI/SpecTargetUI.hpp"
 #include "WorldDraw/WorldDraw.hpp"
+#include "WeatherSystem/WeatherSystem.hpp"
