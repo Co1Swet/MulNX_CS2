@@ -134,7 +134,7 @@ bool TrailsController::Init() {
         return true;
         });
 
-    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {return ins->Menu();});
+    this->UIRegisterCallback("UI.XRay", [](auto&&...) {return ins->Menu();});
     this->UIRegisterCallback("UI.Player.Info", [](auto, auto msg) {ins->HubPlayer(msg);});
     this->UIRegisterCallback("UI.Team.Info", [](auto, auto msg) {ins->HubTeam(msg);});
 

@@ -4,7 +4,7 @@ using GetViewModelInfo_t = void(*)(void* rcx, float* pViewmodelOffsets, float* p
 using GetHandSide_t = bool(*)(void* rcx);
 
 void ViewModelController::Menu() {
-    ImGui::SeparatorText("ViewModel");
+    if (!ImGui::CollapsingHeader("持枪模型"))return;
     if (ImGui::Button("启用所有")) {
         this->PublishAsync("ViewModel/EnableAll"_hash);
     }
@@ -90,7 +90,7 @@ bool ViewModelController::Init() {
         .SubscribeAsync<void>("ViewModel/DisableAll")
         ;
 
-    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {ins->Menu();});
+    this->UIRegisterCallback("UI.Vision", [](auto&&...) {ins->Menu();});
     this->UIRegisterCallback("UI.Player.Info", [](auto uico, auto umsg) {
         try {
             ins->MenuPlayer(umsg);

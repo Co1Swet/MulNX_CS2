@@ -43,8 +43,8 @@ bool ESPBox::Init() {
         };
         });
 
-    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {
-        MulNX::UI::Checkbox("方框ESP", ins->enable);
+    this->UIRegisterCallback("UI.XRay", [](auto&&...) {
+        MulNX::UI::Checkbox("方框轮廓", ins->enable);
         return true;
         });
 

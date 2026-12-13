@@ -36,7 +36,7 @@ bool CSReShadeController::Init() {
         ins->RegisterAttachHook(ins->hkOMSetRenderTargets, "OMSetRenderTargets");
         });
 
-    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {
+    this->UIRegisterCallback("UI.Vision", [](auto&&...) {
         ins->Menu();
         });
 

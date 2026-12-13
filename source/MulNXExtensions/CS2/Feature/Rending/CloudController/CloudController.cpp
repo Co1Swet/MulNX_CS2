@@ -7,7 +7,7 @@ void CloudController::Menu() {
 
 bool CloudController::Init() {
 
-    this->UIRegisterCallback("UI.3DVision", [](auto&&...) { ins->Menu(); });
+    this->UIRegisterCallback("UI.Sky", [](auto&&...) { ins->Menu(); });
 
     return true;
 }

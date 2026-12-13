@@ -1,7 +1,7 @@
 #include "FlashRenderController.hpp"
 
 void FlashRenderController::Menu() {
-    if (!ImGui::CollapsingHeader("闪光效果控制"));
+    if (!ImGui::CollapsingHeader("闪光效果控制"))return;
     MulNX::UI::Checkbox("闪光强度缩放覆盖", this->overrideOBOpacity);
     MulNX::UI::SliderFloat("闪光强度缩放系数", this->obOpacity, 0.0f, 1.0f);
     MulNX::UI::Checkbox("是否在HUD上执行闪光绘制", this->rendFlashUpHUD);
@@ -13,7 +13,7 @@ bool FlashRenderController::Init() {
         ins->OnClient();
         });
 
-    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {return ins->Menu();});
+    this->UIRegisterCallback("UI.Vision", [](auto&&...) {return ins->Menu();});
 
     return true;
 }

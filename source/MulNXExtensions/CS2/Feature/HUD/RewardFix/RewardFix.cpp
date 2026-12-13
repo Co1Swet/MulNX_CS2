@@ -27,7 +27,7 @@ bool RewardFix::Init() {
         }
         });
 
-    this->UIRegisterCallback("UI.HUDChat", [](auto&&...) {
+    this->UIRegisterCallback("UI.HUD.Down", [](auto&&...) {
         ins->Menu();
         });
 

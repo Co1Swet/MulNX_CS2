@@ -2,7 +2,7 @@
 #include <MulNX/Base/UI/UI.hpp>
 
 bool ChromaKeyOverlay::Menu() {
-    MulNX::UI::Checkbox("绿幕", this->enabled);
+    MulNX::UI::Checkbox("绿幕（不稳定）", this->enabled);
     MulNX::UI::SliderFloat("绿幕合并阈值", this->m_GreenThreshold, 0, 1);
     return true;
 }
@@ -10,7 +10,7 @@ bool ChromaKeyOverlay::Menu() {
 bool ChromaKeyOverlay::Init() {
     this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
     this->pShaderCompiler = this->FindModule<MulNX::ShaderCompiler>();
-    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {return ins->Menu();});
+    this->UIRegisterCallback("UI.Sky", [](auto&&...) {return ins->Menu();});
 
     this->SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [](auto&&...) {
         ins->ReleaseOld();

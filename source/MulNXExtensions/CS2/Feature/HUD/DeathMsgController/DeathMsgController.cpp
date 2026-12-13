@@ -114,7 +114,7 @@ bool DeathMsgController::Init() {
         .SubscribeAsync<Steam64UID>("DeathMsg/Filter/Remove")
         .SubscribeAsync<void>("DeathMsg/Filter/Clear");
 
-    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {
+    this->UIRegisterCallback("UI.Vision", [](auto&&...) {
         ins->Menu();
         });
     this->UIRegisterCallback("UI.Player.Info", [](auto, auto msg) {

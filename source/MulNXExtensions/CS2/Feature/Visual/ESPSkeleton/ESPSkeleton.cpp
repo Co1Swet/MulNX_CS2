@@ -50,7 +50,7 @@ bool ESPSkeleton::Init() {
     }
 
     this->UIRegisterBackground("DrawSkeleton", [](auto&&...) {return ins->Draw();});
-    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {
+    this->UIRegisterCallback("UI.XRay", [](auto&&...) {
         MulNX::UI::Checkbox("骨骼绘制", ins->enable);
         return true;
         });

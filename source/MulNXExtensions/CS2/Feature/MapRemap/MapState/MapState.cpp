@@ -28,7 +28,7 @@ bool MapState::Init() {
         .SubscribeAsync("MapRemap/Set")
         ;
 
-    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {
+    this->UIRegisterCallback("UI.Vision", [](auto&&...) {
         ins->Menu();
         });
 

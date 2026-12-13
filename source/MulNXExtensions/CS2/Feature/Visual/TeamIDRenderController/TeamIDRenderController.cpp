@@ -21,7 +21,7 @@ bool TeamIDRenderController::Init() {
         .SubscribeAsync<void>("TeamID/HideEnemy/Disable")
         ;
 
-    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {return ins->Menu();});
+    this->UIRegisterCallback("UI.XRay", [](auto&&...) {return ins->Menu();});
     this->SendTask("Update", "CSControl", []() {
         ins->Update();
         return true;

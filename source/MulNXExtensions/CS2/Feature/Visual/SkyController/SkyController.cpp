@@ -3,7 +3,6 @@
 #include <Mirror/MaterialSystem/MaterialSystem.hpp>
 
 void SkyController::Menu() {
-    ImGui::SeparatorText("天空");
     // RGB(A)
     auto oColor = this->skyColor.load();
     uint32_t currentColorU32 = oColor ? oColor.value() : 0;
@@ -109,7 +108,7 @@ bool SkyController::Init() {
         ins->HandleOnCmd();
         });
 
-    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {return ins->Menu();});
+    this->UIRegisterCallback("UI.Sky", [](auto&&...) {return ins->Menu();});
 
     this->SendTask("Update", "CSControl", []() {
         ins->Update();

@@ -15,15 +15,11 @@ void UIDocker::MainDraw(MulNX::UICoordinator* uico) {
     uico->CallbackCall("UI.Sound"_hash, nullptr);
     ImGui::End();
 
-    ImGui::Begin(I18n("2D视觉").c_str());
-    uico->CallbackCall("UI.2DVision"_hash, nullptr);
+    ImGui::Begin(I18n("视觉").c_str());
+    uico->CallbackCall("UI.Vision"_hash, nullptr);
     ImGui::End();
 
     ImGui::Begin(I18n("高级功能").c_str());
     uico->CallbackCall("UI.Advanced"_hash, nullptr);
-    ImGui::End();
-
-    ImGui::Begin(I18n("3D视觉").c_str());
-    uico->CallbackCall("UI.3DVision"_hash, nullptr);
     ImGui::End();
 }

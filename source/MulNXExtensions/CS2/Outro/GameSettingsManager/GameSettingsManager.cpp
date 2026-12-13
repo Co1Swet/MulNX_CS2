@@ -88,7 +88,6 @@ bool GameSettingsManager::GameHudMenu() {
     ConvarSliderInt<"cl_showfps">("展示FPS", 0, 3);
     ConvarSliderInt<"cl_showtick">("展示Tick", 0, 3);
     ConvarSliderInt<"cl_trueview_show_status">("TrueView控制", 0, 2);
-    ConvarSliderInt<"spec_show_xray">("观战X光", 0, 10);
 
     ConvarCheckbox<"crosshair">("准星");
     if (ImGui::Button("切换Demo进度条UI显示")) {
@@ -102,27 +101,37 @@ void GameSettingsManager::UIRegister() {
     this->UIRegisterCallback("UI.Sound", [](auto&&...) {return ins->SoundMenu();});
     this->UIRegisterCallback("UI.CameraSetting", [](auto&&...) {return ins->DofMenu();});
 
-    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {return ins->GameHudMenu();});
-
-    this->UIRegisterCallback("UI.2DVision", [](MulNX::UICoordinator* uico,auto&&...) {
-        if (ImGui::CollapsingHeader("HUD雷达控制")) {
-            ins->ConvarSliderInt<"cl_drawhud_force_radar">("强制雷达渲染", -1, 1);
-            ins->ConvarCheckbox<"cl_radar_square_when_spectating">("在观战时使用方形雷达");
-            ins->ConvarCheckbox<"cl_radar_square_always">("永远使用方形雷达");
-            uico->CallbackCall("UI.HUDRadar"_hash, nullptr);
-        }
-        });
-    
-    this->UIRegisterCallback("UI.2DVision", [](MulNX::UICoordinator* uico, auto&&...) {
-        if (ImGui::CollapsingHeader("HUD聊天区控制")) {
-            uico->CallbackCall("UI.HUDChat"_hash, nullptr);
-        }
+    this->UIRegisterCallback("UI.Vision", [](auto&&...) {
+        return ins->GameHudMenu();
         });
 
-    this->UIRegisterCallback("UI.2DVision", [](MulNX::UICoordinator* uico, auto&&...) {
-        if (ImGui::CollapsingHeader("HUD TeamCounter控制（最上方团队信息）")) {
-            uico->CallbackCall("UI.HUDTeamCounter"_hash, nullptr);
-        }
+    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+        if (!ImGui::CollapsingHeader("x光大类"))return;
+        ins->ConvarSliderInt<"spec_show_xray">("观战X光", 0, 10);
+        uico->CallbackCall("UI.XRay"_hash, nullptr);
+        });
+
+    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+        if (!ImGui::CollapsingHeader("HUD雷达控制"))return;
+        ins->ConvarSliderInt<"cl_drawhud_force_radar">("强制雷达渲染", -1, 1);
+        ins->ConvarCheckbox<"cl_radar_square_when_spectating">("在观战时使用方形雷达");
+        ins->ConvarCheckbox<"cl_radar_square_always">("永远使用方形雷达");
+        uico->CallbackCall("UI.HUDRadar"_hash, nullptr);
+        });
+
+    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+        if (!ImGui::CollapsingHeader("HUD下方控制（击杀奖励，观战目标等）"))return;
+        uico->CallbackCall("UI.HUD.Down"_hash, nullptr);
+        });
+
+    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+        if (!ImGui::CollapsingHeader("HUD TeamCounter控制（最上方团队信息）"))return;
+        uico->CallbackCall("UI.HUDTeamCounter"_hash, nullptr);
+        });
+
+    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+        if (!ImGui::CollapsingHeader("天空控制"))return;
+        uico->CallbackCall("UI.Sky"_hash, nullptr);
         });
 }
 

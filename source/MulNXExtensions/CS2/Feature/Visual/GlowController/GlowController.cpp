@@ -134,8 +134,8 @@ bool GlowController::Init() {
     this->UIRegisterCallback("UI.Player.Info", [](auto, auto msg) { ins->HubPlayer(msg); });
     this->UIRegisterCallback("UI.Team.Info", [](auto, auto msg) { ins->HubTeam(msg); });
 
-    this->UIRegisterCallback("UI.3DVision", [](auto&&...) {
-        MulNX::UI::Checkbox("隐藏发光", ins->disableGlow);
+    this->UIRegisterCallback("UI.XRay", [](auto&&...) {
+        MulNX::UI::Checkbox("隐藏轮廓发光", ins->disableGlow);
         });
 
     return true;

@@ -6,7 +6,7 @@ void HookHealthAmmoCenter::Menu() {
 }
 
 bool HookHealthAmmoCenter::Init() {
-    this->UIRegisterCallback("UI.2DVision", [](auto&&...) {
+    this->UIRegisterCallback("UI.HUD.Down", [](auto&&...) {
         ins->Menu();
         });
 
