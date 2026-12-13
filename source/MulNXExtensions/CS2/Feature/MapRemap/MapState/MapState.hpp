@@ -11,7 +11,8 @@ class MapState final :public CSModule<MapState> {
     };
     std::unordered_map<std::string, std::vector<std::shared_ptr<RemapInfo>>> remapInfos{};
 
-    void Menu();
+    void Menu() const;
+    bool LoadPresets();
     bool Init()override;
     void ProcessMsg(MulNX::Message& msg)override;
 public:

@@ -1,0 +1,33 @@
+remaps:
+  - rawMapName: "de_dust2"
+    targetAddonID: "3620630831"
+    targetMapName: "de_dust2_christmas"
+    enabled: false
+  - rawMapName: "de_dust2"
+    targetAddonID: "3415606747"
+    targetMapName: "de_dust_2_rainy"
+    enabled: false
+  - rawMapName: "de_mirage"
+    targetAddonID: "3415616810"
+    targetMapName: "de_mirage_rain"
+    enabled: false
+  - rawMapName: "de_inferno"
+    targetAddonID: "3488478228"
+    targetMapName: "de_inferno_rain"
+    enabled: false
+  - rawMapName: "de_dust2"
+    targetAddonID: "3447707473"
+    targetMapName: "de_dust2_n"
+    enabled: false
+  - rawMapName: "de_mirage"
+    targetAddonID: "3620254837"
+    targetMapName: "de_mirage_christmas"
+    enabled: false
+  - rawMapName: "de_inferno"
+    targetAddonID: "3840612221"
+    targetMapName: "de_inferno_winter"
+    enabled: false
+  - rawMapName: "de_cache"
+    targetAddonID: "3761910816"
+    targetMapName: "de_cache_n_r"
+    enabled: false
