@@ -4,34 +4,51 @@
 auto path = "particles/general/newrain.vpcf";
 
 bool WeatherSystem::Init() {
+    (*this)
+        .SubscribeAsync("Game/NewRound")
+        ;
 
     this->SubscribeSync("Hook/FrameStage/NetworkAnimationUpdate/Post", [](auto&&...) {
-        
-        if (ins->pInputSystem->CheckComboClick('O', 2)) {
-            auto r = ins->FindModule<ResourceSystem>()->PreCache(path);
-            if (!r) {
-                int x = 10;
-                ++x;
-            }
-
-            int test = 0;
-            ++test;
+        try {
+            ins->Update();
+            ins->OnStage();
         }
-        ins->OnStage();
+        catch (const MulNX::Exception& e) {
+            ins->LogError(e);
+        }
         });
 
     return true;
 }
+void WeatherSystem::ProcessMsg(MulNX::Message& msg) {
+    switch (msg.type) {
+    case "Game/NewRound"_hash: {
+        this->hParticle = {};
+        break;
+    }
+    }
+}
 void WeatherSystem::OnStage() {
-    if (ins->pInputSystem->CheckComboClick('P', 2)) {
+    if (!this->hParticle.Valid()) {
+        auto pawn = this->CS2Entitys->GetLocalPlayerPawnEx();
+        if(!pawn)return;
+        auto CS2Global = this->CS2->CSGlobalVars;
+        if (!CS2Global)return;
+        auto name = MulNX::Memory::ReadString(CS2Global->map_name_short);
+        if (!name)return;
+        if (name.value().contains("<empty>"))return;
+        if (MulNX::MRead(&CS2Global->curtime) < 5.0f)return;
+
+        if (!ResourceSystem::ins->IsResourceReachable(path)) {
+            ins->FindModule<ResourceSystem>()->PreCache(path);
+        }
         this->hParticle = ParticleManager::ins->CreateParticleHandle(path, 2, 0ll, 0ll, 0ll, 0);
     }
-    if (this->hParticle.idx == 0)return;
 
     DirectX::XMFLOAT3 positios{ 0,0,0 };
     this->hParticle.Update(0, &positios, 0);
 
-    DirectX::XMFLOAT3 bmin{ -2000.f, -2000.f, 1000.f }, bmax{ 2000.f, 2000.f, 1900.f };
+    DirectX::XMFLOAT3 bmin{ -3000.f, -3000.f, 1000.f }, bmax{ 3000.f, 3000.f, 1500.f };
     this->hParticle.Update(1, &bmin, 0);
     this->hParticle.Update(2, &bmax, 0);
 

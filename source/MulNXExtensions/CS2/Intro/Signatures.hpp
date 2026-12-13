@@ -157,7 +157,11 @@ namespace CS2::Signatures {
         inline constexpr MulNX::Memory::Pattern Pos_Manifest_AddFullPath("FF 15 ?? ?? ?? ?? 0F B7 85 ?? ?? ?? ?? B9 FF FF 00 00 66 3B C1 74 2B 41 8B 16");
 
         inline constexpr MulNX::Memory::Pattern Func_RequestResourceByHash("48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 49 8B F8 48 8B DA");
+        
+    }
+    namespace ResourceSystem {
         inline constexpr MulNX::Memory::Pattern Func_FindResourceByHash("48 89 5C 24 18 48 89 6C 24 20 56 57 41 56 48 83 EC 20");
+        inline constexpr MulNX::Memory::Pattern FixupResourceName("48 89 5C 24 ?? 48 89 6C 24 ?? 56 57 41 56 48 83 EC ?? 8B 41");
     }
     namespace SceneSystem {
         inline constexpr MulNX::Memory::Pattern Func_DrawSceneData("48 89 5c 24 20 55 48 83 ec 30 f6 81 ?? ?? 00 00 40");

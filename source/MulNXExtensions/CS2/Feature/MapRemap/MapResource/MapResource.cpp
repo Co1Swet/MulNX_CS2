@@ -1,4 +1,5 @@
 #include "MapResource.hpp"
+#include <Mirror/ResourceSystem/ResourceSystem.hpp>
 
 bool MapResource::Init() {
     constexpr uint64_t kVmdlTypeId = 0x6C646D76ULL;
@@ -7,8 +8,6 @@ bool MapResource::Init() {
         auto textRegion = MulNX::Memory::DllModule(L"resourcesystem.dll").GetTextRegion();
         auto tFunc_RequestResourceByHash = textRegion.
             FindRegion(CS2::Signatures::MapRemap::Func_RequestResourceByHash).Data();
-        ins->pFindByHash = std::bit_cast<FindResourceByHash_t>(textRegion.
-            FindRegion(CS2::Signatures::MapRemap::Func_FindResourceByHash).Data());
 
         ins->hkFunc_RequestResourceByHash = MulNX::Hook::Create(tFunc_RequestResourceByHash,
             [](MulNX::Hook* hk, RegContext* ctx) {
@@ -16,10 +15,10 @@ bool MapResource::Init() {
                 uint64_t hash = ctx->rdx;
                 uint64_t type = ctx->r8;
                 // 检验请求是否是我们想控制的
-                if (type != kVmdlTypeId || hash == 0)return MulNX::Hook::Then::Continue;
+                if (type != kVmdlTypeId)return MulNX::Hook::Then::Continue;
                 // 检验 hash 是否可达
-                uint64_t node = ins->pFindByHash(pRS + 2808 * 4, hash);
-                if (node != 0)return MulNX::Hook::Then::Continue;
+                auto reachable = ResourceSystem::ins->IsResourceReachable(hash);
+                if (reachable)return MulNX::Hook::Then::Continue;
                 ctx->rax = 0;
                 return MulNX::Hook::Then::Return;
             }) | value_or_throw;

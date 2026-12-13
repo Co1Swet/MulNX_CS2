@@ -19,5 +19,15 @@ struct CCSGlobalVars {
     char  pad_0x40[4];           // 0x40
 
     int   tickCount;             // 0x44
+    int32_t client_tick;                 // 0x48
+    float   ingame_time;                 // 0x4C
+    float   interpolation_amount_2;        // 0x50
+    float   previous_subtick_fraction;   // 0x54
+    int32_t current_thread_id;           // 0x58
+    float   tick_fraction;               // 0x5C
+    void* net_channel;                 // 0x60
+    char    pad_0x68[280];               // 0x68 ~ 0x17F
+    char* map_name;                    // 0x180
+    char* map_name_short;              // 0x188
 };
 #pragma pack(pop)

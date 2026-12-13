@@ -24,10 +24,10 @@ void WorldDraw::OnFirst() {
 
     int idx = -1;
 
-    int result = this->pParticleManager->CreateParticle(&idx,
+    auto r = this->pParticleManager->CreateParticle(&idx,
         "particles/entity/spectator_utility_trail.vpcf",
         8, 0, 0, 0, 0);
-    if (result == -1 || idx == -1) {
+    if (!r) {
         MulNX::ErrorTerminate("粒子创建失败！");
     }
     this->LogSucc("粒子创建成功");

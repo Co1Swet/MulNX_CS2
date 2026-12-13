@@ -3,7 +3,7 @@
 
 class ParticleManager final :public CSModule<ParticleManager> {
     using GetParticleManager_t = void* (*)();
-    using CreateParticle_t = int (*)(void*, int*, const char*, int, int64_t, int64_t, int64_t, int64_t);
+    using CreateParticle_t = int* (*)(void*, int*, const char*, int, int64_t, int64_t, int64_t, int64_t);
     using UpdateParticle_t = void (*)(void*, int, int, void*, int);
     using DestroyParticle_t = void(*)(void*, int, char, char);
     using ReleaseIndex_t = void(*)(void*, int);
@@ -18,8 +18,8 @@ class ParticleManager final :public CSModule<ParticleManager> {
     bool Init()override;
 public:
     class HandleParticle {
+        int idx = -1;
     public:
-        int idx = 0;
         HandleParticle() = default;
         explicit HandleParticle(int i) : idx(i) {}
 
@@ -34,18 +34,26 @@ public:
         }
 
         ~HandleParticle() {
-            if (this->idx == 0)return;
-            ins->DestroyParticle(this->idx);
+            if (this->idx == -1)return;
+            //ins->DestroyParticle(this->idx);
             ins->ReleaseIndex(this->idx);
         }
 
+        void SetIndex(int idx) {
+            if (this->idx) {
+                //ins->DestroyParticle(this->idx);
+                ins->ReleaseIndex(this->idx);
+            }
+            this->idx = idx;
+        }
+        bool Valid()const { return this->idx != -1; }
         void Update(int cp, void* pData, int arg5) {
-            if (this->idx == 0)return;
+            if (this->idx == -1)return;
             ins->UpdateParticle(this->idx, cp, pData, arg5);
         }
     };
     
-    int CreateParticle(int* pOutIndex, const char* pszParticlePath, int arg4, int64_t arg5, int64_t arg6, int64_t arg7, int64_t arg8);
+    int* CreateParticle(int* pOutIndex, const char* pszParticlePath, int arg4, int64_t arg5, int64_t arg6, int64_t arg7, int64_t arg8);
     HandleParticle CreateParticleHandle(const char* pszParticlePath, int arg4, int64_t arg5, int64_t arg6, int64_t arg7, int64_t arg8);
     void UpdateParticle(int idx, int cp, void* pData, int arg5);
     bool BindTrail(int idx, unsigned int cp, int64_t handle);

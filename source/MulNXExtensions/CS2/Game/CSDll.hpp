@@ -18,7 +18,7 @@ namespace CS2 {
             CS2::CCSPlayerController* dwLocalPlayerController() { return MulNX::MRead(reinterpret_cast<CS2::CCSPlayerController**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwLocalPlayerController)); }
 
             // 这个东西只在作为玩家的局内有用
-            // CS2::C_CSPlayerPawn* dwLocalPlayerPawn() { return MulNX::MRead(reinterpret_cast<CS2::C_CSPlayerPawn**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwLocalPlayerPawn)); }
+            CS2::C_CSPlayerPawn* dwLocalPlayerPawn() { return MulNX::MRead(reinterpret_cast<CS2::C_CSPlayerPawn**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwLocalPlayerPawn)); }
             //CS2::C_PlantedC4* dwPlantedC4() { return MulNX::MRead(reinterpret_cast<CS2::C_PlantedC4**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwPlantedC4)); }
 
         };

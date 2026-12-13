@@ -12,16 +12,20 @@ bool ParticleManager::Init() {
     return true;
 }
 
-int ParticleManager::CreateParticle(int* pOutIndex, const char* pszParticlePath, int arg4, int64_t arg5, int64_t arg6, int64_t arg7, int64_t arg8) {
+int* ParticleManager::CreateParticle(int* pOutIndex, const char* pszParticlePath, int arg4, int64_t arg5, int64_t arg6, int64_t arg7, int64_t arg8) {
     auto* pRaw = this->pFuncGet();
-    if (!pRaw)return -2;
+    if (!pRaw)return nullptr;
     return this->pFuncCreateParticle(pRaw, pOutIndex, pszParticlePath, arg4, arg5, arg6, arg7, arg8);
 }
 ParticleManager::HandleParticle ParticleManager::CreateParticleHandle(const char* pszParticlePath, int arg4, int64_t arg5, int64_t arg6, int64_t arg7, int64_t arg8) {
     HandleParticle hParticle{};
     int idx = 0;
-    this->CreateParticle(&idx, pszParticlePath, arg4, arg5, arg6, arg7, arg8);
-    hParticle.idx = idx;
+    auto r = this->CreateParticle(&idx, pszParticlePath, arg4, arg5, arg6, arg7, arg8);
+    if (!r || idx == 0 || idx == -1) {
+        this->ReleaseIndex(idx);
+        return hParticle;
+    }
+    hParticle.SetIndex(idx);
     return hParticle;
 }
 void ParticleManager::UpdateParticle(int idx, int cp, void* pData, int arg5) {
