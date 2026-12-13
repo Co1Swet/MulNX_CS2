@@ -1,14 +1,4 @@
 #pragma once
-#include "HookWindow/HookWindow.hpp"
-#include "HookD3D11/HookD3D11.hpp"
-#include "CSController/CSController.hpp"
-#include "HookConsole/HookConsole.hpp"
-#include "HookEntitySystem/HookEntitySystem.hpp"
-#include "HookView/HookView.hpp"
-#include "HookGameEvents/HookGameEvents.hpp"
-#include "BackgroundEntityScan/BackgroundEntityScan.hpp"
-#include "HookGSI/HookGSI.hpp"
-#include "GFuncBind/GFuncBind.hpp"
-#include "ClientEntitySystem/ClientEntitySystem.hpp"
-#include "HookMainLoop/HookMainLoop.hpp"
-#include "HookDemo/HookDemo.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2IntroModules(MulNX::Core::ModuleManager& manager);

@@ -13,6 +13,7 @@ add_library(CS2Intro STATIC
     HookGSI/HookGSI.cpp
     HookMainLoop/HookMainLoop.cpp
     HookDemo/HookDemo.cpp
+    Intros.cpp
 )
 target_link_libraries(CS2Intro PUBLIC
     CS2Game

@@ -1,12 +1,4 @@
 #pragma once
-#include "CS2Hash/CS2Hash.hpp"
-#include "ParticleManager/ParticleManager.hpp"
-#include "MaterialSystem/MaterialSystem.hpp"
-#include "SceneSystem/SceneSystem.hpp"
-#include "ResourceSystem/ResourceSystem.hpp"
-#include "ParticleSystemMgr/ParticleSystemMgr.hpp"
-#include "VFileSystem/VFileSystem.hpp"
-#include "CSDemoController/CSDemoController.hpp"
-#include "CCStrike15ItemSystem/CCStrike15ItemSystem.hpp"
-#include "CSInventoryManager/CSInventoryManager.hpp"
-#include "ResponseSystemMgr/ResponseSystemMgr.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2MirrorModules(MulNX::Core::ModuleManager& manager);

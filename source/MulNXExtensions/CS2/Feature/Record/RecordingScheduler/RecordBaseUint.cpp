@@ -1,4 +1,5 @@
 #include "RecordingScheduler.hpp"
+#include <Intro/HookConsole/HookConsole.hpp>
 #include <Support/TimeController/TimeController.hpp>
 
 MulNX::CoTask RecordingScheduler::BasePrepare(const RecordUnit& unit, bool& ok)const {

@@ -1,5 +1,4 @@
 #pragma once
-#include "CloudController/CloudController.hpp"
-#include "RendCtrlCenter/RendCtrlCenter.hpp"
-#include "RendCtrlAPI/RendCtrlAPI.hpp"
-#include "CSReShadeController/CSReShadeController.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2RendingModules(MulNX::Core::ModuleManager& manager);

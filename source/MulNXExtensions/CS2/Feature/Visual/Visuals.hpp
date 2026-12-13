@@ -1,12 +1,4 @@
 #pragma once
-#include "ESPBox/ESPBox.hpp"
-#include "ESPSkeleton/ESPSkeleton.hpp"
-#include "SmokeController/SmokeController.hpp"
-#include "TeamIDRenderController/TeamIDRenderController.hpp"
-#include "TeamIDColorController/TeamIDColorController.hpp"
-#include "TrailsController/TrailsController.hpp"
-#include "GlowController/GlowController.hpp"
-#include "SkyController/SkyController.hpp"
-#include "SpecTargetUI/SpecTargetUI.hpp"
-#include "WorldDraw/WorldDraw.hpp"
-#include "WeatherSystem/WeatherSystem.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2VisualModules(MulNX::Core::ModuleManager& manager);

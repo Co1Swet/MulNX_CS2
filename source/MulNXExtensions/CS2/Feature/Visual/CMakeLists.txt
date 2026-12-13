@@ -10,6 +10,7 @@ add_library(CS2Visual STATIC
     SpecTargetUI/SpecTargetUI.cpp
     WorldDraw/WorldDraw.cpp
     WeatherSystem/WeatherSystem.cpp
+    Visuals.cpp
 )
 
 target_link_libraries(CS2Visual PUBLIC

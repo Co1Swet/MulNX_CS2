@@ -1,7 +1,4 @@
 #pragma once
-#include "SpeakingController/SpeakingController.hpp"
-#include "HitSoundFix/HitSoundFix.hpp"
-#include "SoundCircleFix/SoundCircleFix.hpp"
-#include "AntiVoiceBan/AntiVoiceBan.hpp"
-#include "ReShowSpeaker/ReShowSpeaker.hpp"
-#include "ThrowableVoiceFix/ThrowableVoiceFix.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2SoundModules(MulNX::Core::ModuleManager& manager);

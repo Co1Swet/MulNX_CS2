@@ -1,5 +1,6 @@
 #pragma once
-#include <Intro/Intros.hpp>
+#include <Intro/CSModuleBase.hpp>
+#include <Intro/HookGameEvents/HookGameEvents.hpp>
 #include <unordered_set>
 
 class DeathMsgController final :public CSModule<DeathMsgController> {

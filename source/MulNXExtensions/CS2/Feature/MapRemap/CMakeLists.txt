@@ -4,7 +4,7 @@ add_library(CS2MapRemap STATIC
     MapManifest/MapManifest.cpp
     MapResource/MapResource.cpp
     MapState/MapState.cpp
-    
+    MapRemaps.cpp
 )
 target_link_libraries(CS2MapRemap PUBLIC
     CS2Support

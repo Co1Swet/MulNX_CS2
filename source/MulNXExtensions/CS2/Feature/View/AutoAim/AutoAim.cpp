@@ -1,4 +1,5 @@
 #include "AutoAim.hpp"
+#include <Intro/HookConsole/HookConsole.hpp>
 #include <Support/TargetPicker/TargetPicker.hpp>
 
 void AutoAim::Menu() {

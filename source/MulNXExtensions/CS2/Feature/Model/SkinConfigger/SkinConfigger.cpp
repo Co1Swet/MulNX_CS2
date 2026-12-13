@@ -1,4 +1,5 @@
 #include "SkinConfigger.hpp"
+#include <Intro/HookConsole/HookConsole.hpp>
 
 bool SkinConfigger::Init() {
 

@@ -1,4 +1,5 @@
 #include "DemoSystem.hpp"
+#include <Intro/HookConsole/HookConsole.hpp>
 
 void DemoSystem::Window(MulNX::UICoordinator* uico) {
     auto w = MulNX::UI::RAIIWindow("Demo系统", this->showWindow);

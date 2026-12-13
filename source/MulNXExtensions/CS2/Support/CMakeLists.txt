@@ -10,5 +10,6 @@ add_library(CS2Support STATIC
     DamageRecorder/DamageRecorder.cpp
     ClientPanorama/ClientPanorama.cpp
     SpatialProbeService/SpatialProbeService.cpp
+    Supports.cpp
 )
 target_link_libraries(CS2Support PUBLIC CS2Mirror)

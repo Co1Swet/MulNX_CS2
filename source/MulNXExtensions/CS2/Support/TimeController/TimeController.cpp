@@ -1,4 +1,5 @@
 #include "TimeController.hpp"
+#include <Intro/HookConsole/HookConsole.hpp>
 #include <MulNXExtensions/TimeLiner/TimeLiner.hpp>
 #include <Mirror/CSDemoController/CSDemoController.hpp>
 

@@ -9,6 +9,7 @@
 #include <Support/TimeController/TimeController.hpp>
 #include <Game/tree/Econ.hpp>
 #include <Mirror/ResourceSystem/ResourceSystem.hpp>
+#include <Intro/HookConsole/HookConsole.hpp>
 
 void CS2Test::UI() {
     auto pLocalPawn = this->CS2Entitys->GetLocalPlayerPawnEx();

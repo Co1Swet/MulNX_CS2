@@ -1,4 +1,5 @@
 #include "ConsoleOutput.hpp"
+#include <Intro/HookConsole/HookConsole.hpp>
 
 bool ConsoleOutput::Init() {
     (*this)

@@ -1,4 +1,5 @@
 #include "DemoRecorder.hpp"
+#include <Intro/HookConsole/HookConsole.hpp>
 #include <Support/TimeController/TimeController.hpp>
 
 MulNX::CoTask DemoRecorder::Main() {

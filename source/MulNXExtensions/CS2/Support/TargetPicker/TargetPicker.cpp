@@ -1,4 +1,5 @@
 #include "TargetPicker.hpp"
+#include <Intro/HookConsole/HookConsole.hpp>
 
 bool TargetPicker::Init() {
     (*this)

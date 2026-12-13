@@ -1,12 +1,4 @@
 #pragma once
-#include "ConsoleOutput/ConsoleOutput.hpp"
-#include "EntityListScanner/EntityListScanner.hpp"
-#include "PlayerHub/PlayerHub.hpp"
-#include "TimeController/TimeController.hpp"
-#include "TargetPicker/TargetPicker.hpp"
-#include "NameController/NameController.hpp"
-#include "FileInjector/FileInjector.hpp"
-#include "ImGuiBinder/ImGuiBinder.hpp"
-#include "ClientPanorama/ClientPanorama.hpp"
-#include "DamageRecorder/DamageRecorder.hpp"
-#include "SpatialProbeService/SpatialProbeService.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2SupportModules(MulNX::Core::ModuleManager& manager);

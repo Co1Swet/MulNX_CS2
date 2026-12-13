@@ -1,7 +1,6 @@
 #include "DeathMsgController.hpp"
 #include <MulNX/Base/UI/UI.hpp>
 #include <Mirror/CS2Hash/CS2Hash.hpp>
-#include <unordered_map>
 
 void DeathMsgController::Menu() {
     if (!ImGui::CollapsingHeader("击杀信息控制"))return;

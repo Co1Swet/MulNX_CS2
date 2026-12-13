@@ -1,6 +1,5 @@
 #include "Views.hpp"
-#include <Mirror/CS2Hash/CS2Hash.hpp>
-#include <Support/Supports.hpp>
+#include <Intro/Bases.hpp>
 #include "AdvancedViewController/AdvancedViewController.hpp"
 #include "CameraSystem/CamSysExt.hpp"
 #include "FreeCameraController/FreeCameraController.hpp"

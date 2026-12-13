@@ -1,5 +1,6 @@
 #pragma once
-#include <Intro/Intros.hpp>
+#include <Intro/CSModuleBase.hpp>
+#include <Intro/HookGameEvents/HookGameEvents.hpp>
 
 namespace CS2::Msg {
     struct ParamRep {

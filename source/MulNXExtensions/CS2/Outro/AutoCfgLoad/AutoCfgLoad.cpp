@@ -1,4 +1,5 @@
 #include "AutoCfgLoad.hpp"
+#include <Intro/HookConsole/HookConsole.hpp>
 #include <Support/TimeController/TimeController.hpp>
 
 bool AutoCfgLoad::Init() {

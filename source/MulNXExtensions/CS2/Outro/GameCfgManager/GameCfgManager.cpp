@@ -1,5 +1,5 @@
 #include"GameCfgManager.hpp"
-#include <MulNX/Base/UI/UI.hpp>
+#include <Intro/HookConsole/HookConsole.hpp>
 
 void GameCfgManager::Window() {
     auto w = MulNX::UI::RAIIWindow("配置管理器", this->showWindow);

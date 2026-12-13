@@ -6,5 +6,6 @@ add_library(CS2Outro STATIC
     HSI/HSI.cpp
     CS2Test/CS2Test.cpp
     AutoCfgLoad/AutoCfgLoad.cpp
+    Outros.cpp
 )
 target_link_libraries(CS2Outro PUBLIC CS2Feature)

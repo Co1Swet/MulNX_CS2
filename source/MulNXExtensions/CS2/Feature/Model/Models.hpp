@@ -1,5 +1,4 @@
 #pragma once
-#include "ViewModelController/ViewModelController.hpp"
-#include "SkinConfigger/SkinConfigger.hpp"
-#include "SkinController/SkinController.hpp"
-#include "SkinModelFixer/SkinModelFixer.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2ModelModules(MulNX::Core::ModuleManager& manager);

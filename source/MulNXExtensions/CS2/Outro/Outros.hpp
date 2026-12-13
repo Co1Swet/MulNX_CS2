@@ -1,8 +1,5 @@
 #pragma once
-#include "GameCfgManager/GameCfgManager.hpp"
-#include "GameSettingsManager/GameSettingsManager.hpp"
-#include "MiniMap/MiniMap.hpp"
-#include "VirtualUser/VirtualUser.hpp"
-#include "HSI/HSI.hpp"
-#include "AutoCfgLoad/AutoCfgLoad.hpp"
-#include "CS2Test/CS2Test.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2OutroModules(MulNX::Core::ModuleManager& manager);
+MulNX::Core::ModuleManager& CreateCS2MiscModules(MulNX::Core::ModuleManager& manager);

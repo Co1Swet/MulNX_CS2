@@ -101,6 +101,7 @@ namespace CS2::Signatures {
     namespace Flash {
         inline constexpr MulNX::Memory::Pattern PosCallCmpDrawFlashUpHUD("48 8B F2 48 8B E9 E8 ?? ?? ?? ?? 84 C0 0F 85");
         inline constexpr MulNX::Memory::Pattern PosCallCmpDrawFlashDownHUD("E8 ?? ?? ?? ?? 84 C0 74 4C 8B 85 ?? ?? ?? ?? 49 8D 8F");
+        inline constexpr MulNX::Memory::Pattern PosGetOBOpacity("0F 28 F0 EB 39 48 8B CB E8");
     }
     namespace Spot {
         inline constexpr MulNX::Memory::Pattern Pos_CallGetPawnMaybeSetAllHUD("48 8B D8 41 BE 80 00 00 00 0F B6 87 ?? ?? ?? ?? 84 C0");

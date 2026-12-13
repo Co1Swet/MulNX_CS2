@@ -1,5 +1,4 @@
 #pragma once
-#include "MapProto/MapProto.hpp"
-#include "MapKeyValues/MapKeyValues.hpp"
-#include "MapManifest/MapManifest.hpp"
-#include "MapResource/MapResource.hpp"
+#include <MulNX/MulNX.hpp>
+
+MulNX::Core::ModuleManager& CreateCS2MapRemapModules(MulNX::Core::ModuleManager& manager);
