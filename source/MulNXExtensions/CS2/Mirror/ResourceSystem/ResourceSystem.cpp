@@ -1,54 +1,5 @@
 #include "ResourceSystem.hpp"
-
-// 64-bit hash for 32-bit platforms
-// Credit
-// https://www.ncbi.nlm.nih.gov/IEB/ToolBox/CPP_DOC/lxr/source/src/util/checksum/murmurhash/MurmurHash2.cxx#0140
-uint64_t MurmurHash64B(const void* key, int len, uint64_t seed) {
-    const uint32_t m = 0x5bd1e995;
-    const int r = 24;
-
-    uint32_t h1 = uint32_t(seed) ^ len;
-    uint32_t h2 = uint32_t(seed >> 32);
-
-    const uint32_t* data = (const uint32_t*)key;
-
-    while (len >= 8) {
-        uint32_t k1 = *data++;
-        k1 *= m; k1 ^= k1 >> r; k1 *= m;
-        h1 *= m; h1 ^= k1;
-        len -= 4;
-
-        uint32_t k2 = *data++;
-        k2 *= m; k2 ^= k2 >> r; k2 *= m;
-        h2 *= m; h2 ^= k2;
-        len -= 4;
-    }
-
-    if (len >= 4) {
-        uint32_t k1 = *data++;
-        k1 *= m; k1 ^= k1 >> r; k1 *= m;
-        h1 *= m; h1 ^= k1;
-        len -= 4;
-    }
-
-    switch (len) {
-    case 3: h2 ^= ((unsigned char*)data)[2] << 16;
-    case 2: h2 ^= ((unsigned char*)data)[1] << 8;
-    case 1: h2 ^= ((unsigned char*)data)[0];
-        h2 *= m;
-    };
-
-    h1 ^= h2 >> 18; h1 *= m;
-    h2 ^= h1 >> 22; h2 *= m;
-    h1 ^= h2 >> 17; h1 *= m;
-    h2 ^= h1 >> 19; h2 *= m;
-
-    uint64_t h = h1;
-
-    h = (h << 32) | h2;
-
-    return h;
-}
+#include <CS2Math/MurmurHash/MurmurHash.hpp>
 
 bool ResourceSystem::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/resourcesystem.dll", [](MulNX::Message& msg) {
@@ -88,7 +39,7 @@ CS2::CResourceBinding* ResourceSystem::PreCache(const char* path) {
     CS2::CBufferString extension;
     extension.ExtractFileExtension(wrapper.buf.c_str());
 
-    auto hash = MurmurHash64B(wrapper.buf.c_str(), wrapper.buf.Length(), 0xEDABCDEF);
+    auto hash = CS2::MurmurHash64B(wrapper.buf.c_str(), wrapper.buf.Length(), 0xEDABCDEF);
 
     auto pWrapper = (unsigned char*)&wrapper;
     memcpy(pWrapper + 0xD0, &hash, 8);
@@ -109,6 +60,6 @@ bool ResourceSystem::IsResourceReachable(const char* path) {
     CS2::CBufferString extension;
     extension.ExtractFileExtension(wrapper.buf.c_str());
 
-    auto hash = MurmurHash64B(wrapper.buf.c_str(), wrapper.buf.Length(), 0xEDABCDEF);
+    auto hash = CS2::MurmurHash64B(wrapper.buf.c_str(), wrapper.buf.Length(), 0xEDABCDEF);
     return this->IsResourceReachable(hash);
 }
