@@ -8,7 +8,7 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: false
+UISystem.ifDrawMid: true
 TaskSystem.showWindow: false
 Logger.showWindow: false
 Debugger.showWindow: false
@@ -90,7 +90,6 @@ ESPSkeleton.enable: false
 SpecTargetUI.showWindow: false
 GlowController.showWindow: false
 GlowController.disableGlow: true
-PlayerFlashController.showWindow: false
 SkyController.showWindow: false
 TrailsController.showWindow: false
 TrailsController.trailsEnable: false
@@ -133,6 +132,8 @@ HookDamageReport.enable: true
 FlashRenderController.showWindow: false
 FlashRenderController.rendFlashUpHUD: true
 FlashRenderController.rendFlashDownHUD: false
+FlashRenderController.overrideOBOpacity: true
+FlashRenderController.obOpacity: 1
 HookHealthAmmoCenter.showWindow: false
 HookHealthAmmoCenter.hideHudSpecplayerRoot: true
 HookHealthAmmoCenter.show_Hud_HA__stroke: true

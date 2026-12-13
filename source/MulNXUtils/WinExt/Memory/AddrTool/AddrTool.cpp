@@ -93,101 +93,198 @@ void* MulNX::Addr::TryAlloc(uintptr_t target, size_t size) {
     return nullptr;
 }
 
+#include <unordered_map>
+#include <cstring>
+
 std::expected<MulNX::Memory::Asm::Code, std::string> MulNX::Addr::FixRelativeInstructions(
     const MulNX::Memory::Asm::Code& raw_code,
     uintptr_t old_base,
     uintptr_t new_base) {
-
-
-    MulNX::Memory::Asm::Code fixed;
     ZydisDecoder decoder;
     ZydisDecoderInit(&decoder, ZYDIS_MACHINE_MODE_LONG_64, ZYDIS_STACK_WIDTH_64);
 
-    size_t offset = 0;
-    while (offset < raw_code.size()) {
-        ZydisDecodedInstruction instr;
-        ZydisDecodedOperand operands[ZYDIS_MAX_OPERAND_COUNT];
-        ZyanStatus status = ZydisDecoderDecodeFull(&decoder,
-            raw_code.data() + offset,
-            raw_code.size() - offset,
-            &instr, operands);
+    struct Entry {
+        size_t old_off = 0;
+        size_t old_len = 0;
+        size_t new_len = 0;
+        size_t imm_off = 0;      // relative imm 在指令内的字节偏移
+        size_t imm_sz = 0;      // imm 字节数 (rel8 => 1, rel32 => 4)
+        bool   expand = false;  // 是否 rel8 -> rel32
+        bool   valid = false;
+        ZydisDecodedInstruction instr{};
+        ZydisDecodedOperand ops[ZYDIS_MAX_OPERAND_COUNT]{};
+    };
 
-        if (!ZYAN_SUCCESS(status)) {
-            // 解码失败，直接复制剩余字节
-            fixed.insert(fixed.end(), raw_code.begin() + offset, raw_code.end());
+    // ===================== Pass 1: 解码 + 计算每条指令的新长度 =====================
+    std::vector<Entry> es;
+    size_t off = 0;
+    while (off < raw_code.size()) {
+        Entry e{};
+        e.old_off = off;
+        e.valid = ZYAN_SUCCESS(ZydisDecoderDecodeFull(
+            &decoder, raw_code.data() + off, raw_code.size() - off,
+            &e.instr, e.ops));
+        if (!e.valid) {
+            e.old_len = e.new_len = raw_code.size() - off;
+            es.push_back(e);
             break;
         }
+        e.old_len = e.new_len = e.instr.length;
 
-        uintptr_t old_instr_addr = old_base + offset;
-        uintptr_t new_instr_addr = new_base + fixed.size();
+        // 找 relative imm
+        for (size_t i = 0; i < e.instr.operand_count; ++i) {
+            const auto& op = e.ops[i];
+            if (op.type == ZYDIS_OPERAND_TYPE_IMMEDIATE && op.imm.is_relative) {
+                e.imm_off = e.instr.raw.imm[i].offset;
+                e.imm_sz = e.instr.raw.imm[i].size / 8;
+                break;
+            }
+        }
 
-        // 提取当前指令原始字节
-        std::vector<uint8_t> instr_bytes(
-            raw_code.begin() + offset,
-            raw_code.begin() + offset + instr.length);
+        // 短跳转：无条件展开
+        if (e.instr.meta.branch_type == ZYDIS_BRANCH_TYPE_SHORT &&
+            (e.instr.attributes & ZYDIS_ATTRIB_IS_RELATIVE) &&
+            e.imm_off > 0) {
+            const size_t prefix = e.imm_off - 1;           // opcode 之前的前缀字节数
+            const uint8_t opc = raw_code[off + e.imm_off - 1];
+            if (opc == 0xEB) {
+                e.expand = true;
+                e.new_len = prefix + 5;                    // E9 cd
+            }
+            else if (opc >= 0x70 && opc <= 0x7F) {
+                e.expand = true;
+                e.new_len = prefix + 6;                    // 0F 8x cd
+            }
+            else if (opc >= 0xE0 && opc <= 0xE3) {
+                return std::unexpected(
+                    "loop/loope/loopne/jrcxz 没有 rel32 编码，无法展开为长跳转");
+            }
+        }
 
+        es.push_back(e);
+        off += e.old_len;
+    }
+
+    // old_off -> new_off 映射
+    std::unordered_map<size_t, size_t> map_off;
+    {
+        size_t cur = 0;
+        for (auto& e : es) { map_off[e.old_off] = cur; cur += e.new_len; }
+    }
+
+    // 内部目标 -> 新地址；外部目标 -> 用旧基址推算
+    auto resolve_target_new = [&](int64_t tgt_old) -> uintptr_t {
+        auto it = map_off.find(static_cast<size_t>(tgt_old));
+        return (it != map_off.end()) ? (new_base + it->second)
+            : (old_base + static_cast<uintptr_t>(tgt_old));
+        };
+
+    // ===================== Pass 2: 生成字节 =====================
+    MulNX::Memory::Asm::Code fixed;
+    fixed.reserve(raw_code.size() + 32);
+
+    for (auto& e : es) {
+        if (!e.valid) {
+            fixed.insert(fixed.end(),
+                raw_code.begin() + e.old_off,
+                raw_code.begin() + e.old_off + e.old_len);
+            continue;
+        }
+
+        const size_t    new_off = map_off[e.old_off];
+        const uintptr_t new_addr = new_base + new_off;
+        const int64_t   new_end = static_cast<int64_t>(new_addr + e.new_len);
+
+        std::vector<uint8_t> bytes(raw_code.begin() + e.old_off,
+            raw_code.begin() + e.old_off + e.old_len);
         bool handled = false;
 
-        // ---------- 1. 处理相对转移指令 (jmp/call/jcc rel32) ----------
-        if (instr.meta.branch_type == ZYDIS_BRANCH_TYPE_NEAR &&
-            (instr.attributes & ZYDIS_ATTRIB_IS_RELATIVE)) {
-            for (size_t i = 0; i < instr.operand_count; ++i) {
-                const auto& op = operands[i];
-                if (op.type == ZYDIS_OPERAND_TYPE_IMMEDIATE && op.imm.is_relative) {
-                    // 获取该立即数在指令中的偏移和大小（字节）
-                    // 注意：instr.raw.imm[i] 与操作数索引 i 对应
-                    size_t imm_offset = instr.raw.imm[i].offset;
-                    size_t imm_size = instr.raw.imm[i].size / 8;  // 通常为4 (rel32)
+        // ---------- 1. 短跳转无条件展开 ----------
+        if (e.expand) {
+            int8_t orig = 0;
+            memcpy(&orig, raw_code.data() + e.old_off + e.imm_off, e.imm_sz);
+            const int64_t tgt_old = static_cast<int64_t>(e.old_off + e.old_len) + orig;
+            const uintptr_t tgt_new = resolve_target_new(tgt_old);
 
-                    // 读取原始32位相对偏移（有符号）
-                    int32_t orig_disp = 0;
-                    memcpy(&orig_disp, raw_code.data() + offset + imm_offset, imm_size);
+            const int64_t new_disp = static_cast<int64_t>(tgt_new) - new_end;
+            if (new_disp < INT32_MIN || new_disp > INT32_MAX)
+                return std::unexpected("短跳转展开后偏移超出 32 位范围");
 
-                    // 原始目标地址 = 当前指令地址 + 指令长度 + 原始偏移
-                    uint64_t target = old_instr_addr + instr.length + orig_disp;
+            const int32_t d32 = static_cast<int32_t>(new_disp);
+            const uint8_t opc = raw_code[e.old_off + e.imm_off - 1];
 
-                    // 新偏移 = 目标 - (新指令地址 + 指令长度)
-                    int64_t new_disp = static_cast<int64_t>(target) - (new_instr_addr + instr.length);
-
-                    if (new_disp < INT32_MIN || new_disp > INT32_MAX) {
-                        return std::unexpected("相对跳转偏移超出32位范围，无法修复");
-                    }
-
-                    int32_t new_disp32 = static_cast<int32_t>(new_disp);
-                    memcpy(instr_bytes.data() + imm_offset, &new_disp32, imm_size);
-                    handled = true;
-                    break;
-                }
+            std::vector<uint8_t> nb;
+            nb.reserve(e.new_len);
+            // 保留前缀
+            nb.insert(nb.end(), bytes.begin(), bytes.begin() + (e.imm_off - 1));
+            if (opc == 0xEB) {
+                nb.push_back(0xE9);
             }
+            else {
+                nb.push_back(0x0F);
+                nb.push_back(static_cast<uint8_t>(0x80 + (opc - 0x70)));
+            }
+            const uint8_t* p = reinterpret_cast<const uint8_t*>(&d32);
+            nb.insert(nb.end(), p, p + 4);
+
+            bytes = std::move(nb);
+            handled = true;
         }
 
-        // ---------- 2. 处理 RIP 相对寻址 ----------
+        // ---------- 2. 近跳转 rel32 ----------
+        if (!handled &&
+            e.imm_sz == 4 &&
+            e.instr.meta.branch_type == ZYDIS_BRANCH_TYPE_NEAR &&
+            (e.instr.attributes & ZYDIS_ATTRIB_IS_RELATIVE)) {
+            int32_t orig = 0;
+            memcpy(&orig, raw_code.data() + e.old_off + e.imm_off, 4);
+            const int64_t tgt_old = static_cast<int64_t>(e.old_off + e.old_len) + orig;
+            const uintptr_t tgt_new = resolve_target_new(tgt_old);
+
+            const int64_t new_disp = static_cast<int64_t>(tgt_new) - new_end;
+            if (new_disp < INT32_MIN || new_disp > INT32_MAX)
+                return std::unexpected("相对跳转偏移超出 32 位范围，无法修复");
+
+            const int32_t d32 = static_cast<int32_t>(new_disp);
+            memcpy(bytes.data() + e.imm_off, &d32, 4);
+            handled = true;
+        }
+
+        // ---------- 3. RIP 相对寻址 ----------
         if (!handled) {
-            for (size_t i = 0; i < instr.operand_count; ++i) {
-                const auto& op = operands[i];
-                if (op.type == ZYDIS_OPERAND_TYPE_MEMORY &&
-                    op.mem.base == ZYDIS_REGISTER_RIP) {
-                    int64_t orig_disp = (op.mem.disp.size != 0) ? op.mem.disp.value : 0;
-                    uint64_t target = old_instr_addr + instr.length + orig_disp;
-                    int64_t new_disp = target - (new_instr_addr + instr.length);
+            for (size_t i = 0; i < e.instr.operand_count; ++i) {
+                const auto& op = e.ops[i];
+                if (op.type != ZYDIS_OPERAND_TYPE_MEMORY ||
+                    op.mem.base != ZYDIS_REGISTER_RIP) continue;
 
-                    if (new_disp < INT32_MIN || new_disp > INT32_MAX) {
-                        return std::unexpected("RIP相对偏移超出32位范围，无法修复");
-                    }
-
-                    if (instr.raw.disp.size != 0) {
-                        size_t disp_offset = instr.raw.disp.offset;
-                        size_t disp_size = instr.raw.disp.size / 8;
-                        int32_t disp_to_write = static_cast<int32_t>(new_disp);
-                        memcpy(instr_bytes.data() + disp_offset, &disp_to_write, disp_size);
-                    }
-                    break;
+                int64_t orig_disp = 0;
+                if (e.instr.raw.disp.size != 0) {
+                    const size_t d_off = e.instr.raw.disp.offset;
+                    const size_t d_sz = e.instr.raw.disp.size / 8;
+                    int32_t raw32 = 0;
+                    memcpy(&raw32, raw_code.data() + e.old_off + d_off, d_sz);
+                    orig_disp = raw32;
                 }
+
+                const int64_t tgt_old = static_cast<int64_t>(e.old_off + e.old_len) + orig_disp;
+                const uintptr_t tgt_new = resolve_target_new(tgt_old);
+
+                const int64_t new_disp = static_cast<int64_t>(tgt_new) - new_end;
+                if (new_disp < INT32_MIN || new_disp > INT32_MAX)
+                    return std::unexpected("RIP 相对偏移超出 32 位范围，无法修复");
+
+                if (e.instr.raw.disp.size != 0) {
+                    const size_t d_off = e.instr.raw.disp.offset;
+                    const size_t d_sz = e.instr.raw.disp.size / 8;
+                    const int32_t d32 = static_cast<int32_t>(new_disp);
+                    memcpy(bytes.data() + d_off, &d32, d_sz);
+                }
+                break;
             }
         }
 
-        fixed.insert(fixed.end(), instr_bytes.begin(), instr_bytes.end());
-        offset += instr.length;
+        fixed.insert(fixed.end(), bytes.begin(), bytes.end());
     }
+
     return fixed;
 }

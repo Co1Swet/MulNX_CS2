@@ -2,12 +2,15 @@
 #include <Intro/Intros.hpp>
 
 class FlashRenderController final :public CSModule<FlashRenderController> {
-    float* r_spectator_flashbang_opacity = nullptr;
     std::unique_ptr<MulNX::Hook> hkDrawUp{};
     std::unique_ptr<MulNX::Hook> hkDrawDown{};
+    std::unique_ptr<MulNX::Hook> hkPosGetOBOpacity{};
     MulReflBool(rendFlashUpHUD, true);
     MulReflBool(rendFlashDownHUD, false);
+    MulReflBool(overrideOBOpacity, true);
+    MulReflFloat(obOpacity, 1.0f);
 
     void Menu();
     bool Init()override;
+    void OnClient();
 };
