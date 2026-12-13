@@ -1,7 +1,6 @@
 add_library(CS2Visual STATIC
     ESPBox/ESPBox.cpp
     GlowController/GlowController.cpp
-    PlayerFlashController/PlayerFlashController.cpp
     SmokeController/SmokeController.cpp
     TeamIDColorController/TeamIDColorController.cpp
     TeamIDRenderController/TeamIDRenderController.cpp

@@ -58,7 +58,6 @@ MulNX::Core::ModuleManager& CreateCS2Modules(MulNX::Core::ModuleManager& manager
 
         // CS2 视觉功能模块
         | CreateModule<GlowController>
-        | CreateModule<PlayerFlashController>
         | CreateModule<SkyController>
         | CreateModule<TrailsController>
         | CreateModule<SmokeController>
