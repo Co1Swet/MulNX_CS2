@@ -35,7 +35,7 @@ public:
     using BaseFileControl::BaseFileControl;
 
     std::optional<HANDLE> retFileHandle = std::nullopt;
-    // 调用这个函数之后，应当填充retFileHandle，并返回MulNX::Hook::Then::Return，以防出现内存泄露
+    // 调用这个函数之后，应当填充retFileHandle，并返回TakeSense::Hook::Then::Return，以防出现内存泄露
     std::function<HANDLE(LPCWSTR)>WrapCreateFileW = nullptr;
 };
 

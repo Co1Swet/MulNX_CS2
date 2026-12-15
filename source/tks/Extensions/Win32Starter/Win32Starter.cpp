@@ -16,9 +16,9 @@ bool Win32Starter::Init() {
     float main_scale = ImGui_ImplWin32_GetDpiScaleForMonitor(::MonitorFromPoint(POINT{ 0, 0 }, MONITOR_DEFAULTTOPRIMARY));
 
     // Create application window
-    this->wc = { sizeof(wc), CS_CLASSDC, this->EntryWndProc, 0L, 0L, GetModuleHandle(nullptr), nullptr, nullptr, nullptr, nullptr, L"MulNX Exe Example", nullptr };
+    this->wc = { sizeof(wc), CS_CLASSDC, this->EntryWndProc, 0L, 0L, GetModuleHandle(nullptr), nullptr, nullptr, nullptr, nullptr, L"TakeSenseExe", nullptr };
     RegisterClassExW(&wc);
-    this->hwnd = ::CreateWindowW(wc.lpszClassName, L"Multiple Next Extension", WS_OVERLAPPEDWINDOW, 100, 100, (int)(1280 * main_scale), (int)(800 * main_scale), nullptr, nullptr, wc.hInstance, nullptr);
+    this->hwnd = ::CreateWindowW(wc.lpszClassName, L"TakeSense", WS_OVERLAPPEDWINDOW, 100, 100, (int)(1280 * main_scale), (int)(800 * main_scale), nullptr, nullptr, wc.hInstance, nullptr);
 
     // Initialize Direct3D
     if (!CreateDeviceD3D(hwnd)) {
@@ -174,7 +174,7 @@ LRESULT WINAPI Win32Starter::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM 
         return 0;
     if (tks::Win32::IsKeyboardMessage(msg)) {
         if (this->pUISystem->WantTextInput.load(std::memory_order_acquire) || this->pInputSystem->IsKeyPressed(VK_MENU))
-            return 0; // 当alt按下时进行拦截，此时属于 MulNX 按键通道判定快捷键的时刻
+            return 0; // 当alt按下时进行拦截
     }
 
     switch (msg) {

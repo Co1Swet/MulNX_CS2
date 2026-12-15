@@ -37,9 +37,9 @@ bool tks::Framework::Driver::Init() {
     this->PublishSync("System/Init/End"_hash);
     // 输出启动信息
     this->LogSucc(I18n("sys.started"));
-    this->LogWarning(I18n("sys.version_is_testing", MulNXInfo::IsDebugVersion));
-    this->LogWarning(I18n("sys.version_is", MulNXInfo::Version));
-    this->LogWarning(I18n("sys.build_stamp", MulNXInfo::TimeStamp));
+    this->LogWarning(I18n("sys.version_is_testing", TKSInfo::IsDebugVersion));
+    this->LogWarning(I18n("sys.version_is", TKSInfo::Version));
+    this->LogWarning(I18n("sys.build_stamp", TKSInfo::TimeStamp));
     // 记录结束时间
     auto end = std::chrono::steady_clock::now();
     // 输出总时间

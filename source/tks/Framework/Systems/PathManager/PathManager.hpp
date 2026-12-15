@@ -5,7 +5,7 @@
 namespace tks {
     class PathManager :public Module<PathManager> {
         std::recursive_mutex recursive_mutex;
-        // MulNX目录（根目录）
+        // TakeSense目录（根目录）
         fs::path Root;
         // 核心名
         std::string CoreName;

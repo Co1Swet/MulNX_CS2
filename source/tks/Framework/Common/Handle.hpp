@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <atomic>
 
-// MulNX资源句柄
 class TKSHandle {
 private:
     constexpr inline static uint64_t Invalid = 0xFFFFFFFFFFFFFFFF;

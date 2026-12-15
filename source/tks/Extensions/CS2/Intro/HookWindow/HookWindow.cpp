@@ -71,8 +71,8 @@ tks::Hook::Then HookWindow::HandleWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, L
     }
     if (uMsg == WM_CLOSE) {
         int result = MessageBoxW(hWnd,
-            L"要关闭游戏前，必须先关闭 MulNX。\n点击“确定”关闭 MulNX，之后可再次尝试关闭游戏。",
-            L"MulNX 警告",
+            L"要关闭游戏前，必须先关闭 TakeSense。\n点击“确定”关闭 TakeSense，之后可再次尝试关闭游戏。",
+            L"TakeSense 警告",
             MB_OKCANCEL | MB_ICONWARNING | MB_TOPMOST
         );
         if (result == IDOK) {

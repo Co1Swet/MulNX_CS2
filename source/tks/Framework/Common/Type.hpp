@@ -58,15 +58,6 @@ namespace tks {
     }
 }
 
-// 辅助模板：将函数签名 R(Args...) 转换为对应的函数指针类型 R(*)(Args...)
-template<typename T>
-struct MulNXFunc;
-
-template<typename R, typename... Args>
-struct MulNXFunc<R(Args...)> {
-    using type = R(*)(Args...);
-};
-
 // 便捷宏 —— 定义别名的同时注册类型名
 #define TKS_USING(alias, underlying) \
     using alias = underlying;          \

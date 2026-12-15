@@ -116,8 +116,8 @@ std::expected<void, std::string> tks::Hook::RegisterUnwindInfo() {
     }
     
     auto* rf = reinterpret_cast<PRUNTIME_FUNCTION>(base + tableOff);
-    auto* ui = reinterpret_cast<MulNX_UNWIND_INFO*>(rf + 1);  // rf 已 4 对齐，+12 仍 4 对齐
-    // MulNX_UNWIND_INFO
+    auto* ui = reinterpret_cast<TKS_UNWIND_INFO*>(rf + 1);  // rf 已 4 对齐，+12 仍 4 对齐
+    // TKS_UNWIND_INFO
     // VersionFlags = (Flags << 3) | (Version & 0x7)，Version=1, Flags=0
     ui->VersionFlags = static_cast<uint8_t>((TKS_UNW_FLAG_NHANDLER << 3) | 1);
     ui->SizeOfProlog = static_cast<uint8_t>(this->subEndRVA);

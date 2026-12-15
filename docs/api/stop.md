@@ -1,4 +1,4 @@
-# 停止游戏内 MulNX
+# 停止游戏内 TakeSense
 
 向游戏内 WebSocket 网关发送：
 

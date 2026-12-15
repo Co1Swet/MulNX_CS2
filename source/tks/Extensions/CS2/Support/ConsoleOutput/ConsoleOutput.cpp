@@ -35,7 +35,7 @@ void ConsoleOutput::ProcessMsg(tks::Message& msg) {
     case "Log/Warning"_hash: {
         if(!this->enable.load(std::memory_order_acquire))break;
         auto fmtted = msg.asp.get<tks::NetExt>()->str1;
-        this->AsyncCommandNoReport(std::format("echoln [MulNX]{}", fmtted));
+        this->AsyncCommandNoReport(std::format("echoln [TKS]{}", fmtted));
         break;
     }
     }

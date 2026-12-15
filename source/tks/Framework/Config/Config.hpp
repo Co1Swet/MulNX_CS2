@@ -2,11 +2,11 @@
 #include <string>
 #include <source_location>
 
-class MulNXInfo {
+class TKSInfo {
 public:
     inline static constexpr const char Version[] = TKSVersion;
     inline static constexpr const char TimeStamp[] = "Built: " __DATE__ " " __TIME__;
-    inline static constexpr const char FullName[] = "Multiple Next eXtension";
+    inline static constexpr const char FullName[] = "TakeSense";
     inline static constexpr const char DeveloperName[] = "Co1Swet";
 #ifdef _DEBUG
     inline static constexpr const bool IsDebugVersion = true;

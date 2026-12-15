@@ -20,7 +20,7 @@ namespace tks::Archive::Detail {
     class ZipErrorCategory final : public std::error_category {
     public:
         const char* name() const noexcept override {
-            return "MulNX.ZipArchive";
+            return "TakeSense.ZipArchive";
         }
 
         std::string message(int value) const override {

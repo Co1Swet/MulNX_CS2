@@ -14,7 +14,7 @@ bool tks::UISystem::Init() {
     ImGui::CreateContext();
     // 设置ini文件路径
     ImGuiIO& io = ImGui::GetIO();
-    auto IniPath = this->PathGet("Config") / "MulNXUIConfig.ini";
+    auto IniPath = this->PathGet("Config") / "UILayout.ini";
     // 这里需要进行转换，以适配ImGui的接口
     this->strImguiIniPath = IniPath.string();
     io.IniFilename = this->strImguiIniPath.c_str();
@@ -87,7 +87,7 @@ void tks::UISystem::Render() {
         }
     }
     catch (const tks::Exception& e) {
-        tks::ErrorTerminate(std::format("UI渲染抛出未捕获的MulNX异常：{}", e.what()));
+        tks::ErrorTerminate(std::format("UI渲染抛出未捕获的TakeSense异常：{}", e.what()));
     }
     catch (const std::exception& e) {
         tks::ErrorTerminate(std::format("UI渲染抛出未捕获的异常：{}", e.what()));

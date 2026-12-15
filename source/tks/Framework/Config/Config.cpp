@@ -24,11 +24,11 @@ void tks::ErrorTerminate(const std::string& msg, const std::source_location& loc
         "版本号：{} \n"
         "请将此提示截图以及根目录/Log下的 Log_CS2Injector.txt 和 Log_CS2OBTool.txt交给开发者\n"
         "这对问题修复可能至关重要\n"
-        "MulNX将在您点击确定后关闭当前进程",
+        "TakeSense将在您点击确定后关闭当前进程",
         msg, loc.file_name(), loc.function_name(), loc.line(), loc.column(), TKSVersion
     );
 
     std::wstring wFull = tks::CharUtility::U8ToW(str);
-    MessageBoxW(nullptr, wFull.c_str(), L"MulNX 错误中断！", MB_OK);
+    MessageBoxW(nullptr, wFull.c_str(), L"TakeSense 错误中断！", MB_OK);
     std::terminate();
 }

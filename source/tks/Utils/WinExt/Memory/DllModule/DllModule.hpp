@@ -26,10 +26,19 @@ namespace tks::Memory {
         Region GetTextRegion()const;
         void** FindIatSlot(const char* dllName, const char* funcName)const;
 
+        // 辅助模板：将函数签名 R(Args...) 转换为对应的函数指针类型 R(*)(Args...)
+        template<typename T>
+        struct Func;
+
+        template<typename R, typename... Args>
+        struct Func<R(Args...)> {
+            using type = R(*)(Args...);
+        };
+
         template<typename F>
-        typename MulNXFunc<F>::type GetProcAddressT(const std::string procName) const {
+        typename Func<F>::type GetProcAddressT(const std::string procName) const {
             FARPROC addr = GetProcAddress(this->hModule, procName.c_str());
-            return reinterpret_cast<typename MulNXFunc<F>::type>(addr);
+            return reinterpret_cast<typename Func<F>::type>(addr);
         }
     };
 }

@@ -30,7 +30,7 @@ void CS2Test::UI() {
 
 bool CS2Test::Init() {
     std::thread([]() {
-        MessageBoxW(NULL, L"MulNX 注入成功！", L"MulNX", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(NULL, L"TakeSense 注入成功！", L"TakeSense", MB_OK | MB_ICONINFORMATION);
         }).detach();
 
     (*this)
