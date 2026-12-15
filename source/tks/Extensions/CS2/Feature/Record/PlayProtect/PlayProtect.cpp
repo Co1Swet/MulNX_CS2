@@ -29,7 +29,7 @@ bool PlayProtect::Init() {
         ins->RegisterAttachHook(ins->hkPos_CDemoPlayer_InternalReadPacket_CheckFlag_DemoPauseAtEnd, "hkPos_CDemoPlayer_InternalReadPacket_CheckFlag_DemoPauseAtEnd");
         });
 
-    this->UIRegisterCallback("UI.MulNXControl", [](auto&&...) {
+    this->UIRegisterCallback("UI.SysControl", [](auto&&...) {
         ins->Menu();
         });
 

@@ -77,7 +77,7 @@ void tks::Debugger::Window() {
 
 bool tks::Debugger::Init() {
     this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->Window();});
-    this->UIRegisterCallback("UI.MulNXControl", [](auto&&...) {return ins->DeMe();});
+    this->UIRegisterCallback("UI.SysControl", [](auto&&...) {return ins->DeMe();});
 
     this->SendTask("Update", "TKSMain", []()->bool {
         ins->Update();

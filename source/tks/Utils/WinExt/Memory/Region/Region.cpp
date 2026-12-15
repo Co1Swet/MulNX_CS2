@@ -58,7 +58,7 @@ tks::Memory::Region tks::Memory::Region::FindRegion(const Pattern& pattern, std:
         //继续寻找下一个匹配头
         Current = FoundHead.value() + 1;
     }
-#ifdef MULNX_STRICT
+#ifdef TKS_STRICT
     tks::ErrorTerminate("找不到地址", loc);
 #endif
     return Region::InValid();//未找到匹配

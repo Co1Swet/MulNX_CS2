@@ -1,7 +1,7 @@
 #pragma once
 #include <tks/Framework/Framework.hpp>
-MULNX_USING(GameTime_t, float);
-MULNX_USING(Steam64UID, uint64_t);
+TKS_USING(GameTime_t, float);
+TKS_USING(Steam64UID, uint64_t);
 
 template<typename T>
 T* Schema(auto* pThis, std::ptrdiff_t dif) {

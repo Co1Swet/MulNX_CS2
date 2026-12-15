@@ -7,7 +7,7 @@ bool VirtualUser::Init() {
         .SubscribeAsync("Core/Tick60")
         .SubscribeAsync("Game/NewRound");
 
-    this->UIRegisterCallback("UI.MulNXControl", [](auto&&...) {
+    this->UIRegisterCallback("UI.SysControl", [](auto&&...) {
         tks::UI::Checkbox("启用自动化增强（Alt+O可快速切换）", ins->enabled);
         return true;
         });

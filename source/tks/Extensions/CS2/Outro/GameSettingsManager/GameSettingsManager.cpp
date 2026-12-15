@@ -97,7 +97,7 @@ bool GameSettingsManager::GameHudMenu() {
 }
 
 void GameSettingsManager::UIRegister() {
-    this->UIRegisterCallback("UI.MulNXControl", [](auto&&...) {return ins->Menu();});
+    this->UIRegisterCallback("UI.SysControl", [](auto&&...) {return ins->Menu();});
     this->UIRegisterCallback("UI.Sound", [](auto&&...) {return ins->SoundMenu();});
     this->UIRegisterCallback("UI.CameraSetting", [](auto&&...) {return ins->DofMenu();});
 

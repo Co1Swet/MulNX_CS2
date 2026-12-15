@@ -15,7 +15,7 @@ tks::Framework::Core::Core(std::string&& name) {
         });
     this->preInits.push_back([]() {
         ins->LogSucc("核心就绪");
-        ins->LogInfo(MulNXVersion);
+        ins->LogInfo(TKSVersion);
         return true;
         });
 

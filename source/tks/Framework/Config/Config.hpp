@@ -4,7 +4,7 @@
 
 class MulNXInfo {
 public:
-    inline static constexpr const char Version[] = MulNXVersion;
+    inline static constexpr const char Version[] = TKSVersion;
     inline static constexpr const char TimeStamp[] = "Built: " __DATE__ " " __TIME__;
     inline static constexpr const char FullName[] = "Multiple Next eXtension";
     inline static constexpr const char DeveloperName[] = "Co1Swet";

@@ -56,7 +56,7 @@ def count_cpp_lines():
 
     main_extensions = ('.cpp', '.hpp')
     third_party_extensions = ('.cpp', '.hpp', '.h', '.c')
-    excluded_keyword = ('MulNXThirdParty', 'ThirdParty', 'build', 'MulNXDrop')
+    excluded_keyword = ('ThirdParty', 'ThirdParty', 'build', 'TakeSenseDrop')
 
     total_lines = 0
     total_files = 0

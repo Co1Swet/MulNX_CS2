@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.32)
 project("TakeSense")
 
 # 版本定义
-add_compile_definitions(MulNXVersion="Beta2.6.0")
+add_compile_definitions(TKSVersion="Beta2.6.0")
 
 # 启用 LTO（仅 Release 配置）
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
@@ -37,14 +37,14 @@ string(APPEND CMAKE_EXE_LINKER_FLAGS_MINSIZEREL " /DEBUG /OPT:REF /OPT:ICF /INCR
 add_compile_definitions(NOMINMAX) # 防止windows的min max宏破坏程序
 add_compile_definitions(WIN32_LEAN_AND_MEAN) # 至少能让它少引入点东西
 add_compile_definitions(ASIO_STANDALONE) # 独立版本的asio，不引入boost
-add_compile_definitions(MULNX_STRICT) # MulNX的严格模式宏
+add_compile_definitions(TKS_STRICT) # TakeSense的严格模式宏
 
 add_subdirectory("source")
 
 # 定义目标路径
-set(MulNXPath ${CMAKE_SOURCE_DIR}/u8测试/bin/MulNX)
-set(CS2OBToolPath ${MulNXPath}/CS2OBTool)
-set(CS2InjectorPath ${MulNXPath}/CS2Injector)
+set(TakeSensePath ${CMAKE_SOURCE_DIR}/u8测试/bin/TakeSense)
+set(CS2OBToolPath ${TakeSensePath}/CS2OBTool)
+set(CS2InjectorPath ${TakeSensePath}/CS2Injector)
 
 # 处理 CS2Injector 目标
 set_target_properties(CS2Injector PROPERTIES
@@ -63,7 +63,7 @@ set_target_properties(CS2OBTool PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${CS2OBToolPath}"
 )
 # 处理 CSReShadeBridge 目标
-set(CSReShadeBridgePath ${MulNXPath}/Tools/reshade)
+set(CSReShadeBridgePath ${TakeSensePath}/Tools/reshade)
 set_target_properties(CSReShadeBridge PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CSReShadeBridgePath}"
     RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CSReShadeBridgePath}"

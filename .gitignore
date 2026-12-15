@@ -13,11 +13,11 @@ u8测试/bin/**/*.png
 
 u8测试/bin/**/Log/*.txt
 
-# u8测试/bin/MulNX/Tools
-u8测试/bin/MulNX/Tools/reshade/*[Rr]e[Ss]hade*
-!u8测试/bin/MulNX/Tools/reshade/CSReShadeBridge.addon
-u8测试/bin/MulNX/Tools/reshade/dxgi.dll
+# u8测试/bin/TakeSense/Tools
+u8测试/bin/TakeSense/Tools/reshade/*[Rr]e[Ss]hade*
+!u8测试/bin/TakeSense/Tools/reshade/CSReShadeBridge.addon
+u8测试/bin/TakeSense/Tools/reshade/dxgi.dll
 
-# u8测试/bin/Output/MulNX/Tools
-u8测试/bin/Output/MulNX/Tools/reshade/*[Rr]e[Ss]hade*
-u8测试/bin/Output/MulNX/Tools/reshade/dxgi.dll
+# u8测试/bin/Output/TakeSense/Tools
+u8测试/bin/Output/TakeSense/Tools/reshade/*[Rr]e[Ss]hade*
+u8测试/bin/Output/TakeSense/Tools/reshade/dxgi.dll

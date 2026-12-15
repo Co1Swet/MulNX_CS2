@@ -68,14 +68,14 @@ struct MulNXFunc<R(Args...)> {
 };
 
 // 便捷宏 —— 定义别名的同时注册类型名
-#define MULNX_USING(alias, underlying) \
+#define TKS_USING(alias, underlying) \
     using alias = underlying;          \
     template<> struct ::tks::TypeName<alias> { \
         static std::string get() { return #alias; } \
     }
 
 // 枚举注册宏 —— 必须传入完整的类型名（含命名空间）
-#define MULNX_ENUMCLASS(EnumType) \
+#define TKS_ENUMCLASS(EnumType) \
     template<> struct ::tks::TypeName<EnumType> { \
         static std::string get() { return #EnumType; } \
     }

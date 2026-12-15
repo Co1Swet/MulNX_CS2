@@ -254,4 +254,4 @@ namespace CS2 {
     };
 }
 
-MULNX_ENUMCLASS(CS2::ui8TeamNum);
+TKS_ENUMCLASS(CS2::ui8TeamNum);

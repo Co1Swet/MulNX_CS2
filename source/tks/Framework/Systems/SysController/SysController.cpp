@@ -6,7 +6,7 @@
 void SysController::Window(tks::UICoordinator* uico) {
     auto w = tks::UI::RAIIWindow("控制");
     if (!w || !w.ShouldDraw())return;
-    uico->CallbackCall("UI.MulNXControl"_hash, nullptr);
+    uico->CallbackCall("UI.SysControl"_hash, nullptr);
     if (ImGui::Button("尝试拉取所有模块信息")) {
         tks::Message Msg("ModuleManager/ModuleInfo/Request"_hash);
         this->PublishAsync(std::move(Msg));

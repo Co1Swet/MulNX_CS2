@@ -46,7 +46,7 @@ jobs:
         run: python u8测试/bin/Pack.py
 
       # 7. 上传构建产物（仅当推送的是标签或 main 分支）
-      #    包含 Output 目录、MulNX.7z 和 MulNX 原始目录
+      #    包含 Output 目录、TakeSense.7z 和 TakeSense 原始目录
       - name: Upload artifacts
         if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
@@ -54,8 +54,8 @@ jobs:
           name: build-outputs-${{ github.sha }}
           path: |
             u8测试/bin/Output/
-            u8测试/bin/MulNX.7z
-            u8测试/bin/MulNX/
+            u8测试/bin/TakeSense.7z
+            u8测试/bin/TakeSense/
           if-no-files-found: warn
 
       # 8. 如果是标签推送，准备 Release 信息（包含时间戳和标签消息）
@@ -83,7 +83,7 @@ jobs:
           printf '%s\n' "$MSG" > tag_body.txt
           printf '\n构建时间：%s\n' "$TS" >> tag_body.txt
 
-      # 9. 如果是标签推送，创建 GitHub Release 并上传 MulNX.7z
+      # 9. 如果是标签推送，创建 GitHub Release 并上传 TakeSense.7z
       - name: Create GitHub Release (only for tags)
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
@@ -93,7 +93,7 @@ jobs:
           # Release 说明：从 tag_body.txt 文件读取
           body_path: tag_body.txt
           # 要上传的文件（这里上传 7z 压缩包）
-          files: u8测试/bin/MulNX.7z
+          files: u8测试/bin/TakeSense.7z
           # 如果文件不存在，则失败（防止发布空 Release）
           fail_on_unmatched_files: true
           # 是否为预发布版本（默认 false）

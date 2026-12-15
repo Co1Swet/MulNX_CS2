@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-MulNX 项目打包脚本
+TakeSense 项目打包脚本
 ====================
 
 功能：
 1. 检查 Output 文件夹是否存在，不存在则报错退出。
 2. 清空 Output 文件夹中的所有内容（保留 Output 文件夹本身）。
-3. 将 bin/MulNX 文件夹完整复制到 Output/MulNX，复制过程中跳过所有 .pdb 文件。
-4. 将 Output/MulNX 文件夹压缩为 MulNX.7z（使用 7z 格式，高压缩率）。
+3. 将 bin/TakeSense 文件夹完整复制到 Output/TakeSense，复制过程中跳过所有 .pdb 文件。
+4. 将 Output/TakeSense 文件夹压缩为 TakeSense.7z（使用 7z 格式，高压缩率）。
 5. 打印压缩包内容概览。
 
 依赖：
@@ -15,7 +15,7 @@ MulNX 项目打包脚本
 - py7zr 库（请使用 pip install py7zr 安装）
 
 使用方法：
-- 将本脚本放置在项目的 bin 目录下，确保 bin 目录中存在 MulNX 文件夹和 Output 文件夹。
+- 将本脚本放置在项目的 bin 目录下，确保 bin 目录中存在 TakeSense 文件夹和 Output 文件夹。
 - 直接运行 python bin/Pack.py 即可。
 - 脚本会自动清空 Output，重新复制并压缩。
 """
@@ -55,16 +55,16 @@ def clear_output_folder(output_path: Path):
         print(f"  ! Output文件夹不存在或不是目录: {output_path}")
 
 
-def copy_MulNX_without_pdb(source_dir: Path, output_dir: Path) -> Path:
+def copy_TakeSense_without_pdb(source_dir: Path, output_dir: Path) -> Path:
     """
-    将 source_dir 完整复制到 output_dir/MulNX，但跳过所有 .pdb 文件。
+    将 source_dir 完整复制到 output_dir/TakeSense，但跳过所有 .pdb 文件。
     
     参数：
-        source_dir: 源文件夹路径（即 bin/MulNX）
+        source_dir: 源文件夹路径（即 bin/TakeSense）
         output_dir: 目标根目录路径（即 bin/Output）
     
     返回：
-        复制后的 MulNX 文件夹路径（即 output_dir/MulNX）
+        复制后的 TakeSense 文件夹路径（即 output_dir/TakeSense）
     
     说明：
         - 使用 os.walk 遍历源目录，保持目录结构。
@@ -72,11 +72,11 @@ def copy_MulNX_without_pdb(source_dir: Path, output_dir: Path) -> Path:
         - 跳过所有扩展名为 .pdb 的文件（大小写不敏感）。
         - 统计并打印复制结果。
     """
-    print(f"正在复制MulNX文件夹: {source_dir} -> {output_dir}")
+    print(f"正在复制TakeSense文件夹: {source_dir} -> {output_dir}")
 
-    # 在 Output 下创建目标 MulNX 目录
-    MulNX_output_dir = output_dir / "MulNX"
-    MulNX_output_dir.mkdir(parents=True, exist_ok=True)
+    # 在 Output 下创建目标 TakeSense 目录
+    TakeSense_output_dir = output_dir / "TakeSense"
+    TakeSense_output_dir.mkdir(parents=True, exist_ok=True)
 
     copied_files = 0    # 复制的文件数量
     skipped_files = 0   # 跳过的 .pdb 文件数量
@@ -86,7 +86,7 @@ def copy_MulNX_without_pdb(source_dir: Path, output_dir: Path) -> Path:
     for root, dirs, files in os.walk(source_dir):
         # 计算当前目录相对于源目录的路径，用于在目标中重建相同的层级
         rel_path = Path(root).relative_to(source_dir)
-        target_root = MulNX_output_dir / rel_path
+        target_root = TakeSense_output_dir / rel_path
         target_root.mkdir(parents=True, exist_ok=True)
         copied_dirs += 1
 
@@ -104,28 +104,28 @@ def copy_MulNX_without_pdb(source_dir: Path, output_dir: Path) -> Path:
             copied_files += 1
 
     print(f"  ✓ 复制完成: 创建{copied_dirs}个目录, 复制{copied_files}个文件, 跳过{skipped_files}个.pdb文件")
-    return MulNX_output_dir
+    return TakeSense_output_dir
 
 
-def compress_MulNX_folder(MulNX_folder: Path, output_7z_path: Path) -> Path:
+def compress_TakeSense_folder(TakeSense_folder: Path, output_7z_path: Path) -> Path:
     """
-    将 MulNX_folder 压缩为 7z 格式的压缩包，并保存在 output_7z_path。
+    将 TakeSense_folder 压缩为 7z 格式的压缩包，并保存在 output_7z_path。
     
     参数：
-        MulNX_folder: 要压缩的文件夹路径（绝对路径，例如 .../Output/MulNX）
-        output_7z_path: 输出 7z 文件路径（例如 .../MulNX.7z）
+        TakeSense_folder: 要压缩的文件夹路径（绝对路径，例如 .../Output/TakeSense）
+        output_7z_path: 输出 7z 文件路径（例如 .../TakeSense.7z）
     
     返回：
         生成的 7z 文件路径
     
     说明：
         - 使用 py7zr 库，默认压缩算法为 LZMA2，高压缩率。
-        - 使用 archive.writeall(..., 'MulNX') 将整个 MulNX_folder 添加到归档，
-          并在归档内保留一个名为 "MulNX" 的根文件夹。
+        - 使用 archive.writeall(..., 'TakeSense') 将整个 TakeSense_folder 添加到归档，
+          并在归档内保留一个名为 "TakeSense" 的根文件夹。
         - 该方法会自动包含空目录和所有子目录。
         - 压缩完成后打印压缩包大小和包含的文件/空目录数量。
     """
-    print(f"正在压缩MulNX文件夹: {MulNX_folder} -> {output_7z_path}")
+    print(f"正在压缩TakeSense文件夹: {TakeSense_folder} -> {output_7z_path}")
 
     # 确保输出目录存在
     output_7z_path.parent.mkdir(parents=True, exist_ok=True)
@@ -141,7 +141,7 @@ def compress_MulNX_folder(MulNX_folder: Path, output_7z_path: Path) -> Path:
 
     try:
         with py7zr.SevenZipFile(temp_archive_path, 'w') as archive:
-            archive.writeall(MulNX_folder, 'MulNX')
+            archive.writeall(TakeSense_folder, 'TakeSense')
 
         with py7zr.SevenZipFile(temp_archive_path, 'r') as archive:
             corrupted_file = archive.testzip()
@@ -156,7 +156,7 @@ def compress_MulNX_folder(MulNX_folder: Path, output_7z_path: Path) -> Path:
     # 统计压缩包内容信息（用于打印）
     total_files = 0
     empty_dirs = 0
-    for root, dirs, files in os.walk(MulNX_folder):
+    for root, dirs, files in os.walk(TakeSense_folder):
         total_files += len(files)
         # 判断空目录：os.listdir(root) 返回空列表表示该目录为空
         if not os.listdir(root):
@@ -176,15 +176,15 @@ def main():
     步骤：
         0. 定位脚本所在目录（应为 bin 目录），检查必要的文件夹。
         1. 清空 Output 文件夹。
-        2. 复制 MulNX 到 Output/MulNX（跳过 .pdb）。
-        3. 压缩 Output/MulNX 为 MulNX.7z。
+        2. 复制 TakeSense 到 Output/TakeSense（跳过 .pdb）。
+        3. 压缩 Output/TakeSense 为 TakeSense.7z。
         4. 打印结果和压缩包内容概览。
     
     返回：
         bool：成功返回 True，失败返回 False（供 sys.exit 使用）。
     """
     print("=" * 60)
-    print("MulNX项目打包工具")
+    print("TakeSense项目打包工具")
     print("=" * 60)
 
     # 获取脚本所在目录（即 bin 目录）
@@ -206,16 +206,16 @@ def main():
 
     # 定义关键路径
     output_path = script_dir / "Output"          # 输出目录
-    MulNX_source = script_dir / "MulNX"          # 源文件夹
-    MulNX_7z_path = script_dir / "MulNX.7z"      # 最终压缩包路径
+    TakeSense_source = script_dir / "TakeSense"          # 源文件夹
+    TakeSense_7z_path = script_dir / "TakeSense.7z"      # 最终压缩包路径
 
     # ---- 步骤 0：检查打包所需目录 ----
     if not output_path.is_dir():
         print(f"错误: Output文件夹不存在: {output_path}")
         print("请确保脚本位于bin目录中，且存在Output文件夹")
         return False
-    if not MulNX_source.is_dir():
-        print(f"错误: MulNX文件夹不存在: {MulNX_source}")
+    if not TakeSense_source.is_dir():
+        print(f"错误: TakeSense文件夹不存在: {TakeSense_source}")
         return False
 
     # ---- 步骤 1：清空 Output 文件夹 ----
@@ -223,19 +223,19 @@ def main():
     print("-" * 40)
     clear_output_folder(output_path)
 
-    # ---- 步骤 2：复制 MulNX 到 Output ----
-    print("\n步骤2: 复制MulNX文件夹到Output")
+    # ---- 步骤 2：复制 TakeSense 到 Output ----
+    print("\n步骤2: 复制TakeSense文件夹到Output")
     print("-" * 40)
-    MulNX_output_dir = copy_MulNX_without_pdb(MulNX_source, output_path)
+    TakeSense_output_dir = copy_TakeSense_without_pdb(TakeSense_source, output_path)
 
     # ---- 步骤 3：压缩为 7z ----
-    print("\n步骤3: 创建MulNX.7z")
+    print("\n步骤3: 创建TakeSense.7z")
     print("-" * 40)
-    if not MulNX_output_dir.exists():
-        print(f"错误: MulNX文件夹不存在: {MulNX_output_dir}")
+    if not TakeSense_output_dir.exists():
+        print(f"错误: TakeSense文件夹不存在: {TakeSense_output_dir}")
         return False
 
-    compress_result = compress_MulNX_folder(MulNX_output_dir, MulNX_7z_path)
+    compress_result = compress_TakeSense_folder(TakeSense_output_dir, TakeSense_7z_path)
 
     # ---- 步骤 4：打印结果 ----
     print("\n" + "=" * 60)

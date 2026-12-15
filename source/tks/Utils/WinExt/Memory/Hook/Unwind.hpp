@@ -33,18 +33,18 @@ static_assert(sizeof(MulNX_UNWIND_INFO) == 8);
 static_assert(alignof(MulNX_UNWIND_INFO) == 4);
 
 // UWOP 操作码（取自官方 UNWIND_CODE_OPS 枚举）
-constexpr uint8_t MULNX_UWOP_PUSH_NONVOL = 0;
-constexpr uint8_t MULNX_UWOP_ALLOC_LARGE = 1;
-constexpr uint8_t MULNX_UWOP_ALLOC_SMALL = 2;
-constexpr uint8_t MULNX_UWOP_SET_FPREG = 3;
-constexpr uint8_t MULNX_UWOP_SAVE_NONVOL = 4;
-constexpr uint8_t MULNX_UWOP_SAVE_NONVOL_FAR = 5;
-constexpr uint8_t MULNX_UWOP_SAVE_XMM128 = 8;
-constexpr uint8_t MULNX_UWOP_SAVE_XMM128_FAR = 9;
-constexpr uint8_t MULNX_UWOP_PUSH_MACHFRAME = 10;
+constexpr uint8_t TKS_UWOP_PUSH_NONVOL = 0;
+constexpr uint8_t TKS_UWOP_ALLOC_LARGE = 1;
+constexpr uint8_t TKS_UWOP_ALLOC_SMALL = 2;
+constexpr uint8_t TKS_UWOP_SET_FPREG = 3;
+constexpr uint8_t TKS_UWOP_SAVE_NONVOL = 4;
+constexpr uint8_t TKS_UWOP_SAVE_NONVOL_FAR = 5;
+constexpr uint8_t TKS_UWOP_SAVE_XMM128 = 8;
+constexpr uint8_t TKS_UWOP_SAVE_XMM128_FAR = 9;
+constexpr uint8_t TKS_UWOP_PUSH_MACHFRAME = 10;
 
 // Flags（与 winnt.h 的 UNW_FLAG_* 同值）
-constexpr uint8_t MULNX_UNW_FLAG_NHANDLER = 0;
+constexpr uint8_t TKS_UNW_FLAG_NHANDLER = 0;
 
 // RUNTIME_FUNCTION(12B) + UNWIND_INFO(8B)，4 字节对齐
 static constexpr size_t kUnwindTableBytes =

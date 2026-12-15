@@ -119,13 +119,13 @@ std::expected<void, std::string> tks::Hook::RegisterUnwindInfo() {
     auto* ui = reinterpret_cast<MulNX_UNWIND_INFO*>(rf + 1);  // rf 已 4 对齐，+12 仍 4 对齐
     // MulNX_UNWIND_INFO
     // VersionFlags = (Flags << 3) | (Version & 0x7)，Version=1, Flags=0
-    ui->VersionFlags = static_cast<uint8_t>((MULNX_UNW_FLAG_NHANDLER << 3) | 1);
+    ui->VersionFlags = static_cast<uint8_t>((TKS_UNW_FLAG_NHANDLER << 3) | 1);
     ui->SizeOfProlog = static_cast<uint8_t>(this->subEndRVA);
     ui->CountOfCodes = 2;      // UWOP_ALLOC_LARGE(OpInfo=0) 占 2 个 slot
     ui->FrameRegOff = 0;      // FrameRegister=0, FrameOffset=0
     // slot 0: (CodeOffset=subEndRVA, UnwindOp=UWOP_ALLOC_LARGE, OpInfo=0)
     ui->UnwindCode[0].s.CodeOffset = static_cast<uint8_t>(this->subEndRVA);
-    ui->UnwindCode[0].s.UnwindOpInfo = static_cast<uint8_t>((0u << 4) | (MULNX_UWOP_ALLOC_LARGE & 0xF));
+    ui->UnwindCode[0].s.UnwindOpInfo = static_cast<uint8_t>((0u << 4) | (TKS_UWOP_ALLOC_LARGE & 0xF));
     // slot 1: ExtraData = frameSize / 8（16 位 LE，OpInfo=0 语义）
     ui->UnwindCode[1].FrameOffset = static_cast<uint16_t>(this->frameSize / 8);
 
