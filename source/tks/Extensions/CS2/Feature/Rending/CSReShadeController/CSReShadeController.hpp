@@ -1,9 +1,9 @@
 #pragma once
 #include <Mirror/SceneSystem/SceneSystem.hpp>
-#include <tks/Extensions/MulNXReShadeBridge/IMulNXReShadeBridge.hpp>
+#include <tks/Extensions/CSReShadeBridge/ICSReShadeBridge.hpp>
 
 class CSReShadeController final :public CSModule<CSReShadeController> {
-    std::atomic<IMulNXReShadeBridge*> pMulNXReShadeBridge = nullptr;
+    std::atomic<ICSReShadeBridge*> pCSReShadeBridge = nullptr;
 
     enum class PanoramaRend {
         Idle,
@@ -55,7 +55,7 @@ class CSReShadeController final :public CSModule<CSReShadeController> {
     };
 public:
     inline bool IsConnnect()const {
-        return this->pMulNXReShadeBridge.load(std::memory_order_acquire) != nullptr;
+        return this->pCSReShadeBridge.load(std::memory_order_acquire) != nullptr;
     }
     
     AT2RT_SetPending AT2RT_setPending{ this };

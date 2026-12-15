@@ -1,27 +1,27 @@
-#include "MulNXReShadeBridge.hpp"
+#include "CSReShadeBridge.hpp"
 
-const char* CMulNXReShadeBridge::GetImplName()const {
+const char* CCSReShadeBridge::GetImplName()const {
     return this->implName;
 }
-const char* CMulNXReShadeBridge::GetReShadeVersion()const {
+const char* CCSReShadeBridge::GetReShadeVersion()const {
     return nullptr;
 }
 
-bool CMulNXReShadeBridge::InitInterface() {
+bool CCSReShadeBridge::InitInterface() {
     return true;
 }
-bool CMulNXReShadeBridge::DeinitInterface() {
+bool CCSReShadeBridge::DeinitInterface() {
     return true;
 }
 
-bool CMulNXReShadeBridge::GetEffectsState()const {
+bool CCSReShadeBridge::GetEffectsState()const {
     return this->enable.load(std::memory_order_acquire);
 }
-void CMulNXReShadeBridge::SetEffectsState(bool state) {
+void CCSReShadeBridge::SetEffectsState(bool state) {
     this->enable.store(state, std::memory_order_release);
 }
 
-bool CMulNXReShadeBridge::EnsureRtvViews(reshade::api::resource res,
+bool CCSReShadeBridge::EnsureRtvViews(reshade::api::resource res,
     reshade::api::resource_view& outView, reshade::api::resource_view& outViewSrgb) {
 
     reshade::api::device* dev = this->pRuntime->get_device();
@@ -61,7 +61,7 @@ bool CMulNXReShadeBridge::EnsureRtvViews(reshade::api::resource res,
     outViewSrgb = this->rtvCache.view_s;
     return true;
 }
-bool CMulNXReShadeBridge::EnsureDSVViews(reshade::api::resource depth_res, reshade::api::command_list* cmd) {
+bool CCSReShadeBridge::EnsureDSVViews(reshade::api::resource depth_res, reshade::api::command_list* cmd) {
     if (depth_res.handle == 0)return false;
 
     reshade::api::device* device = this->pRuntime->get_device();
@@ -127,7 +127,7 @@ bool CMulNXReShadeBridge::EnsureDSVViews(reshade::api::resource depth_res, resha
     return true;
 }
 
-bool CMulNXReShadeBridge::RendEffect(ID3D11Resource* resource, ID3D11Resource* depthResource) {
+bool CCSReShadeBridge::RendEffect(ID3D11Resource* resource, ID3D11Resource* depthResource) {
     if (!this->pRuntime || !resource)return false;
 
     reshade::api::resource res{ reinterpret_cast<uint64_t>(resource) };
@@ -153,7 +153,7 @@ bool CMulNXReShadeBridge::RendEffect(ID3D11Resource* resource, ID3D11Resource* d
     return true;
 }
 
-void CMulNXReShadeBridge::OnBeginEffects(reshade::api::effect_runtime* runtime,
+void CCSReShadeBridge::OnBeginEffects(reshade::api::effect_runtime* runtime,
     reshade::api::command_list* cmd_list,
     reshade::api::resource_view rtv,
     reshade::api::resource_view rtv_srgb) {
@@ -161,7 +161,7 @@ void CMulNXReShadeBridge::OnBeginEffects(reshade::api::effect_runtime* runtime,
     runtime->set_effects_state(this->enable.load(std::memory_order_acquire));
 }
 
-void CMulNXReShadeBridge::OnFinishEffects(reshade::api::effect_runtime* runtime,
+void CCSReShadeBridge::OnFinishEffects(reshade::api::effect_runtime* runtime,
     reshade::api::command_list* cmd_list,
     reshade::api::resource_view rtv,
     reshade::api::resource_view rtv_srgb) {
@@ -169,6 +169,6 @@ void CMulNXReShadeBridge::OnFinishEffects(reshade::api::effect_runtime* runtime,
     runtime->set_effects_state(true);
 }
 
-void CMulNXReShadeBridge::OnPresent(reshade::api::effect_runtime* runtime) {
+void CCSReShadeBridge::OnPresent(reshade::api::effect_runtime* runtime) {
     this->pRuntime = runtime;
 }

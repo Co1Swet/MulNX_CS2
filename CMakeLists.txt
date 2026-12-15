@@ -62,19 +62,19 @@ set_target_properties(CS2OBTool PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${CS2OBToolPath}"
     RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${CS2OBToolPath}"
 )
-# 处理 MulNXReShadeBridge 目标
-set(MulNXReShadeBridgePath ${MulNXPath}/Tools/reshade)
-set_target_properties(MulNXReShadeBridge PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${MulNXReShadeBridgePath}"
-    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${MulNXReShadeBridgePath}"
-    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${MulNXReShadeBridgePath}"
-    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${MulNXReShadeBridgePath}"
-    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${MulNXReShadeBridgePath}"
+# 处理 CSReShadeBridge 目标
+set(CSReShadeBridgePath ${MulNXPath}/Tools/reshade)
+set_target_properties(CSReShadeBridge PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CSReShadeBridgePath}"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CSReShadeBridgePath}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CSReShadeBridgePath}"
+    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${CSReShadeBridgePath}"
+    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${CSReShadeBridgePath}"
 )# 处理 RSTarget 目标
 set_target_properties(RSTarget PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${MulNXReShadeBridgePath}"
-    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${MulNXReShadeBridgePath}"
-    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${MulNXReShadeBridgePath}"
-    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${MulNXReShadeBridgePath}"
-    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${MulNXReShadeBridgePath}"
+    RUNTIME_OUTPUT_DIRECTORY "${CSReShadeBridgePath}"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CSReShadeBridgePath}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CSReShadeBridgePath}"
+    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${CSReShadeBridgePath}"
+    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${CSReShadeBridgePath}"
 )

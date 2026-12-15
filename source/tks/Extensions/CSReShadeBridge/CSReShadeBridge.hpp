@@ -1,10 +1,10 @@
 #pragma once
-#include "IMulNXReShadeBridge.hpp"
+#include "ICSReShadeBridge.hpp"
 #include <atomic>
 #include <tks/ThirdParty/reshade/include/reshade.hpp>
 
-class CMulNXReShadeBridge final :public IMulNXReShadeBridge {
-    constexpr static const char* implName = MulNXReshadeBridgeVersion;
+class CCSReShadeBridge final :public ICSReShadeBridge {
+    constexpr static const char* implName = CSReShadeBridgeVersion;
 
     struct RtvCache {
         reshade::api::resource      res = { 0 };

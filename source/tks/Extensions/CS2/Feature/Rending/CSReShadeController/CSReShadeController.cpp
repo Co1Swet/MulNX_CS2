@@ -1,7 +1,7 @@
 #include "CSReShadeController.hpp"
 
 void CSReShadeController::Menu()const {
-    auto pBridge = this->pMulNXReShadeBridge.load(std::memory_order_acquire);
+    auto pBridge = this->pCSReShadeBridge.load(std::memory_order_acquire);
     if (!pBridge) {
         ImGui::Text("ReShade未连接");
         return;
@@ -51,7 +51,7 @@ bool CSReShadeController::Init() {
 void CSReShadeController::ProcessMsg(MulNX::Message& msg) {
     switch (msg.type) {
     case "ReShade/On"_hash: {
-        auto pBridge = this->pMulNXReShadeBridge.load(std::memory_order_acquire);
+        auto pBridge = this->pCSReShadeBridge.load(std::memory_order_acquire);
         if (!pBridge) {
             this->LogError("已忽略On指令，因为ReShade未连接！");
             break;
@@ -60,7 +60,7 @@ void CSReShadeController::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "ReShade/Off"_hash: {
-        auto pBridge = this->pMulNXReShadeBridge.load(std::memory_order_acquire);
+        auto pBridge = this->pCSReShadeBridge.load(std::memory_order_acquire);
         if (!pBridge) {
             this->LogError("已忽略Off指令，因为ReShade未连接！");
             break;
@@ -72,26 +72,26 @@ void CSReShadeController::ProcessMsg(MulNX::Message& msg) {
 }
 
 void CSReShadeController::InitInterface() {
-    auto hBridge = GetModuleHandleW(L"MulNXReShadeBridge.addon");
+    auto hBridge = GetModuleHandleW(L"CSReShadeBridge.addon");
     if (!hBridge) {
-        this->LogInfo("未检测到 MulNXReShadeBridge.addon");
+        this->LogInfo("未检测到 CSReShadeBridge.addon");
         return;
     }
     auto pCreateInterface = reinterpret_cast<decltype(&CreateInterface)>
         (GetProcAddress(hBridge, "CreateInterface"));
     if (!pCreateInterface) {
-        this->LogError("尝试从 MulNXReShadeBridge.addon 中获取 CreateInterface 失败！");
+        this->LogError("尝试从 CSReShadeBridge.addon 中获取 CreateInterface 失败！");
         return;
     }
-    IMulNXReShadeBridge* pBridge = nullptr;
-    auto version = MulNXReshadeBridgeVersion;
+    ICSReShadeBridge* pBridge = nullptr;
+    auto version = CSReShadeBridgeVersion;
     pCreateInterface(version, &pBridge);
     if (!pBridge) {
         this->LogError(std::format("CreateInterface 对 {} 失败！", version));
         return;
     }
     pBridge->SetEffectsState(true);
-    this->pMulNXReShadeBridge.store(pBridge, std::memory_order_release);
+    this->pCSReShadeBridge.store(pBridge, std::memory_order_release);
     this->LogSucc(std::format("CreateInterface 对 {} 成功！实现名：{}", version, pBridge->GetImplName()));
 }
 
@@ -124,5 +124,5 @@ void CSReShadeController::BeforeRendPanorama(ID3D11DeviceContext* pD3D11Ctx) {
     pRTV->GetResource(&pRes);
     this->pSavedDSV->GetResource(&pDepthRes);
     if (!pRes || !pDepthRes)return;
-    this->pMulNXReShadeBridge.load(std::memory_order_acquire)->RendEffect(pRes.Get(), pDepthRes.Get());
+    this->pCSReShadeBridge.load(std::memory_order_acquire)->RendEffect(pRes.Get(), pDepthRes.Get());
 }
