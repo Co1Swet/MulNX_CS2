@@ -3,7 +3,7 @@
 bool CamMacroManager::Menu() {
     std::shared_lock lock(this->smutex);
     if (ImGui::CollapsingHeader("运镜宏总控")) {
-        MulNX::UI::Checkbox("启用运镜宏快捷键触发", this->shortcutEnable);
+        tks::UI::Checkbox("启用运镜宏快捷键触发", this->shortcutEnable);
     }
     if (ImGui::CollapsingHeader("创建新宏")) {
         static std::string createMacroName = "";
@@ -14,7 +14,7 @@ bool CamMacroManager::Menu() {
                 this->LogError("宏名不能是空的！");
                 return true;
             }
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/Create"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/Create"_hash);
             rp->str1 = std::move(createMacroName);
             this->PublishAsync(std::move(msg));
             createMacroName.clear();
@@ -31,7 +31,7 @@ bool CamMacroManager::Menu() {
 void CamMacroManager::CamMacroShowOneLine(const CamMacro* pCamMacro)const {
     if (ImGui::Selectable(pCamMacro->GetName().c_str(), false, ImGuiSelectableFlags_AllowDoubleClick)) {
         if (ImGui::IsMouseDoubleClicked(0)) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/OpenDebug"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/OpenDebug"_hash);
             rp->str1 = pCamMacro->GetName();
             this->PublishAsync(std::move(msg));
         }
@@ -41,12 +41,12 @@ void CamMacroManager::CamMacroShowOneLine(const CamMacro* pCamMacro)const {
             ImGui::SetClipboardText(pCamMacro->GetName().c_str());
         }
         if (ImGui::MenuItem("保存运镜宏到磁盘")) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/SaveOne"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/SaveOne"_hash);
             rp->str1 = pCamMacro->GetName();
             this->PublishAsync(std::move(msg));
         }
         if (ImGui::MenuItem("删除运镜宏")) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/Delete"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/Delete"_hash);
             rp->str1 = pCamMacro->GetName();
             this->PublishAsync(std::move(msg));
         }
@@ -72,19 +72,19 @@ void CamMacroManager::UI()const {
 }
 
 void CamMacroManager::CamMacroDebugWindow(const CamMacro* pMacro) const {
-    auto w = MulNX::UI::RAIIWindow("运镜宏调试", this->showWindow);
+    auto w = tks::UI::RAIIWindow("运镜宏调试", this->showWindow);
     if (!w || !w.ShouldDraw()) return;
 
     ImGui::TextUnformatted(std::format("宏名称：{}", pMacro->GetName()).c_str());
 
     if (ImGui::Button("使用运镜宏")) {
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/Play"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/Play"_hash);
         rp->str1 = pMacro->GetName();
         this->PublishAsync(std::move(msg));
     }
     ImGui::SameLine();
     if (ImGui::Button("编辑宏绑定")) {
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/DebugKCP"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/DebugKCP"_hash);
         rp->str1 = pMacro->GetName();
         this->PublishAsync(std::move(msg));
     }
@@ -96,7 +96,7 @@ void CamMacroManager::CamMacroDebugWindow(const CamMacro* pMacro) const {
 
     if (ImGui::Button("为当前宏添加运镜轨道")) {
         if (!newCampathName.empty()) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/AddCampath"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/AddCampath"_hash);
             auto&& [offset] = msg.Access<double>();
             offset = 0.0f;
             rp->str1 = pMacro->GetName();
@@ -107,7 +107,7 @@ void CamMacroManager::CamMacroDebugWindow(const CamMacro* pMacro) const {
     }
     ImGui::SameLine();
     if (ImGui::Button("清除宏的所有运镜")) {
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/ClearOne"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/ClearOne"_hash);
         rp->str1 = pMacro->GetName();
         this->PublishAsync(std::move(msg));
     }
@@ -171,12 +171,12 @@ void CamMacroManager::CamMacroDebugWindow(const CamMacro* pMacro) const {
         ImGui::SliderFloat("运镜时间偏移", &tempOffset, 0.0f, 100000.0f);
 
         if (ImGui::Button("确认调整")) {
-            auto [remove, pRemove] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/RemoveCampath"_hash);
+            auto [remove, pRemove] = tks::Message::Create<tks::NetExt>("CamMacro/RemoveCampath"_hash);
             pRemove->str1 = pMacro->GetName();
             pRemove->str2 = item.campathName;
             this->PublishAsync(std::move(remove));
 
-            auto [add, pAdd] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/AddCampath"_hash);
+            auto [add, pAdd] = tks::Message::Create<tks::NetExt>("CamMacro/AddCampath"_hash);
             auto&& [addOffset] = add.Access<double>();
             addOffset = tempOffset;
             pAdd->str1 = pMacro->GetName();
@@ -187,7 +187,7 @@ void CamMacroManager::CamMacroDebugWindow(const CamMacro* pMacro) const {
         ImGui::SameLine();
 
         if (ImGui::Button("从宏中移除该运镜")) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/RemoveCampath"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/RemoveCampath"_hash);
             rp->str1 = pMacro->GetName();
             rp->str2 = item.campathName;
             this->PublishAsync(std::move(msg));

@@ -24,7 +24,7 @@ class CSDemoController final :public CSModule<CSDemoController> {
     std::atomic<int> totalRounds = 0;
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     void UpdateRound();
     void GotoRound(int round);
 public:

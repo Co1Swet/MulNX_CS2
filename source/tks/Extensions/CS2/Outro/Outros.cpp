@@ -11,9 +11,9 @@
 #include "CS2Test/CS2Test.hpp"
 #endif
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2OutroModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2OutroModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<MiniMap>
         | CreateModule<VirtualUser>
@@ -25,7 +25,7 @@ MulNX::Core::ModuleManager& CreateCS2OutroModules(MulNX::Core::ModuleManager& ma
     return manager;
 }
 
-MulNX::Core::ModuleManager& CreateCS2MiscModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2MiscModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<EntityListScanner>
 #ifdef _DEBUG

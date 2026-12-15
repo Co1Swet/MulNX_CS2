@@ -1,5 +1,5 @@
 #include "CamPack.hpp"
-#include <tks/Core/Base/yaml.hpp>
+#include <tks/Framework/Base/yaml.hpp>
 #include <fstream>
 
 void CamPack::ResetName(const std::string& newName) {

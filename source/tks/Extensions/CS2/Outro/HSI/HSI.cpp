@@ -4,7 +4,7 @@
 #include <nlohmann/json.hpp>
 
 bool HSI::Init() {
-    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [](tks::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         ins->OnDeathEvent(pEvent);
         });
@@ -49,15 +49,15 @@ void HSI::OnDeathEvent(CS2::CGameEvent* event) {
         auto pAssister = event->GetPlayerController(assister);
 
         if (pAttacker) {
-            kEvent.attacker = MulNX::MRead(pAttacker->m_steamID());
+            kEvent.attacker = tks::MRead(pAttacker->m_steamID());
         }
         if (pVictim) {
-            kEvent.victim = MulNX::MRead(pVictim->m_steamID());
+            kEvent.victim = tks::MRead(pVictim->m_steamID());
         }
-        if (pAssister)kEvent.assister = MulNX::MRead(pAssister->m_steamID());
+        if (pAssister)kEvent.assister = tks::MRead(pAssister->m_steamID());
         else kEvent.assister = 0;
     }
-    catch (MulNX::Exception& e) {
+    catch (tks::Exception& e) {
         this->LogError(e);
         this->LogError("丢失了一个击杀事件");
         return;

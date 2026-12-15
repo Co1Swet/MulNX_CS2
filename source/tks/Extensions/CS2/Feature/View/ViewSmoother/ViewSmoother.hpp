@@ -3,12 +3,12 @@
 #include <atomic>
 
 class ViewBuffer {
-    MulNX::Math::View view;
+    tks::Math::View view;
 public:
     // 平滑系数
     std::atomic<float> smooth_buffer{ 0.2f };
-    void Push(MulNX::Math::View&& newView);
-    MulNX::Math::View& Get() { return this->view; }
+    void Push(tks::Math::View&& newView);
+    tks::Math::View& Get() { return this->view; }
 };
 
 class ViewSmoother final :public CSModule<ViewSmoother>, public CSViewControlMixin<ViewSmoother> {

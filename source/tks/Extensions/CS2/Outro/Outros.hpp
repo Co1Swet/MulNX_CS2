@@ -1,5 +1,5 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 
-MulNX::Core::ModuleManager& CreateCS2OutroModules(MulNX::Core::ModuleManager& manager);
-MulNX::Core::ModuleManager& CreateCS2MiscModules(MulNX::Core::ModuleManager& manager);
+tks::Framework::ModuleManager& CreateCS2OutroModules(tks::Framework::ModuleManager& manager);
+tks::Framework::ModuleManager& CreateCS2MiscModules(tks::Framework::ModuleManager& manager);

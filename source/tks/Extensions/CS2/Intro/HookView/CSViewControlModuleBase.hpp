@@ -3,7 +3,7 @@
 
 class ICSViewControlModule {
 public:
-    MulNX::ModuleBase* pBaseFromViewControl = nullptr;
+    tks::ModuleBase* pBaseFromViewControl = nullptr;
     virtual bool HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, bool& camLeavePlayer) = 0;
 };
 

@@ -4,7 +4,7 @@
 bool CamMacroManager::Init() {
     this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->UI();});
 
-    this->Path()->CreateKey("kCamMacros", "CamMacros", [](MulNX::PathManager* PathManager)->bool {
+    this->Path()->CreateKey("kCamMacros", "CamMacros", [](tks::PathManager* PathManager)->bool {
         auto o = PathManager->PathGetFromKey("kCamMacros");
         if (!o) {
             ins->LogError("无法从key解析路径");
@@ -60,10 +60,10 @@ bool CamMacroManager::Init() {
     return true;
 }
 
-void CamMacroManager::ProcessMsg(MulNX::Message& msg) {
+void CamMacroManager::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "CamMacro/Create"_hash: {
-        auto name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         if (!this->CamMacroCreate(name)) {
             this->LogError(std::format("创建运镜宏失败：{}", name));
@@ -71,7 +71,7 @@ void CamMacroManager::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "CamMacro/Delete"_hash: {
-        auto name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         if (!this->CamMacroDelete(name)) {
             this->LogError(std::format("删除运镜宏失败：{}", name));
@@ -79,14 +79,14 @@ void CamMacroManager::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "CamMacro/Play"_hash: {
-        auto name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         this->PlayCamMacro(name);
         break;
     }
     case "CamMacro/OpenDebug"_hash: {
         std::unique_lock lock(this->smutex);
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         auto pCamMacro = this->FindCamMacro(name);
         if (!pCamMacro)break;
         this->pOperatingMacro = pCamMacro;
@@ -94,7 +94,7 @@ void CamMacroManager::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "CamMacro/DebugKCP"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         const auto* pCamMacro = this->FindCamMacro(name);
         if (!pCamMacro)break;
@@ -103,7 +103,7 @@ void CamMacroManager::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "CamMacro/ClearOne"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         auto* pCamMacro = this->FindCamMacro(name);
         if (!pCamMacro)break;
@@ -113,7 +113,7 @@ void CamMacroManager::ProcessMsg(MulNX::Message& msg) {
     }
     case "CamMacro/SaveOne"_hash: {
         std::shared_lock lock(this->smutex);
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         const auto* pCamMacro = this->FindCamMacro(name);
         if (!pCamMacro)break;
         auto path = this->Path()->PathGetFromKey("kCamMacros");
@@ -131,7 +131,7 @@ void CamMacroManager::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "CamMacro/AddCampath"_hash: {
-        auto pNetExt = msg.asp.get<MulNX::NetExt>();
+        auto pNetExt = msg.asp.get<tks::NetExt>();
         auto&& [offset] = msg.Access<double>();
         std::unique_lock lock(this->smutex);
         auto* pCamMacro = this->FindCamMacro(pNetExt->str1);
@@ -148,7 +148,7 @@ void CamMacroManager::ProcessMsg(MulNX::Message& msg) {
     }
     case "CamMacro/RemoveCampath"_hash: {
         std::unique_lock lock(this->smutex);
-        auto pNetExt = msg.asp.get<MulNX::NetExt>();
+        auto pNetExt = msg.asp.get<tks::NetExt>();
         auto* pCamMacro = this->FindCamMacro(pNetExt->str1);
         if (!pCamMacro)break;
         pCamMacro->RemoveCampath(pNetExt->str2);
@@ -162,7 +162,7 @@ void CamMacroManager::HandleUpdate() {
     if (!this->shortcutEnable)return;
     for (const auto& [name, pCamMacro] : this->camMacros) {
         if (this->pInputSystem->CheckWithPack(pCamMacro->GetKeyCheckPack())) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/Play"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamMacro/Play"_hash);
             rp->str1 = pCamMacro->GetName();
             this->PublishAsync(std::move(msg));
         }
@@ -275,7 +275,7 @@ void CamMacroManager::PlayCamMacro(const std::string& name) {
         return;
     }
     for (const auto& item : it->second->GetVec()) {
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Campath/Preview"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("Campath/Preview"_hash);
         auto&& [previewOffset] = msg.Access<double>();
         previewOffset = 0.0f - item.offset;
         rp->str1 = item.campathName;

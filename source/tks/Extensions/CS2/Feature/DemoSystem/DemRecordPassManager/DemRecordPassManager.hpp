@@ -16,17 +16,17 @@ class DemRecordPassManager final :public DemModule<DemRecordPassManager> {
 
     void Window();
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg);
+    void ProcessMsg(tks::Message& msg);
 
     void AddTask(Demo::Record::Task&& task);
-    void OnRemove(MulNX::Message& msg);
-    void OnRemovePass(MulNX::Message& msg);
+    void OnRemove(tks::Message& msg);
+    void OnRemovePass(tks::Message& msg);
 
-    void OnCommitAll(MulNX::Message& msg);
-    void OnCommit(MulNX::Message& msg);
+    void OnCommitAll(tks::Message& msg);
+    void OnCommit(tks::Message& msg);
     void Commit(std::vector<Demo::Record::Task>&& rTasks, const bool autoRecord,
         std::shared_ptr<Demo::Record::Token> token, const bool autoConcat, const bool isLast)const;
     
-    void OnTaskEnd(MulNX::Message& msg);
+    void OnTaskEnd(tks::Message& msg);
     void OnTokenDestroy(Demo::Record::Token* token);
 };

@@ -14,8 +14,8 @@ bool VideoCapturer::Init() {
         return true;
         });
 
-    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
-        auto&& [info] = msg.Access<MulNX::AVStartInfo>();        
+    this->SubscribeSync("MediaSync/SetOn", [](tks::Message& msg) {
+        auto&& [info] = msg.Access<tks::AVStartInfo>();        
         ins->SetOn(info.startTime);
         });
 
@@ -34,7 +34,7 @@ void VideoCapturer::SetOn(const std::chrono::steady_clock::time_point& startTime
 
 void VideoCapturer::StopCapture() {
     std::unique_lock lock(this->smutex);
-    this->pVEncodeController->bufferVFrames.enqueue(MulNX::AVControl(MulNX::AVControl::Kind::Stop));
+    this->pVEncodeController->bufferVFrames.enqueue(tks::AVControl(tks::AVControl::Kind::Stop));
 }
 
 void VideoCapturer::Main() {

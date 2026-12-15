@@ -14,15 +14,15 @@ bool MediaProcesser::Init() {
     return true;
 }
 
-void MediaProcesser::ProcessMsg(MulNX::Message& msg) {
+void MediaProcesser::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Media/Concat/Add"_hash: {
-        auto pExt = msg.asp.get<MulNX::NetExt>();
+        auto pExt = msg.asp.get<tks::NetExt>();
         this->AddConcat(pExt->str1, pExt->str2);
         break;
     }
     case "Media/Concat/End"_hash: {
-        auto pExt = msg.asp.get<MulNX::NetExt>();
+        auto pExt = msg.asp.get<tks::NetExt>();
         this->EndConcat(pExt->str1);
         break;
     }

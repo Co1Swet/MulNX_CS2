@@ -11,9 +11,9 @@
 #include "FileInjector/FileInjector.hpp"
 #include "SpatialProbeService/SpatialProbeService.hpp"
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2SupportModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2SupportModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<ClientPanorama>
         | CreateModule<DamageRecorder>

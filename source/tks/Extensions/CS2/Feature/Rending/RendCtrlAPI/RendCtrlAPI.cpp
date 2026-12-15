@@ -1,9 +1,9 @@
 #include "RendCtrlAPI.hpp"
 
 bool RendCtrlAPI::Init() {
-    this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
+    this->pGraphicsManager = this->FindModule<tks::GraphicsManager>();
 
-    this->SubscribeSync("GraphicsSync/ID3D11Device/Ready", [](MulNX::Message& msg) {
+    this->SubscribeSync("GraphicsSync/ID3D11Device/Ready", [](tks::Message& msg) {
         auto&& [pDevice] = msg.Access<ID3D11Device*>();
 
         // 创建 no-draw BlendState
@@ -23,18 +23,18 @@ bool RendCtrlAPI::Init() {
         pDevice->CreateDepthStencilState(&dsDesc, &ins->RT_pDSSNoDrawDepth);
         });
 
-    this->SubscribeSync("GraphicsSync/ID3D11DeviceContext/Ready", [](MulNX::Message& msg) {
+    this->SubscribeSync("GraphicsSync/ID3D11DeviceContext/Ready", [](tks::Message& msg) {
         auto&& [pContext] = msg.Access<ID3D11DeviceContext*>();
 
-        ins->hkOMSetBlendState = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(35),
-            [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkOMSetBlendState = tks::Hook::Create((uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(35),
+            [](tks::Hook* hk, RegContext* ctx) {
                 return ins->RT_OnOMSetBlendState(hk, ctx);
             }, false, { .useXmm = false }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkOMSetBlendState, "OMSetBlendState");
         ins->pRawOMSetBlendState = (OMSetBlendState_t)ins->hkOMSetBlendState->pMaybeRawFunc;
 
-        ins->hkOMSetDepthStencilState = MulNX::Hook::Create((uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(36),
-            [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkOMSetDepthStencilState = tks::Hook::Create((uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(36),
+            [](tks::Hook* hk, RegContext* ctx) {
                 return ins->RT_OnOMSetDepthStencilState(hk, ctx);
             }, false, { .useXmm = false }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkOMSetDepthStencilState, "OMSetDepthStencilState");
@@ -44,13 +44,13 @@ bool RendCtrlAPI::Init() {
     return true;
 }
 
-MulNX::Hook::Then RendCtrlAPI::RT_OnOMSetBlendState(MulNX::Hook* hk, RegContext* ctx) {
+tks::Hook::Then RendCtrlAPI::RT_OnOMSetBlendState(tks::Hook* hk, RegContext* ctx) {
     auto* pThis = (ID3D11DeviceContext*)ctx->rcx;
     ID3D11BlendState* pBlendState = (ID3D11BlendState*)ctx->rdx;
     const FLOAT* pBlendFactor = (const FLOAT*)ctx->r8;
     UINT SampleMask = *(UINT*)&ctx->r9;
 
-    if (!this->RT_bBlockColor)return MulNX::Hook::Then::Continue;
+    if (!this->RT_bBlockColor)return tks::Hook::Then::Continue;
 
     this->pSavedBlendState = pBlendState;
 
@@ -68,7 +68,7 @@ MulNX::Hook::Then RendCtrlAPI::RT_OnOMSetBlendState(MulNX::Hook* hk, RegContext*
     ctx->rdx = (uint64_t)this->RT_pBSNoDraw.Get();
     ctx->r8 = 0;
 
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }
 void RendCtrlAPI::RT_BlockColor() {
     if (this->RT_bBlockColor)return;
@@ -97,18 +97,18 @@ void RendCtrlAPI::RT_UnblockColor() {
     this->pSavedBlendState.Reset();
 }
 // -----------------------------------------------------------------------------------------------------
-MulNX::Hook::Then RendCtrlAPI::RT_OnOMSetDepthStencilState(MulNX::Hook* hk, RegContext* ctx) {
+tks::Hook::Then RendCtrlAPI::RT_OnOMSetDepthStencilState(tks::Hook* hk, RegContext* ctx) {
     auto* pThis = (ID3D11DeviceContext*)ctx->rcx;
     ID3D11DepthStencilState* pDepthStencilState = (ID3D11DepthStencilState*)ctx->rdx;
     UINT StencilRef = *(UINT*)&ctx->r8;
 
-    if (!this->RT_bBlockDepth)return MulNX::Hook::Then::Continue;
+    if (!this->RT_bBlockDepth)return tks::Hook::Then::Continue;
 
     // 保存游戏“想设置的状态”
     this->pSavedDepthStencilState = pDepthStencilState;
     this->savedStencilRef = StencilRef;
     ctx->rax = S_OK;
-    return MulNX::Hook::Then::Return;
+    return tks::Hook::Then::Return;
 }
 void RendCtrlAPI::RT_BlockDepth() {
     if (this->RT_bBlockDepth)return;

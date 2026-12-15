@@ -1,5 +1,5 @@
 #pragma once
-#include <tks/Core/Systems/WebSocketManager/WebSocketMixin.hpp>
+#include <tks/Framework/Systems/WebSocketManager/WebSocketMixin.hpp>
 #include <CameraSystem/CameraSystem.hpp>
 #include <CameraSystem/CamPack/CamPack.hpp>
 
@@ -8,7 +8,7 @@ class CamPackManager final :public CamSysModule<CamPackManager>, public WebSocke
 
     MulReflBool(shortcutEnable, true);
     mutable std::atomic<bool> bKCPWindow = false;
-    mutable std::atomic<MulNX::KeyCheckPack> bufKCPack{};
+    mutable std::atomic<tks::KeyCheckPack> bufKCPack{};
 
     std::shared_ptr<CamPack> pActiveCamPack = nullptr;
     std::shared_ptr<CamPack> pOperatingCamPack = nullptr;
@@ -17,7 +17,7 @@ class CamPackManager final :public CamSysModule<CamPackManager>, public WebSocke
     void UI()const;
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 
     std::shared_ptr<CamPack> FindCamPack(const std::string& name);
 

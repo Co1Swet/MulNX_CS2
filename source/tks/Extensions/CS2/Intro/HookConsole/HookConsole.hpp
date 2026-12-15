@@ -21,18 +21,18 @@ class HookConsole final :public CSModule<HookConsole> {
     };
     std::vector<MulNXCmd> CS2Cmds{};
 
-    std::unique_ptr<MulNX::Hook>hkVEngineCvar007_RegisterConCommand = nullptr;
+    std::unique_ptr<tks::Hook>hkVEngineCvar007_RegisterConCommand = nullptr;
     
     // 控制台指令执行器
     VExecutor<void(int, const char*, int, double, int64_t)> executor{};
     
-    MulNX::Hook::Then HandleOnRegisterConCommand(MulNX::Hook* hk, RegContext* ctx);
-    void OnTier0Load(MulNX::Message& msg);
-    void OnEngine2Load(MulNX::Message& msg);
+    tks::Hook::Then HandleOnRegisterConCommand(tks::Hook* hk, RegContext* ctx);
+    void OnTier0Load(tks::Message& msg);
+    void OnEngine2Load(tks::Message& msg);
     void OnMainLoop();
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 public:
     moodycamel::ConcurrentQueue<std::string>bufferGameCmds;
     

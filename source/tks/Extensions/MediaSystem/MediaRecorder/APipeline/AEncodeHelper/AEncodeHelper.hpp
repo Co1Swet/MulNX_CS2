@@ -20,7 +20,7 @@ class AEncodeHelper final : public MediaModule<AEncodeHelper> {
     int64_t slotCounter = 0;
 
     bool Init() override;
-    void SetOn(const MulNX::AVStartInfo& info);
+    void SetOn(const tks::AVStartInfo& info);
     bool CheckResampler(av::AudioSamples& converted, av::AudioSamples&& asamples);
     void SetPacketTiming(av::Packet& packet, int64_t ptsSamples);
 

@@ -1,10 +1,10 @@
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 #include <tks/ThirdParty/imgui/imgui_impl_win32.h>
 #include <tks/ThirdParty/imgui/imgui_impl_dx11.h>
 #include <d3d11.h>
 
-class Win32Starter final :public MulNX::Module<Win32Starter> {
-    MulNX::UISystem* pUISystem = nullptr;
+class Win32Starter final :public tks::Module<Win32Starter> {
+    tks::UISystem* pUISystem = nullptr;
 
     // Data
     ID3D11Device* pd3dDevice = nullptr;

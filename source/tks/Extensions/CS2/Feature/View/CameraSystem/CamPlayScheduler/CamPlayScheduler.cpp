@@ -25,7 +25,7 @@ bool CamPlayScheduler::Init() {
     return true;
 }
 
-void CamPlayScheduler::ProcessMsg(MulNX::Message& msg) {
+void CamPlayScheduler::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "CamPlay/Request"_hash:return this->OnCamPlayRequest(msg);
     case "CamPlay/Clear"_hash: {
@@ -102,13 +102,13 @@ bool CamPlayScheduler::HandleUpdate(CameraSystemIO* IO) {
     return ret;
 }
 
-void CamPlayScheduler::OnCamPlayRequest(MulNX::Message& msg) {
-    auto pExt = msg.asp.get<MulNX::NetExt>();
+void CamPlayScheduler::OnCamPlayRequest(tks::Message& msg) {
+    auto pExt = msg.asp.get<tks::NetExt>();
     if (!pExt)return this->LogError("播放请求无有效载荷");
 
     auto& name = pExt->str1;
     auto fail = [&]()->void {
-        auto [error, rError] = MulNX::Message::Create<MulNX::NetExt>("CamPlay/Request/Notify"_hash);
+        auto [error, rError] = tks::Message::Create<tks::NetExt>("CamPlay/Request/Notify"_hash);
         rError->str1 = name;
         auto&& [succ] = error.Access<bool>();
         succ = false;
@@ -129,7 +129,7 @@ void CamPlayScheduler::OnCamPlayRequest(MulNX::Message& msg) {
         this->playslots.push_back(std::move(slot));
         this->LogSucc(std::format("已添加运镜到播放阵列：{} ，时间偏移为：{}",
             name, offsetTime));
-        auto [ok, rOK] = MulNX::Message::Create<MulNX::NetExt>("CamPlay/Request/Notify"_hash);
+        auto [ok, rOK] = tks::Message::Create<tks::NetExt>("CamPlay/Request/Notify"_hash);
         rOK->str1 = name;
         auto&& [succ] = ok.Access<bool>();
         succ = true;

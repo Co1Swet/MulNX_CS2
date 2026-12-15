@@ -1,7 +1,7 @@
 #include "AutoRecordRule.hpp"
 
 void AutoRecordRule::Window() {
-    auto window = MulNX::UI::RAIIWindow("自动录制规则");
+    auto window = tks::UI::RAIIWindow("自动录制规则");
     if (!window || !window.ShouldDraw()) {
         return;
     }
@@ -74,7 +74,7 @@ AutoRecordRule::Plan AutoRecordRule::BuildPlan(const Demo::Info& info, std::opti
     auto addPlayerRequests = [&](const Demo::Player& player) {
         for (const auto& [roundNumber, roundInfo] : player.roundInfo) {
             if (!roundInfo.killEvents.empty()) {
-                auto [request, ext] = MulNX::Message::Create<MulNX::NetExt>(
+                auto [request, ext] = tks::Message::Create<tks::NetExt>(
                     "Demo/Record/Make/RoundKill"_hash);
                 ext->str1 = info.kDir;
                 ext->str2 = info.demoFileName;
@@ -85,7 +85,7 @@ AutoRecordRule::Plan AutoRecordRule::BuildPlan(const Demo::Info& info, std::opti
             }
 
             if (currentOptions.includeVictimView && roundInfo.Bekilled.has_value()) {
-                auto [request, ext] = MulNX::Message::Create<MulNX::NetExt>(
+                auto [request, ext] = tks::Message::Create<tks::NetExt>(
                     "Demo/Record/Make/Death"_hash);
                 ext->str1 = info.kDir;
                 ext->str2 = info.demoFileName;

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace MulNX {
+namespace tks {
     namespace Math {
         // 景深参数包
         class DOFParam {

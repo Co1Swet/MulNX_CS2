@@ -14,7 +14,7 @@ public:
         bool autoStart = false;
     };
     struct Plan {
-        std::vector<MulNX::Message> requests;
+        std::vector<tks::Message> requests;
         bool autoStart = false;
     };
 private:

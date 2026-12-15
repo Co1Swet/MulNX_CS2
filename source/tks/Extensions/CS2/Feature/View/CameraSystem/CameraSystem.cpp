@@ -1,10 +1,10 @@
 #include "CameraSystem.hpp"
 #include "CamSysExt.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/HookView/HookView.hpp>
 
-void CameraSystem::Window(MulNX::UICoordinator* uico) {
-    auto w = MulNX::UI::RAIIWindow(I18n("ui.camera_system").c_str());
+void CameraSystem::Window(tks::UICoordinator* uico) {
+    auto w = tks::UI::RAIIWindow(I18n("ui.camera_system").c_str());
     if (!w || !w.ShouldDraw())return;
     std::shared_lock lock(this->smutex);
 
@@ -12,7 +12,7 @@ void CameraSystem::Window(MulNX::UICoordinator* uico) {
     static int selectedTab = 0;
     // 左侧导航栏
     {
-        auto c = MulNX::UI::RAIIChild("导航", ImVec2(150, 0), ImGuiChildFlags_Borders);
+        auto c = tks::UI::RAIIChild("导航", ImVec2(150, 0), ImGuiChildFlags_Borders);
         if (ImGui::Selectable("运镜包管理", selectedTab == 0))
             selectedTab = 0;
         if (ImGui::Selectable("运镜宏管理", selectedTab == 1))
@@ -22,10 +22,10 @@ void CameraSystem::Window(MulNX::UICoordinator* uico) {
     }
     ImGui::SameLine();
     {
-        auto right = MulNX::UI::RAIIChild("右侧");
+        auto right = tks::UI::RAIIChild("右侧");
         {
             float topH = (ImGui::GetContentRegionAvail().y - ImGui::GetStyle().ItemSpacing.y) * 2.0f / 3.0f;
-            auto c = MulNX::UI::RAIIChild("内容", ImVec2(0, topH), ImGuiChildFlags_Borders);
+            auto c = tks::UI::RAIIChild("内容", ImVec2(0, topH), ImGuiChildFlags_Borders);
             auto hasActiveCamPack = this->pCamPackManager->Title();
             
             ImGui::Separator();
@@ -45,7 +45,7 @@ void CameraSystem::Window(MulNX::UICoordinator* uico) {
         }
         ImGui::Separator();
         {
-            auto c = MulNX::UI::RAIIChild("控制", ImVec2(0, 0), ImGuiChildFlags_Borders);
+            auto c = tks::UI::RAIIChild("控制", ImVec2(0, 0), ImGuiChildFlags_Borders);
             this->pCamPlayScheduler->Menu();
         }
     }
@@ -58,7 +58,7 @@ bool CameraSystem::Init() {
     this->pCamPackManager = this->FindModule<CamPackManager>();
     this->pCamPlayScheduler = this->FindModule<CamPlayScheduler>();
 
-    this->Path()->CreateKey("kCamPacks", {}, [](MulNX::PathManager* PathManager)->bool {
+    this->Path()->CreateKey("kCamPacks", {}, [](tks::PathManager* PathManager)->bool {
         return true;
         });
     auto dirCameraSystem = this->PathGet("CamPacks").parent_path();
@@ -80,7 +80,7 @@ bool CameraSystem::Init() {
     return true;
 }
 
-void CameraSystem::ProcessMsg(MulNX::Message& msg) {
+void CameraSystem::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Global/Save"_hash: {
         this->PublishSync("CamSync/SaveAll"_hash);

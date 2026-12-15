@@ -6,7 +6,7 @@ class ParticleSystemMgr final :public CSModule<ParticleSystemMgr> {
     using UpdateTrail_t = void(*)(void* sysMgr, int64_t handle, int pointCount, void** controlPointData);
 
     void* pGameParticleSystemMgr = nullptr;
-    MulNX::Memory::DllModule particles{};
+    tks::Memory::DllModule particles{};
     bool Init()override;
 public:
     int64_t CreateTrailHandle(int64_t* outHandle, void* nameString);// CUtlString*

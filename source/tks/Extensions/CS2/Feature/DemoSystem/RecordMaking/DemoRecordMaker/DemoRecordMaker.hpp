@@ -5,5 +5,5 @@ class DemoRecordMaker final :public DemModule<DemoRecordMaker> {
     class RecordTaskConfiger* pConfiger = nullptr;
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 };

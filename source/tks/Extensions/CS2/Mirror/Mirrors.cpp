@@ -12,9 +12,9 @@
 #include "CSInventoryManager/CSInventoryManager.hpp"
 #include "ResponseSystemMgr/ResponseSystemMgr.hpp"
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2MirrorModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2MirrorModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<CS2Hash>
         | CreateModule<ParticleManager>

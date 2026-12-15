@@ -18,7 +18,7 @@ public:
     alignas(16) __m128 xmm5;
 };
 
-namespace MulNX {
+namespace tks {
     namespace Memory {
         namespace Asm {
             enum class Reg : uint8_t {

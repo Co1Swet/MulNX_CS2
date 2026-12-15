@@ -20,14 +20,14 @@ class TrailsController final :public CSModule<TrailsController> {
     std::unordered_map<Steam64UID, ParticleColor>playerColors{};
 
     ParticleManager* pParticleMgr = nullptr;
-    std::unique_ptr<MulNX::Hook> hkFunc_BaseCSGrenadeProjectile_DrawStuff;
+    std::unique_ptr<tks::Hook> hkFunc_BaseCSGrenadeProjectile_DrawStuff;
 
     std::optional<ParticleColor> FindColor(CS2::C_CSPlayerPawn* pPawn, CS2::CCSPlayerController* pController);
-    MulNX::Hook::Then HandleOnCreate(CS2::C_BaseCSGrenadeProjectile* pProjectile);
-    MulNX::Hook::Then HandleOnUpdate(CS2::C_BaseCSGrenadeProjectile* pProjectile);
+    tks::Hook::Then HandleOnCreate(CS2::C_BaseCSGrenadeProjectile* pProjectile);
+    tks::Hook::Then HandleOnUpdate(CS2::C_BaseCSGrenadeProjectile* pProjectile);
     bool Init()override;
-    void HubPlayer(MulNX::Message* umsg);
-    void HubTeam(MulNX::Message* umsg);
+    void HubPlayer(tks::Message* umsg);
+    void HubTeam(tks::Message* umsg);
     void Menu();
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 };

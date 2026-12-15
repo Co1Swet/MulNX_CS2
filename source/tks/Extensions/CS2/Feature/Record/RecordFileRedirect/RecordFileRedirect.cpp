@@ -1,10 +1,10 @@
 #include "RecordFileRedirect.hpp"
-#include <tks/Core/Base/CharUtility/CharUtility.hpp>
+#include <tks/Framework/Base/CharUtility/CharUtility.hpp>
 
 bool RecordFileRedirect::Init() {
     this->dirVideos = this->Path()->PathGetForShared("Videos");
 
-    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message&) {
+    this->SubscribeSync("MediaSync/SetOn", [](tks::Message&) {
         auto current = ins->pMediaState->pCurrentOutputDir.load(std::memory_order_acquire);
         fs::path snapshotDir = current ? *current : ins->dirVideos;
 
@@ -19,7 +19,7 @@ bool RecordFileRedirect::Init() {
     return true;
 }
 
-std::optional<MulNX::Hook::Then> RecordFileRedirect::OnCreateFileW(CreateFileWControl* pfc) {
+std::optional<tks::Hook::Then> RecordFileRedirect::OnCreateFileW(CreateFileWControl* pfc) {
     std::wstring_view clean = pfc->GetCleanSrc();
 
     const std::wstring_view kMovieDir = L"game\\csgo\\movie\\";
@@ -65,13 +65,13 @@ std::optional<MulNX::Hook::Then> RecordFileRedirect::OnCreateFileW(CreateFileWCo
 
     // 使用 std::format 统一日志格式，WToU8 统一使用全限定名
     this->LogInfo(std::format("重定向文件创建: {} -> {}",
-        MulNX::CharUtility::WToU8(std::wstring(pfc->GetRaw())),
-        MulNX::CharUtility::WToU8(tls_redirectPath)));
+        tks::CharUtility::WToU8(std::wstring(pfc->GetRaw())),
+        tks::CharUtility::WToU8(tls_redirectPath)));
 
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }
 
-std::optional<MulNX::Hook::Then> RecordFileRedirect::OnGetFileAttributesExW(GetFileAttributesExWControl* pac) {
+std::optional<tks::Hook::Then> RecordFileRedirect::OnGetFileAttributesExW(GetFileAttributesExWControl* pac) {
     std::wstring_view clean = pac->GetCleanSrc();
 
     const std::wstring_view kMovieDir = L"game\\csgo\\movie\\";
@@ -110,14 +110,14 @@ std::optional<MulNX::Hook::Then> RecordFileRedirect::OnGetFileAttributesExW(GetF
     pac->retResult = result;
 
     this->LogInfo(std::format("重定向文件属性查询: {} -> {} (结果: {})",
-        MulNX::CharUtility::WToU8(std::wstring(pac->GetRaw())),
-        MulNX::CharUtility::WToU8(newPath),
+        tks::CharUtility::WToU8(std::wstring(pac->GetRaw())),
+        tks::CharUtility::WToU8(newPath),
         (result != INVALID_FILE_ATTRIBUTES ? "成功" : "失败")));
 
-    return MulNX::Hook::Then::Return;
+    return tks::Hook::Then::Return;
 }
 
-std::optional<MulNX::Hook::Then> RecordFileRedirect::OnCreateDirectoryW(CreateDirectoryWControl* pdc) {
+std::optional<tks::Hook::Then> RecordFileRedirect::OnCreateDirectoryW(CreateDirectoryWControl* pdc) {
     std::wstring_view clean = pdc->GetCleanSrc();
 
     const std::wstring_view kMovieDir = L"game\\csgo\\movie\\";
@@ -138,7 +138,7 @@ std::optional<MulNX::Hook::Then> RecordFileRedirect::OnCreateDirectoryW(CreateDi
     pdc->retResult = TRUE;
 
     this->LogInfo(std::format("拦截目录创建，直接返回成功: {}",
-        MulNX::CharUtility::WToU8(std::wstring(pdc->GetRaw()))));
+        tks::CharUtility::WToU8(std::wstring(pdc->GetRaw()))));
 
-    return MulNX::Hook::Then::Return;
+    return tks::Hook::Then::Return;
 }

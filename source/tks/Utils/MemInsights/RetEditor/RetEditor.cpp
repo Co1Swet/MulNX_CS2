@@ -1,5 +1,5 @@
 #include "RetEditor.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
 void RetEditor::Render() {
     std::unique_lock lock(this->mutex);
@@ -40,7 +40,7 @@ void RetEditor::Render() {
 
     }
 }
-bool RetEditor::Check(MulNX::Hook* hk, RegContext* ctx) {
+bool RetEditor::Check(tks::Hook* hk, RegContext* ctx) {
     auto returnAddress = *(uintptr_t*)hk->GetRawStackAddr(ctx);
     std::unique_lock lock(this->mutex);
 

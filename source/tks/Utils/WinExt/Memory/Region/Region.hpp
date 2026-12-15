@@ -3,7 +3,7 @@
 #include <Windows.h>
 #include <source_location>
 
-namespace MulNX::Memory {
+namespace tks::Memory {
     // 内存区域类，表示一个连续的内存块，提供迭代器支持
         // 左闭右开区间 [Base, End)，Size = End - Base
     class Region {

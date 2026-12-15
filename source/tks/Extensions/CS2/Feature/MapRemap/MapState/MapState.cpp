@@ -1,6 +1,6 @@
 #include "MapState.hpp"
 #include <algorithm>
-#include <tks/Core/Base/yaml.hpp>
+#include <tks/Framework/Base/yaml.hpp>
 
 bool MapState::LoadPresets() {
     try {
@@ -67,7 +67,7 @@ void MapState::Menu() const {
                 this->LogError("原始地图名或Addon号或地图名不能为空！");
                 return;
             }
-            auto [set, ext] = MulNX::Message::Create<MulNX::NetExt>("MapRemap/Set"_hash);
+            auto [set, ext] = tks::Message::Create<tks::NetExt>("MapRemap/Set"_hash);
             ext->str1 = rawMap;
             ext->str2 = targetAddonID;
             ext->str3 = targetMapName;
@@ -77,7 +77,7 @@ void MapState::Menu() const {
         }
 
         auto publishRemap = [this](const RemapInfo& info, bool enabled) {
-            auto [set, ext] = MulNX::Message::Create<MulNX::NetExt>("MapRemap/Set"_hash);
+            auto [set, ext] = tks::Message::Create<tks::NetExt>("MapRemap/Set"_hash);
             ext->str1 = info.rawMapName;
             ext->str2 = info.targetAddonID;
             ext->str3 = info.targetMapName;
@@ -128,10 +128,10 @@ bool MapState::Init() {
 
     return true;
 }
-void MapState::ProcessMsg(MulNX::Message& msg) {
+void MapState::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "MapRemap/Set"_hash: {
-        auto pNetExt = msg.asp.get<MulNX::NetExt>();
+        auto pNetExt = msg.asp.get<tks::NetExt>();
         if (!pNetExt)return this->LogError("载荷异常");
         auto&& [enabled] = msg.Access<bool>();
         std::unique_lock lock(this->smutex);

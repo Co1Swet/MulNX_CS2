@@ -1,7 +1,7 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 
-class UIDocker final :public MulNX::Module<UIDocker> {
+class UIDocker final :public tks::Module<UIDocker> {
     bool Init();
-    void MainDraw(MulNX::UICoordinator* uico);
+    void MainDraw(tks::UICoordinator* uico);
 };

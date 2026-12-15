@@ -1,8 +1,8 @@
 #include "PlayerHub.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
-VOID PlayerHub::Window(MulNX::UICoordinator* uico) {
-    auto w = MulNX::UI::RAIIWindow("玩家信息管理", this->showWindow);
+VOID PlayerHub::Window(tks::UICoordinator* uico) {
+    auto w = tks::UI::RAIIWindow("玩家信息管理", this->showWindow);
     if (!w || !w.ShouldDraw())return;
     try {
         this->Menu(uico);
@@ -12,7 +12,7 @@ VOID PlayerHub::Window(MulNX::UICoordinator* uico) {
     }
 }
 
-void PlayerHub::Menu(MulNX::UICoordinator* uico) {
+void PlayerHub::Menu(tks::UICoordinator* uico) {
     std::shared_lock lock(this->smutex);
 
     // ---------- 玩家列表区域 ----------
@@ -38,12 +38,12 @@ void PlayerHub::Menu(MulNX::UICoordinator* uico) {
         auto* playerController = baseEntity->As<CS2::CCSPlayerController>();
         if (!playerController) continue;
 
-        uint64_t SteamID = MulNX::MRead(playerController->m_steamID());
+        uint64_t SteamID = tks::MRead(playerController->m_steamID());
         if (SteamID == 0) continue;
 
         ++playerNum;
         std::string displayName = std::format("玩家 {} (SteamID: {})", playerNum, SteamID);
-        auto teamNum = MulNX::MRead(playerController->m_iTeamNum());
+        auto teamNum = tks::MRead(playerController->m_iTeamNum());
 
         if (teamNum == CS2::ui8TeamNum::CT) {
             ctPlayers.push_back({ SteamID, displayName, playerController, teamNum });
@@ -60,7 +60,7 @@ void PlayerHub::Menu(MulNX::UICoordinator* uico) {
         ImGui::OpenPopupOnItemClick(std::format("PlayerPopup_{:X}", info.steamID).c_str(),
             ImGuiPopupFlags_MouseButtonLeft);
 
-        auto naturalName = MulNX::Memory::ReadString(info.controller->m_iszPlayerName()).value_or({});
+        auto naturalName = tks::Memory::ReadString(info.controller->m_iszPlayerName()).value_or({});
         ImGui::TextUnformatted(std::format("自然名字: {}", naturalName).c_str());
         ImGui::Separator();
         };
@@ -69,7 +69,7 @@ void PlayerHub::Menu(MulNX::UICoordinator* uico) {
     auto RenderPlayerPopup = [&](const PlayerInfo& info) {
         std::string popupName = std::format("PlayerPopup_{:X}", info.steamID);
         if (ImGui::BeginPopup(popupName.c_str())) {
-            MulNX::Message msg;
+            tks::Message msg;
             auto&& [rUID] = msg.Access<Steam64UID>();
             rUID = info.steamID;
             uico->CallbackCall("UI.Player.Info"_hash, &msg);
@@ -82,7 +82,7 @@ void PlayerHub::Menu(MulNX::UICoordinator* uico) {
 
     auto RenderTeamPopup = [&](const char* name, CS2::ui8TeamNum team) {
         if (ImGui::BeginPopup(name)) {
-            MulNX::Message msg;
+            tks::Message msg;
             auto&& [rTeam] = msg.Access<CS2::ui8TeamNum>();
             rTeam = team;
             uico->CallbackCall("UI.Team.Info"_hash, &msg);
@@ -157,7 +157,7 @@ void PlayerHub::TimeRend(const TimeLiner* timeline, ImDrawList*) {
 }
 
 bool PlayerHub::Init() {
-    this->pUico = this->FindModule<MulNX::UICoordinator>();
+    this->pUico = this->FindModule<tks::UICoordinator>();
 
     this->SendUIRoot(this->GetName(), [](auto* uico, auto&&...) {
         try {
@@ -168,7 +168,7 @@ bool PlayerHub::Init() {
         }
         });
     this->UIRegisterCallback("UI.Advanced", [](auto&&...) {
-        MulNX::UI::Checkbox("玩家信息管理", ins->showWindow);
+        tks::UI::Checkbox("玩家信息管理", ins->showWindow);
         });
     return true;
 }

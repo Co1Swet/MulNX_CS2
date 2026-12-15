@@ -10,7 +10,7 @@ class RecordFileRedirect final :public CSModule<RecordFileRedirect>,
     std::atomic<std::shared_ptr<fs::path>> redirectBaseSnapshot{};
     bool Init()override;
 
-    std::optional<MulNX::Hook::Then> OnCreateFileW(CreateFileWControl* pfc)override;
-    std::optional<MulNX::Hook::Then> OnGetFileAttributesExW(GetFileAttributesExWControl* pac)override;
-    std::optional<MulNX::Hook::Then> OnCreateDirectoryW(CreateDirectoryWControl* pdc)override;
+    std::optional<tks::Hook::Then> OnCreateFileW(CreateFileWControl* pfc)override;
+    std::optional<tks::Hook::Then> OnGetFileAttributesExW(GetFileAttributesExWControl* pac)override;
+    std::optional<tks::Hook::Then> OnCreateDirectoryW(CreateDirectoryWControl* pdc)override;
 };

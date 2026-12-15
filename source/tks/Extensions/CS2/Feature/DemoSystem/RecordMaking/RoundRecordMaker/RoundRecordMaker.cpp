@@ -23,7 +23,7 @@ bool RoundRecordMaker::Init() {
 
 void RoundRecordMaker::PublishRecordTask(Demo::Record::Task&& rTask)const {
     this->LogInfo(std::format("准备录制任务：{}", rTask.desc));
-    auto [msg, rp] = MulNX::Message::Create<Demo::Record::Task>("Demo/Record/Enqueue"_hash);
+    auto [msg, rp] = tks::Message::Create<Demo::Record::Task>("Demo/Record/Enqueue"_hash);
     *rp = std::move(rTask);
     this->PublishAsync(std::move(msg));
 }
@@ -64,10 +64,10 @@ void RoundRecordMaker::MakeFullRoundTask(const std::string& kDir, const std::str
     this->PublishRecordTask(std::move(rTask));
 }
 
-void RoundRecordMaker::ProcessMsg(MulNX::Message& msg) {
+void RoundRecordMaker::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Demo/Record/Commit/Round"_hash: {
-        MulNX::Message commit(msg);
+        tks::Message commit(msg);
         commit.type = "Demo/Record/Commit/All"_hash;
         this->PublishAsync(std::move(commit));
         break;
@@ -138,7 +138,7 @@ void RoundRecordMaker::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "Demo/Record/Make/Death"_hash: {
-        auto* pExt = msg.asp.get<MulNX::NetExt>();
+        auto* pExt = msg.asp.get<tks::NetExt>();
         auto r = this->ParseDemoPath(msg);
         if (!r)return this->LogError(std::format("无法解析Demo路径: {}", r.error()));
 

@@ -2,7 +2,7 @@
 #include <CS2Math/Math.hpp>
 
 void ProjectileTracker::Menu() {
-    MulNX::UI::Checkbox("启用投掷物追踪", this->enable);
+    tks::UI::Checkbox("启用投掷物追踪", this->enable);
 }
 
 bool ProjectileTracker::Init() {
@@ -12,8 +12,8 @@ bool ProjectileTracker::Init() {
         });
 
     (*this)
-        .SubscribeSync("Hook/AddEntity", [](MulNX::Message& msg) {return ins->OnEntityAdd(msg);})
-        .SubscribeSync("Hook/RemoveEntity", [](MulNX::Message& msg) {return ins->OnEntityRemove(msg);})
+        .SubscribeSync("Hook/AddEntity", [](tks::Message& msg) {return ins->OnEntityAdd(msg);})
+        .SubscribeSync("Hook/RemoveEntity", [](tks::Message& msg) {return ins->OnEntityRemove(msg);})
         ;
 
     this->UIRegisterCallback("UI.CameraSetting", [](auto&&...) {return ins->Menu();});
@@ -21,7 +21,7 @@ bool ProjectileTracker::Init() {
     return true;
 }
 
-void ProjectileTracker::OnEntityAdd(MulNX::Message& msg) {
+void ProjectileTracker::OnEntityAdd(tks::Message& msg) {
     auto&& [pEntity] = msg.Access<CS2::C_BaseEntity*>();
     std::string name;
     try {
@@ -36,7 +36,7 @@ void ProjectileTracker::OnEntityAdd(MulNX::Message& msg) {
     }
 }
 
-void ProjectileTracker::OnEntityRemove(MulNX::Message& msg) {
+void ProjectileTracker::OnEntityRemove(tks::Message& msg) {
     auto&& [pEntity] = msg.Access<CS2::C_BaseEntity*>();
     std::string name;
     try {
@@ -57,17 +57,17 @@ void ProjectileTracker::OnEntityRemove(MulNX::Message& msg) {
 
 bool ProjectileTracker::HandleProjectileAdd(CS2::C_BaseCSGrenadeProjectile* pProjectile) {
     try {
-        auto hThrower = MulNX::MRead(pProjectile->m_hThrower());
+        auto hThrower = tks::MRead(pProjectile->m_hThrower());
         auto* pPawn = this->CS2Entitys->GetBaseEntityFromHandle(hThrower)->As<CS2::C_CSPlayerPawn>();
-        auto hController = MulNX::MRead(pPawn->m_hController());
+        auto hController = tks::MRead(pPawn->m_hController());
         auto* pController = this->CS2Entitys->GetBaseEntityFromHandle(hController)->As<CS2::CCSPlayerController>();
         if (!pController)return false;
 
-        this->LogInfo(std::format("记录 projectile({}) -> 控制器 SteamID={} ", pProjectile->GetName(), MulNX::MRead(pController->m_steamID())));
+        this->LogInfo(std::format("记录 projectile({}) -> 控制器 SteamID={} ", pProjectile->GetName(), tks::MRead(pController->m_steamID())));
 
         auto* pObPawn = this->CS2Entitys->TryGetObservingPawn();
         if(!pObPawn) return true;
-        auto hTargetController = MulNX::MRead(pObPawn->m_hController());
+        auto hTargetController = tks::MRead(pObPawn->m_hController());
         auto* pTargetController = this->CS2Entitys->GetBaseEntityFromHandle(hTargetController);
 
         if (pController == pTargetController) {
@@ -99,13 +99,13 @@ void ProjectileTracker::Main() {
         CS2::C_BaseCSGrenadeProjectile* pProjectile = this->pTargetWatchProjectile.load(std::memory_order_acquire);
         if (!pProjectile) return;
 
-        auto pGameSceneNode = MulNX::MRead(pProjectile->pGameSceneNode());
+        auto pGameSceneNode = tks::MRead(pProjectile->pGameSceneNode());
         if (!pGameSceneNode) return;
 
-        int32_t nBounces = MulNX::MRead(pProjectile->m_nBounces());
+        int32_t nBounces = tks::MRead(pProjectile->m_nBounces());
 
-        auto pos = MulNX::MRead(pGameSceneNode->vecOrigin());
-        auto vel = MulNX::MRead(pProjectile->m_vecVelocity());
+        auto pos = tks::MRead(pGameSceneNode->vecOrigin());
+        auto vel = tks::MRead(pProjectile->m_vecVelocity());
 
         // 相机后移距离（可根据投掷物尺寸调整）
         constexpr float kCameraOffsetDistance = 80.0f;
@@ -122,7 +122,7 @@ void ProjectileTracker::Main() {
             DirectX::XMFLOAT3 dir{ vel.x * invLen, vel.y * invLen, vel.z * invLen };
 
             // 将方向向量转换为欧拉角（pitch, yaw, roll）
-            MulNX::Math::CSDirToEuler(dir, viewRot);
+            tks::Math::CSDirToEuler(dir, viewRot);
 
             // 后移相机：位置 = 投掷物位置 - 速度方向 * 距离
             cameraPos.x = pos.x - dir.x * kCameraOffsetDistance;

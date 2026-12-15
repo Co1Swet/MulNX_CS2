@@ -13,7 +13,7 @@ bool TargetPicker::Init() {
     return true;
 }
 
-void TargetPicker::ProcessMsg(MulNX::Message& msg) {
+void TargetPicker::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "TargetPick/Check/SpecM4"_hash: {
         try {
@@ -22,13 +22,13 @@ void TargetPicker::ProcessMsg(MulNX::Message& msg) {
             auto pPawn = this->CS2Entitys->TryGetObservingPawn();
             if (!pPawn)break;
             auto pos = pPawn->GetEyePos();
-            auto angle = MulNX::MRead(pPawn->m_angEyeAngles());
+            auto angle = tks::MRead(pPawn->m_angEyeAngles());
             this->SetTarget(oSteam64UID.value());
             this->AsyncCommand(std::format("spec_goto {} {} {} {} {}",
                 pos.x, pos.y, pos.z, angle.x, angle.y));
             this->lastUpdateTime.store(std::chrono::steady_clock::now(), std::memory_order_release);
         }
-        catch (const MulNX::Exception& e) {
+        catch (const tks::Exception& e) {
             this->LogError(e);
         }
         break;
@@ -47,14 +47,14 @@ bool TargetPicker::UpdateTarget() {
         auto pPawn = this->CS2Entitys->TryGetObservingPawn();
         if (!pPawn)return false;
         auto pos = pPawn->GetEyePos();
-        auto angle = MulNX::MRead(pPawn->m_angEyeAngles());
+        auto angle = tks::MRead(pPawn->m_angEyeAngles());
         this->SetTarget(oSteam64UID.value());
         this->AsyncCommand(std::format("spec_goto {} {} {} {} {}",
             pos.x, pos.y, pos.z, angle.x, angle.y));
         this->lastUpdateTime.store(std::chrono::steady_clock::now(), std::memory_order_release);
         return true;
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogError(e);
     }
     return false;

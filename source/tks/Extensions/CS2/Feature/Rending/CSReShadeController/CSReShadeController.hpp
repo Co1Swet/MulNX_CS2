@@ -22,15 +22,15 @@ class CSReShadeController final :public CSModule<CSReShadeController> {
         ID3D11RenderTargetView* const* ppRenderTargetViews,
         ID3D11DepthStencilView* pDepthStencilView);
     
-    std::unique_ptr<MulNX::Hook> hkOMSetRenderTargets = nullptr;
+    std::unique_ptr<tks::Hook> hkOMSetRenderTargets = nullptr;
 
     void Menu()const;
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg);
+    void ProcessMsg(tks::Message& msg);
 
     void InitInterface();
 
-    MulNX::Hook::Then OnOMSetRenderTargets(MulNX::Hook* hk, RegContext* ctx);
+    tks::Hook::Then OnOMSetRenderTargets(tks::Hook* hk, RegContext* ctx);
     void BeforeRendPanorama(ID3D11DeviceContext* pD3D11Ctx);
 
     class AT2RT_SetPending final :public CS2::IRenderThreadCallback {

@@ -33,16 +33,16 @@ consteval uint64_t ParseGameEventPost(const CS2GameEventID& event) {
 }
 
 bool HookGameEvents::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto t = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::GameEvent::Pos_FireEventsClientSide_AcquiredLock).Data();
-        ins->hkPos_FireEventsClientSide_AcquiredLock = MulNX::Hook::Create(t, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkPos_FireEventsClientSide_AcquiredLock = tks::Hook::Create(t, [](tks::Hook* hk, RegContext* ctx) {
             auto event = reinterpret_cast<CS2::CGameEvent*>(ctx->rsi);            
             return ins->OnPre(event);
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_FireEventsClientSide_AcquiredLock, "Pos_FireEventsClientSide_AcquiredLock where rsi is *event");
 
         auto t2 = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::GameEvent::Pos_FireEventsClientSide_BeforeNormalRelease).Data();
-        ins->hkPos_FireEventsClientSide_BeforeNormalRelease = MulNX::Hook::Create(t2, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkPos_FireEventsClientSide_BeforeNormalRelease = tks::Hook::Create(t2, [](tks::Hook* hk, RegContext* ctx) {
             auto event = reinterpret_cast<CS2::CGameEvent*>(ctx->rsi);
             return ins->OnPost(event);
             }, true) | value_or_throw;
@@ -51,7 +51,7 @@ bool HookGameEvents::Init() {
 
     return true;
 }
-MulNX::Hook::Then HookGameEvents::OnPre(CS2::CGameEvent* event) {
+tks::Hook::Then HookGameEvents::OnPre(CS2::CGameEvent* event) {
 #ifdef _DEBUG
     auto name = event->GetEventName();
     if (std::string_view(name) == "grenade_thrown") {
@@ -65,26 +65,26 @@ MulNX::Hook::Then HookGameEvents::OnPre(CS2::CGameEvent* event) {
     case CS2GameEventID::player_hurt:hash = ParseGameEventPre(CS2GameEventID::player_hurt);break;
     case CS2GameEventID::player_death:hash = ParseGameEventPre(CS2GameEventID::player_death);break;
     case CS2GameEventID::weapon_fire:hash = ParseGameEventPre(CS2GameEventID::weapon_fire);break;
-    default: return MulNX::Hook::Then::Continue;
+    default: return tks::Hook::Then::Continue;
     }
-    MulNX::Message msg(hash);
+    tks::Message msg(hash);
     auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
     pEvent = event;
     this->PublishSync(msg);
 
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }
-MulNX::Hook::Then HookGameEvents::OnPost(CS2::CGameEvent* event) {
+tks::Hook::Then HookGameEvents::OnPost(CS2::CGameEvent* event) {
     auto id = event->GetID();
     uint64_t hash;
     switch (static_cast<CS2GameEventID>(id)) {
     case CS2GameEventID::player_hurt:hash = ParseGameEventPost(CS2GameEventID::player_hurt);break;
     case CS2GameEventID::player_death:hash = ParseGameEventPost(CS2GameEventID::player_death);break;
-    default: return MulNX::Hook::Then::Continue;
+    default: return tks::Hook::Then::Continue;
     }
-    MulNX::Message msg(hash);
+    tks::Message msg(hash);
     auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
     pEvent = event;
     this->PublishSync(msg);
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }

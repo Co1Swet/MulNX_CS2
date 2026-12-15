@@ -74,7 +74,7 @@ bool TimeController::Init() {
     this->pTimeline->pTimeAdapter1 = this;
     this->pCSDemoController = this->FindModule<CSDemoController>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](tks::Message& msg) {
         auto demo = IVClass::Assume(ins->CS2->Source2EngineToClient001)->GetVFunc<void* ()>(69)();
         ins->pDemoPlayer = demo;
         ins->GetDemoTick = IVClass::Assume(demo)->GetVFunc<int()>(3);
@@ -92,20 +92,20 @@ double TimeController::GetMaxTime() {
     return this->GetDemoLastTick() * (1.0f / 64.0f);
 }
 int TimeController::GetDemoLastTick()const {
-    return MulNX::MRead((int*)((uintptr_t)this->pDemoPlayer + 0x12C));
+    return tks::MRead((int*)((uintptr_t)this->pDemoPlayer + 0x12C));
 }
 double TimeController::GetTime() {
     double tick = static_cast<double>(this->GetDemoTick());
     auto csgv = this->CS2->CSGlobalVars;
     if (csgv) try {
-        float sub = MulNX::MRead(&csgv->interpolation_amount);
+        float sub = tks::MRead(&csgv->interpolation_amount);
         if (sub < 0.0f || sub > 1.0f) {
             sub = std::clamp(sub, 0.0f, 1.0f);
             this->LogWarning("已自动限制sub");
         }
         tick += static_cast<double>(sub);
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogError(e);
     }
     catch (const std::exception& e) {

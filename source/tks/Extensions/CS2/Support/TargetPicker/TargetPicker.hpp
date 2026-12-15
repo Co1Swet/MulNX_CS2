@@ -6,7 +6,7 @@ class TargetPicker final :public CSModule<TargetPicker> {
     std::atomic<Steam64UID> target = 0;
     std::atomic<std::chrono::steady_clock::time_point>lastUpdateTime;
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     void Main();
 public:
     bool UpdateTarget();

@@ -1,5 +1,5 @@
 #include "CS2HelperController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <tks/Extensions/CS2Remoting/DLLInjectHelper/DLLInjectHelper.hpp>
 
 bool CS2HelperController::Init() {
@@ -12,22 +12,22 @@ bool CS2HelperController::Init() {
 
     auto ffmpegListPath = this->dirFFmpeg / "list.yaml";
     if (!fs::exists(ffmpegListPath)) {
-        MulNX::ErrorTerminate(std::format("ffmpeg list.yaml not found: {}", ffmpegListPath.string()));
+        tks::ErrorTerminate(std::format("ffmpeg list.yaml not found: {}", ffmpegListPath.string()));
     }
     auto ffmpegList = YAML::LoadFilePath(ffmpegListPath);
     if (!ffmpegList["DLLs"]) {
-        MulNX::ErrorTerminate(std::format("ffmpeg list.yaml missing 'DLLs' key: {}", ffmpegListPath.string()));
+        tks::ErrorTerminate(std::format("ffmpeg list.yaml missing 'DLLs' key: {}", ffmpegListPath.string()));
     }
     for (const auto& dllNode : ffmpegList["DLLs"]) {
         if (!dllNode.IsScalar()) {
-            MulNX::ErrorTerminate(std::format("ffmpeg list.yaml contains non-scalar DLL entry: {}", ffmpegListPath.string()));
+            tks::ErrorTerminate(std::format("ffmpeg list.yaml contains non-scalar DLL entry: {}", ffmpegListPath.string()));
         }
         std::string dllName = dllNode.as<std::string>();
         this->ffmpegsDll.push_back(std::move(dllName));
     }
 
     this->UIRegisterCallback("CS2BootLoad", [](auto&&...) {
-        MulNX::UI::Checkbox("当reshade被安装时，加载reshade", ins->injectReshade);
+        tks::UI::Checkbox("当reshade被安装时，加载reshade", ins->injectReshade);
         });
 
     return true;
@@ -40,7 +40,7 @@ void CS2HelperController::DoInject(PROCESS_INFORMATION& pi,
         TerminateProcess(pi.hProcess, 0);  // 注入失败则终止进程
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
-        MulNX::ErrorTerminate(std::format("Dll Load Failed : {}", dllPath.string()));
+        tks::ErrorTerminate(std::format("Dll Load Failed : {}", dllPath.string()));
     }
 }
 
@@ -61,7 +61,7 @@ bool CS2HelperController::Remoting(PROCESS_INFORMATION& pi) {
     LoadLibraryW(this->CS2OBToolPath.wstring().c_str());
     this->DoInject(pi, this->CS2OBToolPath);
     // 远程初始化CS2OBTool.dll
-    if (!this->pInjectHelper->InitDLL(pi.hProcess, L"CS2OBTool.dll", "MulNX_CS2_Start")) {
+    if (!this->pInjectHelper->InitDLL(pi.hProcess, L"CS2OBTool.dll", "TakeSense_Start")) {
         TerminateProcess(pi.hProcess, 0);
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);

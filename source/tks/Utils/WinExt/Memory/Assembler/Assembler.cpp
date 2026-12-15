@@ -1,6 +1,6 @@
 #include "Assembler.hpp"
 
-using namespace MulNX::Memory;
+using namespace tks::Memory;
 
 Asm::Code Asm::Assembler::Release() {
     auto r = std::move(this->Asm);

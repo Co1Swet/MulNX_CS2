@@ -6,8 +6,8 @@
 int main(int, char**) {
     try {
         // 创建核心
-        [[maybe_unused]] auto coreOwner = MulNX::Core::Core::Create("CS2Injector");
-        auto& core = *MulNX::Core::Core::ins;
+        [[maybe_unused]] auto coreOwner = tks::Framework::Core::Create("CS2Injector");
+        auto& core = *tks::Framework::Core::ins;
         // 将模块句柄传递给核心，以便后续使用
         core.hMyOriginModule = GetModuleHandleW(NULL);
         // 注册所有模块
@@ -29,10 +29,10 @@ int main(int, char**) {
         return 0;
     }
     catch (const std::exception& e) {
-        MulNX::ErrorTerminate("在启动时发生异常！异常描述：" + std::string(e.what()));
+        tks::ErrorTerminate("在启动时发生异常！异常描述：" + std::string(e.what()));
     }
     catch (...) {
-        MulNX::ErrorTerminate("在启动时发生未知异常！");
+        tks::ErrorTerminate("在启动时发生未知异常！");
     }
     return 0;
 }

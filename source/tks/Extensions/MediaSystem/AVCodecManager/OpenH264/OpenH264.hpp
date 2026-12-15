@@ -2,7 +2,7 @@
 #include <tks/Extensions/MediaSystem/AVCodecManager/AVCodecManager.hpp>
 #include <tks/Utils/StringCombo.hpp>
 
-class OpenH264Encoder final : public MulNX::Module<OpenH264Encoder>, public VEncoderMixin<OpenH264Encoder> {
+class OpenH264Encoder final : public tks::Module<OpenH264Encoder>, public VEncoderMixin<OpenH264Encoder> {
     // 基础编码特性
     MulReflStr(profile, "");
     StringCombo profileCombo{ { "constrained_baseline", "main", "high" } };

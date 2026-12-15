@@ -2,8 +2,8 @@
 #include <Intro/Intros.hpp>
 
 class ViewModelController final :public CSModule<ViewModelController> {
-    std::unique_ptr<MulNX::Hook>hkGetViewModelInfo = nullptr;
-    std::unique_ptr<MulNX::Hook>hkGetIfHandLeftSide = nullptr;
+    std::unique_ptr<tks::Hook>hkGetViewModelInfo = nullptr;
+    std::unique_ptr<tks::Hook>hkGetIfHandLeftSide = nullptr;
 
     std::atomic<bool>enableX = false;
     std::atomic<float>offsetX = 0.0f;
@@ -19,7 +19,7 @@ class ViewModelController final :public CSModule<ViewModelController> {
     std::atomic<bool>isLeftHandSide = false;
 
     void Menu();
-    void MenuPlayer(MulNX::Message* umsg);
+    void MenuPlayer(tks::Message* umsg);
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg);
+    void ProcessMsg(tks::Message& msg);
 };

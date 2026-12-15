@@ -1,15 +1,15 @@
 #include "ChromaKeyOverlay.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
 bool ChromaKeyOverlay::Menu() {
-    MulNX::UI::Checkbox("绿幕（不稳定）", this->enabled);
-    MulNX::UI::SliderFloat("绿幕合并阈值", this->m_GreenThreshold, 0, 1);
+    tks::UI::Checkbox("绿幕（不稳定）", this->enabled);
+    tks::UI::SliderFloat("绿幕合并阈值", this->m_GreenThreshold, 0, 1);
     return true;
 }
 
 bool ChromaKeyOverlay::Init() {
-    this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
-    this->pShaderCompiler = this->FindModule<MulNX::ShaderCompiler>();
+    this->pGraphicsManager = this->FindModule<tks::GraphicsManager>();
+    this->pShaderCompiler = this->FindModule<tks::ShaderCompiler>();
     this->UIRegisterCallback("UI.Sky", [](auto&&...) {return ins->Menu();});
 
     this->SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [](auto&&...) {
@@ -22,7 +22,7 @@ bool ChromaKeyOverlay::Init() {
         ins->CreateGreenScreenAssets();
         });
 
-    this->SubscribeSync("Hook/ClearDepthStencilView", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/ClearDepthStencilView", [](tks::Message& msg) {
         auto&& [pCtx, pDSV, clearFlags] = msg
             .Access<ID3D11DeviceContext*, ID3D11DepthStencilView*, UINT>();
         ins->OnClearDepthStencilView(pCtx, pDSV, clearFlags);

@@ -64,4 +64,4 @@ protected:
 };
 
 template<typename T>
-class CSModule :public MulNX::Module<T>, public CSModuleMixin<T> {};
+class CSModule :public tks::Module<T>, public CSModuleMixin<T> {};

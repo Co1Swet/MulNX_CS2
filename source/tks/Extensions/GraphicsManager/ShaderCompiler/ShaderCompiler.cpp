@@ -52,16 +52,16 @@ static ID3DBlob* CompileShader(const char* src, const char* target, const char* 
     return blob;
 }
 
-bool MulNX::ShaderCompiler::Init() {
+bool tks::ShaderCompiler::Init() {
     this->LogInfo(I18n("graph.shader.compiling"));
     this->vsBlob = CompileShader(g_GreenVS, "vs_4_0", "main");
     this->psBlob = CompileShader(g_GreenPS, "ps_4_0", "main");
-    if (!vsBlob || !psBlob) MulNX::ErrorTerminate(I18n("graph.shader.compile_fail"));
+    if (!vsBlob || !psBlob) tks::ErrorTerminate(I18n("graph.shader.compile_fail"));
     this->LogSucc(I18n("graph.shader.compiled"));
     return true;
 }
 
-void MulNX::ShaderCompiler::Release() {
+void tks::ShaderCompiler::Release() {
     this->vsBlob->Release();
     this->psBlob->Release();
 }

@@ -1,11 +1,11 @@
 #include "ReShowSpeaker.hpp"
 
 bool ReShowSpeaker::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::ifShowSpeaker).Data();
-        ins->hkPos_ifShowSpeaker = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkPos_ifShowSpeaker = tks::Hook::Create(target, [](tks::Hook* hk, RegContext* ctx) {
             ctx->rax = 0;
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_ifShowSpeaker, "Pos_ifShowSpeaker");
 
@@ -37,7 +37,7 @@ bool ReShowSpeaker::Init() {
     return true;
 }
 
-void ReShowSpeaker::ProcessMsg(MulNX::Message& msg) {
+void ReShowSpeaker::ProcessMsg(tks::Message& msg) {
     switch (msg.type){
     case "ClearAllSpeakStatus"_hash: {
         auto voiceStatus = this->pFuncGetVoiceStatus();

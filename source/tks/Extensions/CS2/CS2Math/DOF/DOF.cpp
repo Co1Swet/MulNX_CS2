@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-void MulNX::Math::CalculateDOFParameters(float FocusDistance, float CrispRadius, float BlurDistance, DOFParam& DOFParam) {
+void tks::Math::CalculateDOFParameters(float FocusDistance, float CrispRadius, float BlurDistance, DOFParam& DOFParam) {
     //确保输入参数有效
     CrispRadius = std::max(0.0f, CrispRadius);
     BlurDistance = std::max(0.0f, BlurDistance);

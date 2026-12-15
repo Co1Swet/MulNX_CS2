@@ -1,10 +1,10 @@
 #include "TimeLiner.hpp"
 #include "TimeMixin.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
 void TimeLiner::Menu() {
     this->Update();
-    MulNX::UI::RAIIWindow w("时间轴（使用shift+F1切换）", this->showWindow);
+    tks::UI::RAIIWindow w("时间轴（使用shift+F1切换）", this->showWindow);
     if (!w || !w.ShouldDraw())return;
 
     if (!this->pActiveTimeAdapter) {
@@ -82,7 +82,7 @@ bool TimeLiner::Init() {
     return true;
 }
 
-void TimeLiner::ProcessMsg(MulNX::Message& msg) {
+void TimeLiner::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "TimeLine/Show/Toggle"_hash: {
         this->showWindow = !this->showWindow.load();
@@ -96,7 +96,7 @@ void TimeLiner::UpdateTime() {
     if (this->pActiveTimeAdapter == this->pTimeAdapter1)pAdapterNext = this->pTimeAdapter2;
     else pAdapterNext = this->pTimeAdapter1;
 
-    MulNX::KeyCheckPack kcp{ true,false,false,true,'C',1 };
+    tks::KeyCheckPack kcp{ true,false,false,true,'C',1 };
     if (this->pInputSystem->CheckWithPack(kcp)) {
         auto now = this->pActiveTimeAdapter.load()->GetTime();
         this->pActiveTimeAdapter.load()->OnSetOff();

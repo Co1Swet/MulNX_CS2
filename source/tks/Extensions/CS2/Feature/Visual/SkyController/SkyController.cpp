@@ -10,7 +10,7 @@ void SkyController::Menu() {
     ImVec4 colorVec4 = ImGui::ColorConvertU32ToFloat4(currentColorU32);
     if (ImGui::ColorEdit4("天空染色", (float*)&colorVec4)) {
         uint32_t newColorU32 = ImGui::ColorConvertFloat4ToU32(colorVec4);
-        MulNX::Message msg("Sky/Color/Set"_hash);
+        tks::Message msg("Sky/Color/Set"_hash);
         auto&& [colorRef] = msg.Access<uint32_t>();
         colorRef = newColorU32;
         this->PublishAsync(std::move(msg));
@@ -25,7 +25,7 @@ void SkyController::Menu() {
     float brightness = oBright ? oBright.value() : 1.0f;
     if (!oBright)ImGui::Text("当前未设置亮度倍率");
     if (ImGui::SliderFloat("亮度倍率", &brightness, 0.01f, 100.0f)) {
-        MulNX::Message msg("Sky/Brightness/Set"_hash);
+        tks::Message msg("Sky/Brightness/Set"_hash);
         auto&& [brightnessRef] = msg.Access<float>();
         brightnessRef = brightness;
         this->PublishAsync(std::move(msg));
@@ -42,7 +42,7 @@ void SkyController::Menu() {
             ImGui::PushID(static_cast<int>(i));
             ImGui::Selectable(name.c_str());
             if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(0)) {
-                auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Sky/materials/Set"_hash);
+                auto [msg, rp] = tks::Message::Create<tks::NetExt>("Sky/materials/Set"_hash);
                 rp->str1 = name;
                 this->PublishAsync(std::move(msg));
             }
@@ -65,13 +65,13 @@ bool SkyController::Init() {
     this->pResourceSystem = this->FindModule<ResourceSystem>();
     this->pMaterialSystem = this->FindModule<MaterialSystem>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto posCallForce = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sky::Pos_C_EnvSky_VF10_Call_ForceUpdateSkybox).Data();
         auto leaAddr = posCallForce + 2;
         int32_t disp = *reinterpret_cast<int32_t*>(leaAddr + 3);
         auto targetAddr = leaAddr + 7 + disp;
 
-        ins->hkForceUpdateSkybox = MulNX::Hook::Create(targetAddr, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkForceUpdateSkybox = tks::Hook::Create(targetAddr, [](tks::Hook* hk, RegContext* ctx) {
             auto pEnvSky = (CS2::C_EnvSky*)ctx->rcx;
             return ins->HandleForceUpdateSkybox(pEnvSky);
             }) | value_or_throw;
@@ -84,7 +84,7 @@ bool SkyController::Init() {
         if (config["skyNames"]) {
             for (const auto& node : config["skyNames"]) {
                 std::string name = node.as<std::string>();
-                auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Sky/materials/ReportNew"_hash);
+                auto [msg, rp] = tks::Message::Create<tks::NetExt>("Sky/materials/ReportNew"_hash);
                 rp->str1 = name;
                 this->PublishAsync(std::move(msg));
             }
@@ -118,7 +118,7 @@ bool SkyController::Init() {
     return true;
 }
 
-void SkyController::ProcessMsg(MulNX::Message& msg) {
+void SkyController::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Sky/Color/Set"_hash: {
         auto&& [color] = msg.Access<uint32_t>();
@@ -156,8 +156,8 @@ void SkyController::ProcessMsg(MulNX::Message& msg) {
     }
 }
 
-void SkyController::OnMsgSetMaterial(MulNX::Message& msg) {
-    auto p = msg.asp.get<MulNX::NetExt>();
+void SkyController::OnMsgSetMaterial(tks::Message& msg) {
+    auto p = msg.asp.get<tks::NetExt>();
     if (!p) {
         this->LogError("尝试设置天空，而未携带NetExt");
         return;
@@ -171,8 +171,8 @@ void SkyController::OnMsgSetMaterial(MulNX::Message& msg) {
     this->AsyncCommand("MulNX/Sky/UpdateOnMainThread");
 }
 
-void SkyController::OnMsgReportNew(MulNX::Message& msg) {
-    auto name = msg.asp.get<MulNX::NetExt>()->str1;
+void SkyController::OnMsgReportNew(tks::Message& msg) {
+    auto name = msg.asp.get<tks::NetExt>()->str1;
     if (name.ends_with(".vmat_c")) {
         // .vmat_c -> .vmat
         name.erase(name.size() - 2);
@@ -229,7 +229,7 @@ void SkyController::HandleOnCmd() {
     this->needReUpdateSky.store(false, std::memory_order_release);
 }
 
-MulNX::Hook::Then SkyController::HandleForceUpdateSkybox(CS2::C_EnvSky* pEnvSky) {
+tks::Hook::Then SkyController::HandleForceUpdateSkybox(CS2::C_EnvSky* pEnvSky) {
     if (auto oColor = this->skyColor.load()) {
         *pEnvSky->m_vTintColor() = oColor.value();
     }
@@ -248,30 +248,30 @@ MulNX::Hook::Then SkyController::HandleForceUpdateSkybox(CS2::C_EnvSky* pEnvSky)
         auto it = std::ranges::find(this->skyNames, nowName);
         if (it != this->skyNames.end())return;
         lock.unlock();
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Sky/materials/ReportNew"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("Sky/materials/ReportNew"_hash);
         rp->str1 = nowName;
         this->PublishAsync(std::move(msg));
         }();
 
     // 查找新材质
     auto p = this->wantedSkyName.load();
-    if (!p)return MulNX::Hook::Then::Continue;
+    if (!p)return tks::Hook::Then::Continue;
 
     CS2::CMaterial2** newMat = nullptr;
     auto newName = *p;
     this->pMaterialSystem->FindMaterial(&newMat, newName.c_str());
 
     // 对比
-    if (!newMat)return MulNX::Hook::Then::Continue;
+    if (!newMat)return tks::Hook::Then::Continue;
     if (*nowMat == *newMat)
-        return MulNX::Hook::Then::Continue;
+        return tks::Hook::Then::Continue;
     const char* name = (*newMat)->GetName();
-    if (!name)return MulNX::Hook::Then::Continue;
+    if (!name)return tks::Hook::Then::Continue;
     if (std::string(name) == "materials/error.vmat") {
-        if(this->needReUpdateSky.load(std::memory_order_acquire))return MulNX::Hook::Then::Continue;
+        if(this->needReUpdateSky.load(std::memory_order_acquire))return tks::Hook::Then::Continue;
         this->needReUpdateSky.store(true, std::memory_order_release);
         this->AsyncCommand("MulNX/Sky/UpdateOnMainThread");
-        return MulNX::Hook::Then::Continue;
+        return tks::Hook::Then::Continue;
     }
 
     // 手动增加引用计数
@@ -282,5 +282,5 @@ MulNX::Hook::Then SkyController::HandleForceUpdateSkybox(CS2::C_EnvSky* pEnvSky)
 
     this->LogInfo(std::format("天空替换至：{}", newName));
 
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }

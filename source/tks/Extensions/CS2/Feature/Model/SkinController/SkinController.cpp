@@ -2,7 +2,7 @@
 #include <tks/ThirdParty/hlae/binutils.h>
 
 void SkinController::Window() {
-    auto w = MulNX::UI::RAIIWindow("模型修改");
+    auto w = tks::UI::RAIIWindow("模型修改");
     this->pSkinConfigger->Menu();
 }
 
@@ -17,55 +17,55 @@ bool SkinController::Init() {
         auto t = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Econ::CEconItemView::GetPaintKit).Data();
         void** vtable = (void**)Afx::BinUtils::FindClassVtable(ins->CS2->client.hModule,
             ".?AVC_EconItemView@@", 0, 0);
-        if (!vtable)MulNX::ErrorTerminate(".?AVC_EconItemView@@ 查找失败");
-        if ((uint8_t*)(vtable[3]) != t)MulNX::ErrorTerminate("GetPaintKit 查找异常");
+        if (!vtable)tks::ErrorTerminate(".?AVC_EconItemView@@ 查找失败");
+        if ((uint8_t*)(vtable[3]) != t)tks::ErrorTerminate("GetPaintKit 查找异常");
 
         ins->pGetPaintKit = (CEconItemView_GetPaintKit_t)t;
-        ins->hkGetPaintKit = MulNX::Hook::Create(t, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkGetPaintKit = tks::Hook::Create(t, [](tks::Hook* hk, RegContext* ctx) {
             auto pRaw = (CEconItemView_GetPaintKit_t)hk->pMaybeRawFunc;
             auto pEconItemView = (CS2::C_EconItemView*)ctx->rcx;
             ctx->rax = pRaw(pEconItemView);
             try {
                 auto o = ins->OnGetPaintKit(pEconItemView);
-                if (!o)return MulNX::Hook::Then::Return;
+                if (!o)return tks::Hook::Then::Return;
                 ctx->rax = *o;
             }
-            catch (const MulNX::Exception& e) {
+            catch (const tks::Exception& e) {
                 ins->LogError(e);
             }
-            return MulNX::Hook::Then::Return;
+            return tks::Hook::Then::Return;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkGetPaintKit, "GetPaintKit");
 
-        ins->hkGetSeed = MulNX::Hook::Create((uint8_t*)(vtable[4]), [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkGetSeed = tks::Hook::Create((uint8_t*)(vtable[4]), [](tks::Hook* hk, RegContext* ctx) {
             auto pRaw = (CEconItemView_GetSeed_t)hk->pMaybeRawFunc;
             auto pEconItemView = (CS2::C_EconItemView*)ctx->rcx;
             ctx->rax = pRaw(pEconItemView);
             try {
                 auto o = ins->OnGetSeed(pEconItemView);
-                if (!o)return MulNX::Hook::Then::Return;
+                if (!o)return tks::Hook::Then::Return;
                 ctx->rax = *o;
             }
-            catch (const MulNX::Exception& e) {
+            catch (const tks::Exception& e) {
                 ins->LogError(e);
             }
-            return MulNX::Hook::Then::Return;
+            return tks::Hook::Then::Return;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkGetSeed, "GetSeed");
 
-        ins->hkGetWear = MulNX::Hook::Create((uint8_t*)(vtable[5]), [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkGetWear = tks::Hook::Create((uint8_t*)(vtable[5]), [](tks::Hook* hk, RegContext* ctx) {
             auto pRaw = (CEconItemView_GetWear_t)hk->pMaybeRawFunc;
             auto pEconItemView = (CS2::C_EconItemView*)ctx->rcx;
             ctx->xmm0.m128_f32[0] = pRaw(pEconItemView, ctx->xmm1.m128_f32[0]);
             try {
                 auto o = ins->OnGetWear(pEconItemView);
-                if (!o)return MulNX::Hook::Then::Return;
+                if (!o)return tks::Hook::Then::Return;
                 ctx->xmm0.m128_f32[0] = *o;
             }
-            catch (const MulNX::Exception& e) {
+            catch (const tks::Exception& e) {
                 ins->LogError(e);
             }
-            return MulNX::Hook::Then::Return;
+            return tks::Hook::Then::Return;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkGetWear, "GetWear");
         });
@@ -78,11 +78,11 @@ bool SkinController::Init() {
 }
 std::optional<Steam64UID> SkinController::GetBuyerSteamID(CS2::C_EconItemView* pEconItemView) {
     try {
-        auto id = MulNX::MRead(pEconItemView->m_iAccountID());
+        auto id = tks::MRead(pEconItemView->m_iAccountID());
         uint64_t originalOwnerXuid = 0x0110000100000000ULL + id;
         return originalOwnerXuid;
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogError(e);
     }
     return std::nullopt;
@@ -90,13 +90,13 @@ std::optional<Steam64UID> SkinController::GetBuyerSteamID(CS2::C_EconItemView* p
 CS2::C_CSWeaponBase* SkinController::GetWeapon(CS2::C_EconItemView* pEconItemView) {
     try {
         auto pAttributeList = pEconItemView->m_AttributeList();
-        auto pManager = MulNX::MRead(pAttributeList->m_pManager());
+        auto pManager = tks::MRead(pAttributeList->m_pManager());
         if (!pManager)return nullptr;
-        auto hOuter = MulNX::MRead(pManager->m_hOuter());
+        auto hOuter = tks::MRead(pManager->m_hOuter());
         auto pWeapon = this->CS2Entitys->GetBaseEntityFromHandle(hOuter)->As<CS2::C_CSWeaponBase>();
         return pWeapon;
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogError(e);
     }
     return nullptr;

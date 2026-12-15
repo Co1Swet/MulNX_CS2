@@ -2,7 +2,7 @@
 
 bool ResponseSystemMgr::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/server.dll", [](auto&&...) {
-        auto server = MulNX::Memory::DllModule(L"server.dll");
+        auto server = tks::Memory::DllModule(L"server.dll");
         CS2::CResponseCriteriaSet::pCtor = (CS2::CResponseCriteriaSet::Ctor_t)server.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CResponseCriteriaSet::Ctor).Data();
         CS2::CResponseCriteriaSet::pDtor = (CS2::CResponseCriteriaSet::Dtor_t)server.GetTextRegion()

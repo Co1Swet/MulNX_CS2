@@ -9,7 +9,7 @@ bool Win32Starter::Init() {
     // 关闭控制台
     FreeConsole();
 
-    this->pUISystem = this->FindModule<MulNX::UISystem>();
+    this->pUISystem = this->FindModule<tks::UISystem>();
 
     // Make process DPI aware and obtain main monitor scale
     ImGui_ImplWin32_EnableDpiAwareness();
@@ -170,9 +170,9 @@ LRESULT WINAPI Win32Starter::EntryWndProc(HWND hWnd, UINT msg, WPARAM wParam, LP
 LRESULT WINAPI Win32Starter::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     this->pUISystem->winMsgs.enqueue({ hWnd,msg,wParam,lParam });
 
-    if (this->pUISystem->WantCaptureMouse.load(std::memory_order_acquire) && MulNX::Win32::IsMouseMessage(msg))
+    if (this->pUISystem->WantCaptureMouse.load(std::memory_order_acquire) && tks::Win32::IsMouseMessage(msg))
         return 0;
-    if (MulNX::Win32::IsKeyboardMessage(msg)) {
+    if (tks::Win32::IsKeyboardMessage(msg)) {
         if (this->pUISystem->WantTextInput.load(std::memory_order_acquire) || this->pInputSystem->IsKeyPressed(VK_MENU))
             return 0; // 当alt按下时进行拦截，此时属于 MulNX 按键通道判定快捷键的时刻
     }

@@ -1,7 +1,7 @@
 #pragma once
 #include <CS2Math/dxmext.hpp>
 
-namespace MulNX {
+namespace tks {
     namespace Math {
         void CSEulerToQuat(const DirectX::XMFLOAT3& Euler, DirectX::XMFLOAT4& QuaT);
         DirectX::XMVECTOR CSEulerToQuatVec(const DirectX::XMFLOAT3& Euler);

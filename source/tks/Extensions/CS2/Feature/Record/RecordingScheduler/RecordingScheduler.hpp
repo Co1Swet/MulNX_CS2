@@ -18,16 +18,16 @@ class RecordingScheduler final :public CSModule<RecordingScheduler>, public Medi
     mutable std::atomic<bool> busy{ false };
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 
-    MulNX::CoTask Main();
+    tks::CoTask Main();
 
-    MulNX::CoTask BasePrepare(const RecordUnit& unit, bool& ok)const;
-    MulNX::CoTask BaseBegin(const RecordUnit& unit, bool& ok)const;
+    tks::CoTask BasePrepare(const RecordUnit& unit, bool& ok)const;
+    tks::CoTask BaseBegin(const RecordUnit& unit, bool& ok)const;
     bool BaseKeepRecordCheck(const RecordUnit& unit, bool& recordSucc)const;
 
-    MulNX::CoTask CoSetOBTarget(bool& ok, Steam64UID target)const;
-    MulNX::CoTask RecordPOVUnit(const RecordUnit& unit, bool& recordSucc)const;
+    tks::CoTask CoSetOBTarget(bool& ok, Steam64UID target)const;
+    tks::CoTask RecordPOVUnit(const RecordUnit& unit, bool& recordSucc)const;
     bool OnRecordingPlayer(const RecordUnit& unit, bool& recordSucc,
         std::optional<int>& observingMismatchSinceTick)const;
 public:

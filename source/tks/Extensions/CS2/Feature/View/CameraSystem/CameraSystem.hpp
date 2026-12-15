@@ -8,7 +8,7 @@ public:
     // 单位为秒的时间，当采用CS2时间时，它对应高精度DemoTime（不是GameTime）
     double time;
     // 当前帧数据
-    MulNX::Math::View view;
+    tks::Math::View view;
 };
 
 class CamDrawer;
@@ -20,8 +20,8 @@ class CameraSystem final :public CSModule<CameraSystem>, public CSViewControlMix
     class CamPackManager* pCamPackManager = nullptr;
     class CamPlayScheduler* pCamPlayScheduler = nullptr;
     
-    void ProcessMsg(MulNX::Message& msg)override;
-    void Window(MulNX::UICoordinator* uico);
+    void ProcessMsg(tks::Message& msg)override;
+    void Window(tks::UICoordinator* uico);
     bool Init()override;
     bool HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, bool& camLeavePlayer)override;    
 };

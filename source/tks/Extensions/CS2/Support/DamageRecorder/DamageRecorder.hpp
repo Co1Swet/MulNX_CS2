@@ -40,7 +40,7 @@ public:
 class DamageRecorder final : public CSModule<DamageRecorder> {
     DamageInfo info{};
     bool Init() override;
-    void HandleOnPlayerHurt(MulNX::Message& msg);
+    void HandleOnPlayerHurt(tks::Message& msg);
 public:
     std::vector<OneHitInfo> GetPlayerGiveDamageInfo(int round, Steam64UID player) const;
     std::vector<OneHitInfo> GetPlayerTakeDamageInfo(int round, Steam64UID player) const;

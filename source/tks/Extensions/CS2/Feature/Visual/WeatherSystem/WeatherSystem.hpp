@@ -1,7 +1,7 @@
 #pragma once
 #include <Intro/CSModuleBase.hpp>
 #include <Mirror/ParticleManager/ParticleManager.hpp>
-#include <tks/Core/Systems/VarReflSystem/VarReflMixin.hpp>
+#include <tks/Framework/Systems/VarReflSystem/VarReflMixin.hpp>
 
 class WeatherSystem final :public CSModule<WeatherSystem> {
     ParticleManager::HandleParticle hParticle{};
@@ -33,7 +33,7 @@ class WeatherSystem final :public CSModule<WeatherSystem> {
     MulReflFloat(visibilityGate, 1.0f);
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     void OnStage();
     void Menu();
 };

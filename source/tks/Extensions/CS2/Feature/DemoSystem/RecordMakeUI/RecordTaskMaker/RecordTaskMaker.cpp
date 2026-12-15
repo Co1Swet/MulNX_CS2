@@ -1,10 +1,10 @@
 #include "RecordTaskMaker.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/HookConsole/HookConsole.hpp>
 #include <Feature/DemoSystem/RecordTaskConfiger/RecordTaskConfiger.hpp>
 
-void RecordTaskMaker::Window(MulNX::UICoordinator* uico) {
-    auto w = MulNX::UI::RAIIWindow("录制任务创建");
+void RecordTaskMaker::Window(tks::UICoordinator* uico) {
+    auto w = tks::UI::RAIIWindow("录制任务创建");
     if (!w || !w.ShouldDraw())return;
     std::shared_lock lock(this->smutex);
 
@@ -30,7 +30,7 @@ void RecordTaskMaker::Window(MulNX::UICoordinator* uico) {
     ImGui::Checkbox("展示被击杀记录", &this->showBekillEvent);
 
     if (ImGui::Button(std::format("为当前玩家录制所有回合##{}", player.steamId).c_str())) {
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/FullRoundAll"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/Make/FullRoundAll"_hash);
         rp->str1 = pDemoInfo->kDir;
         rp->str2 = pDemoInfo->demoFileName;
         auto&& [rUid] = msg.Access<Steam64UID>();
@@ -39,7 +39,7 @@ void RecordTaskMaker::Window(MulNX::UICoordinator* uico) {
     }
     ImGui::SameLine();
     if (ImGui::Button(std::format("为当前玩家录制所有击杀##{}", player.steamId).c_str())) {
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/RoundKillAll"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/Make/RoundKillAll"_hash);
         rp->str1 = pDemoInfo->kDir;
         rp->str2 = pDemoInfo->demoFileName;
         auto&& [rUid] = msg.Access<Steam64UID>();
@@ -51,7 +51,7 @@ void RecordTaskMaker::Window(MulNX::UICoordinator* uico) {
         ImGui::SeparatorText(std::format("第 {} 回合", i).c_str());
 
         if (ImGui::Button(std::format("录制整回合（当前玩家）##round_{}", i).c_str())) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/FullRound"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/Make/FullRound"_hash);
             rp->str1 = pDemoInfo->kDir;
             rp->str2 = pDemoInfo->demoFileName;
             auto&& [rUid, rRound] = msg.Access<Steam64UID, size_t>();
@@ -61,7 +61,7 @@ void RecordTaskMaker::Window(MulNX::UICoordinator* uico) {
         }
         ImGui::SameLine();
         if (ImGui::Button(std::format("录制整回合（所有玩家）##round_{}", i).c_str())) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/FullRound/EveryOne"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/Make/FullRound/EveryOne"_hash);
             rp->str1 = pDemoInfo->kDir;
             rp->str2 = pDemoInfo->demoFileName;
             auto&& [rRound] = msg.Access<size_t>();
@@ -75,13 +75,13 @@ void RecordTaskMaker::Window(MulNX::UICoordinator* uico) {
     }
 }
 
-std::shared_ptr<const Demo::Info> RecordTaskMaker::DemoChooseMenu(MulNX::UICoordinator* uico) {
+std::shared_ptr<const Demo::Info> RecordTaskMaker::DemoChooseMenu(tks::UICoordinator* uico) {
     auto pPlaying = this->pDemSys->GetCurrentPlayingDemo();
     if (pPlaying) {
         ImGui::SameLine();
         const auto& cp = *pPlaying;
         if (ImGui::Button(std::format("切换到当前播放Demo:{}", cp).c_str())) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/SetOperating"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/SetOperating"_hash);
             rp->str1 = cp.first;
             rp->str2 = cp.second;
             this->PublishAsync(std::move(msg));
@@ -131,7 +131,7 @@ Steam64UID RecordTaskMaker::TeamPlayerMenu(const Demo::Info& demoInfo) {
 
     static Steam64UID ctrlTarget = 0;
     auto showPlayers = [&](bool wantA) {
-        auto t = MulNX::UI::RAIITable("PlayersTable", { "Player" ,"SteamID" ,"K/D/A" });
+        auto t = tks::UI::RAIITable("PlayersTable", { "Player" ,"SteamID" ,"K/D/A" });
         if (!t)return;
 
         for (const auto& [steamID, player] : demoInfo.players) {
@@ -165,9 +165,9 @@ void RecordTaskMaker::RoundPlayerMenu(const int& round, const Demo::Player& play
     const auto& killEvents = info.killEvents;
 
     // ---------- 渲染击杀事件表 ----------
-    auto t = MulNX::UI::RAIITable("KillEventsTable", { "操作","Tick","被击杀者","助攻者","所用武器" });
+    auto t = tks::UI::RAIITable("KillEventsTable", { "操作","Tick","被击杀者","助攻者","所用武器" });
     if (!t)return;
-    MulNX::UI::SmartButton btn{round};
+    tks::UI::SmartButton btn{round};
     for (size_t idx = 0; idx < killEvents.size(); ++idx) {
         const auto& ev = killEvents[idx];
         ImGui::TableNextRow();
@@ -175,7 +175,7 @@ void RecordTaskMaker::RoundPlayerMenu(const int& round, const Demo::Player& play
         // 列0：单事件录制按钮
         ImGui::TableSetColumnIndex(0);
         if (btn.Next("录制")) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/Kill"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/Make/Kill"_hash);
             rp->str1 = pOperating->first;
             rp->str2 = pOperating->second;
             auto&& [uid, rRound, rIdx] = msg.Access<Steam64UID, size_t, size_t>();
@@ -186,7 +186,7 @@ void RecordTaskMaker::RoundPlayerMenu(const int& round, const Demo::Player& play
         }
         ImGui::SameLine();
         if (btn.Next("受害者视角")) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/Death"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/Make/Death"_hash);
             rp->str1 = pOperating->first;
             rp->str2 = pOperating->second;
             auto&& [uid, rRound] = msg.Access<Steam64UID, size_t>();
@@ -209,7 +209,7 @@ void RecordTaskMaker::RoundPlayerMenu(const int& round, const Demo::Player& play
 
         ImGui::TableSetColumnIndex(0);
         if (btn.Next("录制被击杀")) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/Death"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/Make/Death"_hash);
             rp->str1 = pOperating->first;
             rp->str2 = pOperating->second;
             auto&& [uid, rRound] = msg.Access<Steam64UID, size_t>();

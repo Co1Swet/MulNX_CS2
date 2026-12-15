@@ -8,7 +8,7 @@ bool CampathManager::Init() {
 
     this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->UI();});
 
-    this->Path()->CreateKey("kCampaths", "Campaths", [](MulNX::PathManager* pathManager)->bool {
+    this->Path()->CreateKey("kCampaths", "Campaths", [](tks::PathManager* pathManager)->bool {
         auto oPath = pathManager->PathGetFromKey("kCampaths");
         if (!oPath) {
             ins->LogError("无法从 kCampaths 解析到路径");
@@ -74,10 +74,10 @@ bool CampathManager::Init() {
     return true;
 }
 
-void CampathManager::ProcessMsg(MulNX::Message& msg) {
+void CampathManager::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Campath/Create"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         if (!this->CampathCreate(name)) {
             this->LogError(std::format("运镜轨道创建失败：{}", name));
@@ -85,7 +85,7 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "Campath/Delete"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         if (!this->CampathDelete(name)) {
             this->LogError(std::format("运镜轨道删除失败：{}", name));
@@ -93,7 +93,7 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "Campath/OpenDebug"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
@@ -103,11 +103,11 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
     }
     case "Campath/Preview"_hash: {
         std::shared_lock lock(this->smutex);
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
         auto&& [previewOffset] = msg.Access<double>();
-        auto [play, rPlay] = MulNX::Message::Create<MulNX::NetExt>("CamPlay/Request"_hash);
+        auto [play, rPlay] = tks::Message::Create<tks::NetExt>("CamPlay/Request"_hash);
         auto&& [offsetTime, isActiveMode, preRoll] = play.Access<double, bool, bool>();
         rPlay->str1 = name;
         offsetTime = pCampath->GetStartTime() - this->pTimeline->GetTime();
@@ -119,11 +119,11 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
     }
     case "Campath/PreviewAt"_hash: {
         std::shared_lock lock(this->smutex);
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
         auto&& [targetTime] = msg.Access<double>();
-        auto [play, rPlay] = MulNX::Message::Create<MulNX::NetExt>("CamPlay/Request"_hash);
+        auto [play, rPlay] = tks::Message::Create<tks::NetExt>("CamPlay/Request"_hash);
         auto&& [offsetTime, isActiveMode, preRoll] = play.Access<double, bool, bool>();
         rPlay->str1 = name;
         offsetTime = pCampath->GetStartTime() - targetTime; // 让起点对齐到时间轴 targetTime
@@ -134,10 +134,10 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
     }
     case "Campath/Active"_hash: {
         std::shared_lock lock(this->smutex);
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
-        auto [play, rPlay] = MulNX::Message::Create<MulNX::NetExt>("CamPlay/Request"_hash);
+        auto [play, rPlay] = tks::Message::Create<tks::NetExt>("CamPlay/Request"_hash);
         auto&& [offsetTime, isActiveMode, preRoll] = play.Access<double, bool, bool>();
         rPlay->str1 = name;
         offsetTime = 0;
@@ -147,7 +147,7 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "Campath/DrawOne"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
@@ -155,7 +155,7 @@ void CampathManager::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "Campath/UnDrawOne"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
@@ -253,7 +253,7 @@ bool CampathManager::CampathLoad(const fs::path& pathCampath) {
         return true;
     }
     catch (const std::exception& e) {
-        MulNX::ErrorTerminate(std::format("运镜轨道加载异常：{}", e.what()));
+        tks::ErrorTerminate(std::format("运镜轨道加载异常：{}", e.what()));
     }
 }
 bool CampathManager::CampathDelete(const std::string& name) {

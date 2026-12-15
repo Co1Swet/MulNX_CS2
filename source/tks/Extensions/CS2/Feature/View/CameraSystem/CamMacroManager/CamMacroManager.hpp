@@ -8,7 +8,7 @@ class CamMacroManager final :public CamSysModule<CamMacroManager> {
 
     MulReflBool(shortcutEnable, true);
 
-    mutable std::atomic<MulNX::KeyCheckPack> bufKCPack{};
+    mutable std::atomic<tks::KeyCheckPack> bufKCPack{};
     mutable std::atomic<bool> bKCPWindow = false;
 
     void UI()const;
@@ -16,7 +16,7 @@ class CamMacroManager final :public CamSysModule<CamMacroManager> {
     void CamMacroDebugWindow(const CamMacro* pMacro)const;
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 
     CamMacro* FindCamMacro(const std::string& name);
 

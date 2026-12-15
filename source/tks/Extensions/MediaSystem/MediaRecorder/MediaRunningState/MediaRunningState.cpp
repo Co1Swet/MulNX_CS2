@@ -11,7 +11,7 @@ bool MediaRunningState::Init() {
 
     return true;
 }
-void MediaRunningState::ProcessMsg(MulNX::Message& msg) {
+void MediaRunningState::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Media/Record/Stop"_hash:
         this->MediaSystemGlobalWorkFlag = false;

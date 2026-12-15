@@ -3,7 +3,7 @@
 #include <Support/TimeController/TimeController.hpp>
 
 bool AutoCfgLoad::Init() {
-    this->SubscribeSync("Hook/Present/First", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/Present/First", [](tks::Message& msg) {
         auto dir = ins->PathGet("GameLaunch");
         ins->FireAsyncCfg(dir);
         });
@@ -37,7 +37,7 @@ void AutoCfgLoad::Main() {
     this->lastDemoTick = this->CS2Time->GetDemoTick();
 }
 
-void AutoCfgLoad::ProcessMsg(MulNX::Message& msg) {
+void AutoCfgLoad::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Demo/SetPlaying"_hash: {
         static bool first = true;

@@ -1,5 +1,5 @@
 #include "FreeCameraController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/HookConsole/HookConsole.hpp>
 #include <Intro/HookView/HookView.hpp>
 
@@ -15,7 +15,7 @@ void FreeCameraController::Menu() {
         ImGui::Text("当前位置: X=%.2f, Y=%.2f, Z=%.2f",
             this->Position.x, this->Position.y, this->Position.z);
 
-        MulNX::UI::SliderFloat("移动速度", this->moveSpeed, 10.0f, 1000.0f);
+        tks::UI::SliderFloat("移动速度", this->moveSpeed, 10.0f, 1000.0f);
     }
 }
 
@@ -27,7 +27,7 @@ bool FreeCameraController::Init() {
     return true;
 }
 
-void FreeCameraController::ProcessMsg(MulNX::Message& msg) {
+void FreeCameraController::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "FreeCamCtrl/Toggle"_hash: {
         bool currentEnable = this->EnableControl.load(std::memory_order_acquire);

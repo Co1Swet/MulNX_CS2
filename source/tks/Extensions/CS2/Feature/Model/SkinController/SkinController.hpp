@@ -11,9 +11,9 @@ public:
     using CEconItemView_GetSeed_t = uint32_t(*)(CS2::C_EconItemView* pEconItemView);
     using CEconItemView_GetWear_t = float(*)(CS2::C_EconItemView* pEconItemView, float defaultWear);
 private:
-    std::unique_ptr<MulNX::Hook> hkGetPaintKit = nullptr;
-    std::unique_ptr<MulNX::Hook> hkGetSeed = nullptr;
-    std::unique_ptr<MulNX::Hook> hkGetWear = nullptr;
+    std::unique_ptr<tks::Hook> hkGetPaintKit = nullptr;
+    std::unique_ptr<tks::Hook> hkGetSeed = nullptr;
+    std::unique_ptr<tks::Hook> hkGetWear = nullptr;
 
     std::optional<Steam64UID> GetBuyerSteamID(CS2::C_EconItemView* pEconItemView);
     CS2::C_CSWeaponBase* GetWeapon(CS2::C_EconItemView* pEconItemView);

@@ -1,8 +1,8 @@
 #include "DemoSystem.hpp"
 #include <Intro/HookConsole/HookConsole.hpp>
 
-void DemoSystem::Window(MulNX::UICoordinator* uico) {
-    auto w = MulNX::UI::RAIIWindow("Demo系统", this->showWindow);
+void DemoSystem::Window(tks::UICoordinator* uico) {
+    auto w = tks::UI::RAIIWindow("Demo系统", this->showWindow);
     if (!w) return;
     uico->CallbackCall("UI.Demos"_hash, nullptr);
     if (!w.ShouldDraw())return;
@@ -18,7 +18,7 @@ bool DemoSystem::Init() {
         ;
 
     this->UIRegisterCallback("UI.Advanced", [](auto&&...) {
-        MulNX::UI::Checkbox("Demo系统", ins->showWindow);
+        tks::UI::Checkbox("Demo系统", ins->showWindow);
         });
 
     this->SendUIRoot(this->GetName(), [](auto uico, auto&&...) {
@@ -40,10 +40,10 @@ bool DemoSystem::Init() {
     return true;
 }
 
-void DemoSystem::ProcessMsg(MulNX::Message& msg) {
+void DemoSystem::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Demo/Play"_hash: {
-        auto pExt = msg.asp.get<MulNX::NetExt>();
+        auto pExt = msg.asp.get<tks::NetExt>();
         auto& key = pExt->str1;
         auto& demoName = pExt->str2;
         auto o = this->Path()->PathGetFromKey(key);
@@ -53,12 +53,12 @@ void DemoSystem::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "Demo/SetPlaying"_hash: {
-        auto pExt = msg.asp.get<MulNX::NetExt>();
+        auto pExt = msg.asp.get<tks::NetExt>();
         const auto& key = pExt->str1;
         const auto& demoName = pExt->str2;
         this->currentPlayingDemo = std::make_shared<std::pair<std::string, std::string>>(key, demoName);
         // 发送分析请求
-        auto [ana, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Analyze"_hash);
+        auto [ana, rp] = tks::Message::Create<tks::NetExt>("Demo/Analyze"_hash);
         rp->str1 = key;
         rp->str2 = demoName;
         this->PublishAsync(std::move(ana));
@@ -69,7 +69,7 @@ void DemoSystem::ProcessMsg(MulNX::Message& msg) {
         break;
     }
     case "Demo/SetOperating"_hash: {
-        auto pExt = msg.asp.get<MulNX::NetExt>();
+        auto pExt = msg.asp.get<tks::NetExt>();
         const auto& key = pExt->str1;
         const auto& demoName = pExt->str2;
         this->currentOperatingDemo =
@@ -78,7 +78,7 @@ void DemoSystem::ProcessMsg(MulNX::Message& msg) {
     }
     }
 }
-void DemoSystem::OnInfoLoad(MulNX::Message& msg) {
+void DemoSystem::OnInfoLoad(tks::Message& msg) {
     std::unique_lock lock(this->smutex);
     auto pDemoInfo = msg.asp.get<Demo::Info>();
     if(!pDemoInfo){
@@ -87,7 +87,7 @@ void DemoSystem::OnInfoLoad(MulNX::Message& msg) {
     }
     auto demoInfo = std::move(*pDemoInfo);
 
-    auto [notify, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Info/Notify"_hash);
+    auto [notify, rp] = tks::Message::Create<tks::NetExt>("Demo/Info/Notify"_hash);
     auto kDir = demoInfo.kDir;
     auto demoName = demoInfo.demoFileName;
     try {

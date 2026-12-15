@@ -1,7 +1,7 @@
 #include "DemEasyView.hpp"
 
 void DemEasyView::Window() {
-    auto w = MulNX::UI::RAIIWindow("快速生成");
+    auto w = tks::UI::RAIIWindow("快速生成");
     if (!w.ShouldDraw())return;
     std::shared_lock lock(this->smutex);
 
@@ -10,11 +10,11 @@ void DemEasyView::Window() {
     if (uid == 0) try {
         auto pCtrl = this->CS2->client.dwLocalPlayerController();
         if (!pCtrl)return;
-        auto steamid = MulNX::MRead(pCtrl->m_steamID());
-        auto name = MulNX::Memory::ReadString(pCtrl->m_iszPlayerName()).value_or({});
+        auto steamid = tks::MRead(pCtrl->m_steamID());
+        auto name = tks::Memory::ReadString(pCtrl->m_iszPlayerName()).value_or({});
         if (!name.empty()) {
             this->localUid.store(steamid, std::memory_order_release);
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/SetLocalSteam"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/SetLocalSteam"_hash);
             rp->str1 = name;
             auto&& [rUid] = msg.Access<Steam64UID>();
             rUid = steamid;
@@ -22,7 +22,7 @@ void DemEasyView::Window() {
         }
         return;
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogWarning(e);
         return;
     }
@@ -58,7 +58,7 @@ void DemEasyView::Window() {
         if (count < 3)continue;
         ImGui::SeparatorText(std::format("第 {} 回合", idx).c_str());
         if (ImGui::Button(std::format("{}杀  一键生成##{}", count, idx).c_str())) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Make/RoundKill"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/Make/RoundKill"_hash);
             rp->str1 = pDemo->kDir;
             rp->str2 = pDemo->demoFileName;
             auto&& [rUid, rRound] = msg.Access<Steam64UID, size_t>();
@@ -87,13 +87,13 @@ bool DemEasyView::Init() {
     return true;
 }
 
-void DemEasyView::ProcessMsg(MulNX::Message& msg) {
+void DemEasyView::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Demo/SetLocalSteam"_hash: {
         auto&& [uid] = msg.Access<Steam64UID>();
         this->localUid = uid;
         std::unique_lock lock(this->smutex);
-        this->localName = msg.asp.get<MulNX::NetExt>()->str1;
+        this->localName = msg.asp.get<tks::NetExt>()->str1;
         break;
     }
     }

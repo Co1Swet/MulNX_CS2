@@ -7,9 +7,9 @@
 #include "PlayProtect/PlayProtect.hpp"
 #include "RecordingScheduler/RecordingScheduler.hpp"
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2RecordModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2RecordModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<HookRecordCmd>
         | CreateModule<RecordFileRedirect>

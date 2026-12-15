@@ -1,9 +1,9 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 #include <d3d11.h>
 
-namespace MulNX {
-    class ShaderCompiler final :public MulNX::Module<ShaderCompiler> {
+namespace tks {
+    class ShaderCompiler final :public tks::Module<ShaderCompiler> {
     public:
         ID3DBlob* vsBlob = nullptr;
         ID3DBlob* psBlob = nullptr;

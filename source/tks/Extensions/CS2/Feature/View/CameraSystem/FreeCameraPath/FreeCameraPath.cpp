@@ -21,7 +21,7 @@ FreeCameraPath::CalResult FreeCameraPath::CalculateFrame(CameraSystemIO* IO)cons
 
     // 查找当前时间所在的关键帧区间（使用绝对时间来搜索以匹配以绝对时间存储的关键帧）
     auto it = std::lower_bound(this->keyframes.begin(), this->keyframes.end(), IO->time,
-        [](const MulNX::Math::CameraKeyframe& k, double t) {
+        [](const tks::Math::CameraKeyframe& k, double t) {
             return k.time < t;
         });
 
@@ -85,7 +85,7 @@ FreeCameraPath::CalResult FreeCameraPath::CalculateFrame(CameraSystemIO* IO)cons
     auto RotationQuat = DirectX::XMQuaternionNormalize(rotation);
     DirectX::XMFLOAT4 quat;
     DirectX::XMStoreFloat4(&quat, RotationQuat);
-    MulNX::Math::CSQuatToEuler(quat, IO->view.rotation);
+    tks::Math::CSQuatToEuler(quat, IO->view.rotation);
 
     return FreeCameraPath::CalResult::In;
 }
@@ -116,8 +116,8 @@ bool FreeCameraPath::Draw(CamDrawer* CamDrawer, const float* Matrix, const float
             // 将3D位置转换为屏幕坐标
             DirectX::XMFLOAT2 prevScreenPos, currentScreenPos;
 
-            MulNX::Math::WorldToScreen(prevPosition, prevScreenPos, Matrix, WinWidth, WinHeight);
-            MulNX::Math::WorldToScreen(keyframe.GetPosition(), currentScreenPos, Matrix, WinWidth, WinHeight);
+            tks::Math::WorldToScreen(prevPosition, prevScreenPos, Matrix, WinWidth, WinHeight);
+            tks::Math::WorldToScreen(keyframe.GetPosition(), currentScreenPos, Matrix, WinWidth, WinHeight);
 
             // 绘制连线
             drawList->AddLine(
@@ -134,10 +134,10 @@ bool FreeCameraPath::Draw(CamDrawer* CamDrawer, const float* Matrix, const float
     return true;
 }
 
-void FreeCameraPath::AddKeyframe(const MulNX::Math::CameraKeyframe& keyframe) {
+void FreeCameraPath::AddKeyframe(const tks::Math::CameraKeyframe& keyframe) {
     //按照时间排序插入
     auto it = std::lower_bound(this->keyframes.begin(), this->keyframes.end(), keyframe,
-        [&](const MulNX::Math::CameraKeyframe& a, const MulNX::Math::CameraKeyframe& b) {//引用捕获加速
+        [&](const tks::Math::CameraKeyframe& a, const tks::Math::CameraKeyframe& b) {//引用捕获加速
             return a.time < b.time;
         });
     this->keyframes.insert(it, keyframe); // 拷贝插入
@@ -184,7 +184,7 @@ void FreeCameraPath::TimeNormalize() {
     return;
 }
 
-const MulNX::Math::CameraKeyframe& FreeCameraPath::GetKeyFrame(const size_t& index)const {
+const tks::Math::CameraKeyframe& FreeCameraPath::GetKeyFrame(const size_t& index)const {
     return this->keyframes[index];
 }
 void FreeCameraPath::Clear() {
@@ -268,7 +268,7 @@ std::expected<std::string, std::string> FreeCameraPath::Load(YAML::Node& root) {
 
         for (const auto& keyframeNode : root["keyframes"]) {
             if (!keyframeNode.IsMap())continue;
-            MulNX::Math::CameraKeyframe keyframe;
+            tks::Math::CameraKeyframe keyframe;
             // 读取时间
             keyframe.time = keyframeNode["T"].as<float>();
             // 读取位置和FOV
@@ -284,10 +284,10 @@ std::expected<std::string, std::string> FreeCameraPath::Load(YAML::Node& root) {
             euler.y = keyframeNode["R"][1].as<float>(); // Yaw
             euler.z = keyframeNode["R"][2].as<float>(); // Roll
             DirectX::XMFLOAT4 quat;
-            MulNX::Math::CSEulerToQuat(euler, quat);
+            tks::Math::CSEulerToQuat(euler, quat);
             keyframe.RotationQuat = DirectX::XMLoadFloat4(&quat);
             // 读取景深
-            MulNX::Math::DOFParam dof;
+            tks::Math::DOFParam dof;
             try {
                 dof.NearBlurry = keyframeNode["D"][0].as<float>();
                 dof.NearCrisp = keyframeNode["D"][1].as<float>();

@@ -13,14 +13,14 @@ void AdvancedRecord::Menu() {
         this->outputFile.store(std::make_shared<std::string>(name), std::memory_order_release);
     }
 
-    MulNX::UI::Checkbox("自动补充后缀时间戳", this->useTimeStamp);
-    MulNX::UI::Checkbox("高级录制模式", this->pMediaState->nextStartUseAdvancedMode);
+    tks::UI::Checkbox("自动补充后缀时间戳", this->useTimeStamp);
+    tks::UI::Checkbox("高级录制模式", this->pMediaState->nextStartUseAdvancedMode);
 
     if (ImGui::Button("开始录制")) {
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Media/Record/Start"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("Media/Record/Start"_hash);
         const auto name = this->outputFile.load(std::memory_order_acquire);
         auto fileName = this->useTimeStamp.load(std::memory_order_acquire) ?
-            std::format("{}_{}", *name, MulNX::Time::GetTimestamp()) : *name;
+            std::format("{}_{}", *name, tks::Time::GetTimestamp()) : *name;
         rp->str1 = (this->dirVideos /
             (fileName + *this->pMediaState->fileSuffix.load(std::memory_order_acquire))).string();
         this->PublishAsync(std::move(msg));
@@ -34,16 +34,16 @@ void AdvancedRecord::Menu() {
 bool AdvancedRecord::Init() {
     this->dirVideos = this->Path()->PathGetForShared("Videos");
 
-    this->SubscribeSync("MediaSync/BeforeCopyBackbuffer", [](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/BeforeCopyBackbuffer", [](tks::Message& msg) {
         ins->HandleBeforeCopyBackbuffer(msg);
         });
 
-    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
-        auto&& [info] = msg.Access<MulNX::AVStartInfo>();
+    this->SubscribeSync("MediaSync/SetOn", [](tks::Message& msg) {
+        auto&& [info] = msg.Access<tks::AVStartInfo>();
         ins->SetRecordStart(info);
         });
 
-    this->SubscribeSync("Media/Record/Stop/FastNotify", [](MulNX::Message&) {
+    this->SubscribeSync("Media/Record/Stop/FastNotify", [](tks::Message&) {
         if (ins->startAsAdvanced.load(std::memory_order_acquire)) {
             ins->AsyncCommand("endmovie");
             ins->AsyncCommand("host_framerate 0");
@@ -57,7 +57,7 @@ bool AdvancedRecord::Init() {
 
     return true;
 }
-void AdvancedRecord::SetRecordStart(const MulNX::AVStartInfo& sInfo) {
+void AdvancedRecord::SetRecordStart(const tks::AVStartInfo& sInfo) {
     auto t = sInfo.startTime;
     this->recordStartTime = t;
     this->lastSlot = -1;
@@ -77,8 +77,8 @@ void AdvancedRecord::SetRecordStart(const MulNX::AVStartInfo& sInfo) {
     this->AsyncCommand(std::format("startmovie {} wav framerate {}", *sInfo.pFilenameWithoutStem, fps));
 }
 
-void AdvancedRecord::HandleBeforeCopyBackbuffer(MulNX::Message& msg) {
-    auto&& [info] = msg.Access<MulNX::VFrameExInfo>();
+void AdvancedRecord::HandleBeforeCopyBackbuffer(tks::Message& msg) {
+    auto&& [info] = msg.Access<tks::VFrameExInfo>();
     if (!this->pMediaState->MediaSystemGlobalWorkFlag) {
         info.needDrop = true;
         return;
@@ -91,7 +91,7 @@ void AdvancedRecord::HandleBeforeCopyBackbuffer(MulNX::Message& msg) {
     }
 }
 
-void AdvancedRecord::OnNormalRecord(MulNX::VFrameExInfo& info) {
+void AdvancedRecord::OnNormalRecord(tks::VFrameExInfo& info) {
     // 基于时间槽的帧率上限：捕获落在当前时间槽的首帧，并量化 PTS 为槽边界
     const auto intervalUs = this->minIntervalUs.load(std::memory_order_acquire);
     int64_t quantizedPtsUs = -1; // -1 表示不量化，使用实际 now
@@ -118,7 +118,7 @@ void AdvancedRecord::OnNormalRecord(MulNX::VFrameExInfo& info) {
     info.needDrop = false;
 }
 
-void AdvancedRecord::OnAdvanceRecord(MulNX::VFrameExInfo& info) {
+void AdvancedRecord::OnAdvanceRecord(tks::VFrameExInfo& info) {
     while (this->pMediaState->encodingOverload) {
         std::this_thread::sleep_for(std::chrono::microseconds(10));
     }

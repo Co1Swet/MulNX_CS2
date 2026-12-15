@@ -1,9 +1,9 @@
 #include "../Assembler.hpp"
 
-using namespace MulNX::Memory;
+using namespace tks::Memory;
 
 Asm::Assembler& Asm::Assembler::SaveReg(bool saveXmm) {
-    using enum MulNX::Memory::Asm::Reg;
+    using enum tks::Memory::Asm::Reg;
     (*this)
         .mov(Mem(RSP, offsetof(RegContext, rax)), RAX)
         .mov(Mem(RSP, offsetof(RegContext, rcx)), RCX)
@@ -35,7 +35,7 @@ Asm::Assembler& Asm::Assembler::SaveReg(bool saveXmm) {
 }
 
 Asm::Assembler& Asm::Assembler::LoadReg(bool loadXmm) {
-    using enum MulNX::Memory::Asm::Reg;
+    using enum tks::Memory::Asm::Reg;
     (*this)
         .mov(RAX, Mem(RSP, offsetof(RegContext, rax)))
         .mov(RCX, Mem(RSP, offsetof(RegContext, rcx)))

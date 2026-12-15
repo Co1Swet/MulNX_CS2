@@ -1,14 +1,14 @@
 #include "H264Nvenc.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <tks/Extensions/MediaSystem/MediaRecorder/MediaParamManager/MediaParamManager.hpp>
 
 void H264Nvenc::SettingsMenu() {
     this->rcCombo.Render("码率控制", this->rc);
-    MulNX::UI::SliderInt("NVENC 预设 (1=p1最快, 7=p7最好)", this->preset, 1, 7);
-    MulNX::UI::SliderInt("QP (CQ 模式)", this->qp, 1, 51);
-    MulNX::UI::SliderInt("QP 上限（防色块）", this->qmax, 1, 51);
-    MulNX::UI::SliderInt("前瞻帧数", this->lookahead, 0, 32);
-    MulNX::UI::SliderInt("内部缓冲帧", this->surfaces, 1, 16);
+    tks::UI::SliderInt("NVENC 预设 (1=p1最快, 7=p7最好)", this->preset, 1, 7);
+    tks::UI::SliderInt("QP (CQ 模式)", this->qp, 1, 51);
+    tks::UI::SliderInt("QP 上限（防色块）", this->qmax, 1, 51);
+    tks::UI::SliderInt("前瞻帧数", this->lookahead, 0, 32);
+    tks::UI::SliderInt("内部缓冲帧", this->surfaces, 1, 16);
 }
 
 bool H264Nvenc::Init() {

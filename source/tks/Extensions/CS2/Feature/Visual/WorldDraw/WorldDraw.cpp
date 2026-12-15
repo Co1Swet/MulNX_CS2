@@ -28,7 +28,7 @@ void WorldDraw::OnFirst() {
         "particles/entity/spectator_utility_trail.vpcf",
         8, 0, 0, 0, 0);
     if (!r) {
-        MulNX::ErrorTerminate("粒子创建失败！");
+        tks::ErrorTerminate("粒子创建失败！");
     }
     this->LogSucc("粒子创建成功");
 
@@ -40,12 +40,12 @@ void WorldDraw::OnFirst() {
     int64_t handle = 0;
     void* nullName = nullptr; // 空字符串
     if (this->pParticleSystemMgr->CreateTrailHandle(&handle, &nullName) == 0 || handle == 0) {
-        MulNX::ErrorTerminate("未得到有效句柄");
+        tks::ErrorTerminate("未得到有效句柄");
     }
     this->LogSucc("句柄创建成功");
 
     if (!this->pParticleManager->BindTrail(idx, 0, handle)) {
-        MulNX::ErrorTerminate("绑定失败！");
+        tks::ErrorTerminate("绑定失败！");
     }
 
     this->myTrail.particleIndex = idx;

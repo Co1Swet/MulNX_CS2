@@ -2,7 +2,7 @@
 #include <CS2Math/MurmurHash/MurmurHash.hpp>
 
 bool ResourceSystem::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/resourcesystem.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/resourcesystem.dll", [](tks::Message& msg) {
         ins->OnResourceSystem();
         });
 
@@ -10,10 +10,10 @@ bool ResourceSystem::Init() {
 }
 
 void ResourceSystem::OnResourceSystem() {
-    this->resourcesystem = MulNX::Memory::DllModule(L"resourcesystem.dll");
+    this->resourcesystem = tks::Memory::DllModule(L"resourcesystem.dll");
     this->pGameResourcesystem = (void*)(this->resourcesystem.GetBaseAddress() +
         cs2_dumper::interfaces::resourcesystem_dll::ResourceSystem013);
-    if (!this->pGameResourcesystem)MulNX::ErrorTerminate("找不到游戏资源系统");
+    if (!this->pGameResourcesystem)tks::ErrorTerminate("找不到游戏资源系统");
     this->LogSucc("查找到游戏资源系统");
 
     ins->pFindByHash = (FindResourceByHash_t)this->resourcesystem.GetTextRegion().

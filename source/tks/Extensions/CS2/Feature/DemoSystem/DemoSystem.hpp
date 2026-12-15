@@ -131,11 +131,11 @@ class DemoSystem final :public CSModule<DemoSystem> {
     std::atomic<std::shared_ptr<std::pair<std::string, std::string>>>currentOperatingDemo = nullptr;
     std::atomic<std::shared_ptr<std::pair<std::string, std::string>>>currentPlayingDemo = nullptr;
 
-    void Window(MulNX::UICoordinator* uico);
+    void Window(tks::UICoordinator* uico);
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg);
+    void ProcessMsg(tks::Message& msg);
 
-    void OnInfoLoad(MulNX::Message& msg);
+    void OnInfoLoad(tks::Message& msg);
 public:
     std::shared_ptr<std::pair<std::string, std::string>> GetCurrentOperatingDemo()const;
     std::shared_ptr<std::pair<std::string, std::string>> GetCurrentPlayingDemo()const;
@@ -162,8 +162,8 @@ protected:
     // 立即从有效消息转换出信息，并摆脱消息本身生命周期
     inline std::expected <
         std::tuple<std::string, std::string, fs::path>,
-        std::tuple<std::string, std::string, std::string>> ParseDemoPath(MulNX::Message& msg) {
-        auto* pExt = msg.asp.get<MulNX::NetExt>();
+        std::tuple<std::string, std::string, std::string>> ParseDemoPath(tks::Message& msg) {
+        auto* pExt = msg.asp.get<tks::NetExt>();
         if (!pExt) {
             return std::unexpected(std::make_tuple(std::string(), std::string(), "消息中缺少 NetExt"));
         }
@@ -180,8 +180,8 @@ protected:
         }
         return std::make_tuple(key, demoName, demoPath);
     }
-    inline MulNX::Message MakeDemoInfoErrorNotify(const std::string& key, const std::string& demoName) {
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Info/Notify"_hash);
+    inline tks::Message MakeDemoInfoErrorNotify(const std::string& key, const std::string& demoName) {
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Info/Notify"_hash);
         auto&& [succ] = msg.Access<bool>();
         succ = false;
         rp->str1 = key;

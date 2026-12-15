@@ -3,15 +3,15 @@
 #include <shellapi.h>
 
 bool HookWindow::Init() {
-    this->pUISystem = this->FindModule<MulNX::UISystem>();
+    this->pUISystem = this->FindModule<tks::UISystem>();
 
-    this->SubscribeSync("Hook/hWnd", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/hWnd", [](tks::Message& msg) {
         auto&& [hWnd] = msg.Access<HWND>();
         ins->hCS2Wnd = hWnd;
         // 窗口过程钩子
-        ins->hkWndProc = MulNX::Hook::Create((uint8_t*)GetWindowLongPtrW(ins->hCS2Wnd, GWLP_WNDPROC), [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkWndProc = tks::Hook::Create((uint8_t*)GetWindowLongPtrW(ins->hCS2Wnd, GWLP_WNDPROC), [](tks::Hook* hk, RegContext* ctx) {
             auto then = ins->HandleWndProc((HWND)ctx->rcx, ctx->rdx, ctx->r8, ctx->r9);
-            if (then == MulNX::Hook::Then::Return)ctx->rax = 0;
+            if (then == tks::Hook::Then::Return)ctx->rax = 0;
             return then;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkWndProc, "WndProc");
@@ -20,7 +20,7 @@ bool HookWindow::Init() {
     return true;
 }
 void HookWindow::FixMouse(UINT& uMsg, LPARAM& lParam) {
-    if (!MulNX::Win32::IsMouseMessage(uMsg)) return;
+    if (!tks::Win32::IsMouseMessage(uMsg)) return;
     RECT rc;
     if (!GetClientRect(this->hCS2Wnd, &rc)) return;
     int x = LOWORD(lParam);
@@ -38,35 +38,35 @@ bool HookWindow::CheckIme(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
         ImmAssociateContextEx(hWnd, NULL, 0);
     }
     this->lastWantTextInput = cur;
-    if (!MulNX::Win32::IsImeMessage(uMsg))return false;
+    if (!tks::Win32::IsImeMessage(uMsg))return false;
     if (cur) {
         return true;
     }
     return false;
 }
-MulNX::Hook::Then HookWindow::HandleWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+tks::Hook::Then HookWindow::HandleWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     if (uMsg == WM_IME_CHAR) {
         uMsg = WM_CHAR;
     }
     auto bRet = this->CheckIme(hWnd, uMsg, wParam, lParam);
     this->FixMouse(uMsg, lParam);
     this->pUISystem->winMsgs.enqueue({ hWnd, uMsg, wParam, lParam });
-    if (bRet)return MulNX::Hook::Then::Return;
+    if (bRet)return tks::Hook::Then::Return;
 
-    if (MulNX::Win32::IsMouseMessage(uMsg)) {
+    if (tks::Win32::IsMouseMessage(uMsg)) {
         if (this->pUISystem->WantCaptureMouse.load(std::memory_order_acquire)) {
-            return MulNX::Hook::Then::Return;
+            return tks::Hook::Then::Return;
         }
     }
-    if (MulNX::Win32::IsKeyboardMessage(uMsg)) {
+    if (tks::Win32::IsKeyboardMessage(uMsg)) {
         if (this->pUISystem->WantTextInput.load(std::memory_order_acquire) ||
             this->pInputSystem->IsKeyPressed(VK_MENU)) {
-            return MulNX::Hook::Then::Return; // 当alt按下时进行拦截，此时属于 MulNX 按键通道判定快捷键的时刻
+            return tks::Hook::Then::Return; // 当alt按下时进行拦截，此时属于 MulNX 按键通道判定快捷键的时刻
         }
     }
     if (wParam == VK_TAB) {
         if (this->pUISystem->WantCaptureMouse.load(std::memory_order_acquire)) {
-            return MulNX::Hook::Then::Return;
+            return tks::Hook::Then::Return;
         }
     }
     if (uMsg == WM_CLOSE) {
@@ -80,7 +80,7 @@ MulNX::Hook::Then HookWindow::HandleWndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
             this->LogWarning(I18n("sys.shutdown_warning"));
             this->PublishAsync("System/Stop"_hash);
         }
-        return MulNX::Hook::Then::Return;
+        return tks::Hook::Then::Return;
     }
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }

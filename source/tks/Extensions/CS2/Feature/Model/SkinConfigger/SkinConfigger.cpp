@@ -70,7 +70,7 @@ std::optional<SkinConfigger::PlayerWeaponCfg> SkinConfigger::GetWeaponConfig(
     }
 }
 
-void SkinConfigger::ProcessMsg(MulNX::Message& msg) {
+void SkinConfigger::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "SkinChange/Disable"_hash: {
         this->policy = Policy::Disable;
@@ -103,21 +103,21 @@ void SkinConfigger::ProcessMsg(MulNX::Message& msg) {
     }
     case "SkinChange/PaintKit/Set"_hash: {
         std::unique_lock lock(this->smutex);
-        auto pNetExt = msg.asp.get<MulNX::NetExt>();
+        auto pNetExt = msg.asp.get<tks::NetExt>();
         auto&& [steamID, paintKit] = msg.Access<Steam64UID, int>();
         this->cfgs[steamID][pNetExt->str1].paintKit = paintKit;
         break;
     }
     case "SkinChange/Seed/Set"_hash: {
         std::unique_lock lock(this->smutex);
-        auto pNetExt = msg.asp.get<MulNX::NetExt>();
+        auto pNetExt = msg.asp.get<tks::NetExt>();
         auto&& [steamID, seed] = msg.Access<Steam64UID, int>();
         this->cfgs[steamID][pNetExt->str1].seed = seed;
         break;
     }
     case "SkinChange/Wear/Set"_hash: {
         std::unique_lock lock(this->smutex);
-        auto pNetExt = msg.asp.get<MulNX::NetExt>();
+        auto pNetExt = msg.asp.get<tks::NetExt>();
         auto&& [steamID, wear] = msg.Access<Steam64UID, float>();
         this->cfgs[steamID][pNetExt->str1].wear = wear;
         break;

@@ -27,10 +27,10 @@ bool CSReShadeController::Init() {
         return ins->InitInterface();
         });
 
-    this->SubscribeSync("GraphicsSync/ID3D11DeviceContext/Ready", [](MulNX::Message& msg) {
+    this->SubscribeSync("GraphicsSync/ID3D11DeviceContext/Ready", [](tks::Message& msg) {
         auto&& [pContext] = msg.Access<ID3D11DeviceContext*>();
         auto t = (uint8_t*)IVClass::Assume(pContext)->GetVFuncPtr(33);
-        ins->hkOMSetRenderTargets = MulNX::Hook::Create(t, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkOMSetRenderTargets = tks::Hook::Create(t, [](tks::Hook* hk, RegContext* ctx) {
             return ins->OnOMSetRenderTargets(hk, ctx);
             }, false, { .useXmm = false }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkOMSetRenderTargets, "OMSetRenderTargets");
@@ -48,7 +48,7 @@ bool CSReShadeController::Init() {
     return true;
 }
 
-void CSReShadeController::ProcessMsg(MulNX::Message& msg) {
+void CSReShadeController::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "ReShade/On"_hash: {
         auto pBridge = this->pCSReShadeBridge.load(std::memory_order_acquire);
@@ -95,7 +95,7 @@ void CSReShadeController::InitInterface() {
     this->LogSucc(std::format("CreateInterface 对 {} 成功！实现名：{}", version, pBridge->GetImplName()));
 }
 
-MulNX::Hook::Then CSReShadeController::OnOMSetRenderTargets(MulNX::Hook* hk, RegContext* ctx) {
+tks::Hook::Then CSReShadeController::OnOMSetRenderTargets(tks::Hook* hk, RegContext* ctx) {
     auto numViews = (UINT)ctx->rdx;
     auto ppRTVs = (ID3D11RenderTargetView**)ctx->r8;
     auto pDSV = (ID3D11DepthStencilView*)ctx->r9;
@@ -110,7 +110,7 @@ MulNX::Hook::Then CSReShadeController::OnOMSetRenderTargets(MulNX::Hook* hk, Reg
         this->RT_ePanoramaRend = PanoramaRend::Fired;
         this->BeforeRendPanorama((ID3D11DeviceContext*)ctx->rcx);
     }
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }
 
 void CSReShadeController::BeforeRendPanorama(ID3D11DeviceContext* pD3D11Ctx) {

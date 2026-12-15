@@ -20,7 +20,7 @@ class VEncodeController final :public MediaModule<VEncodeController> {
 
     std::atomic<size_t> bufferSize = 0;
 
-    void Menu(MulNX::UICoordinator* uico);
+    void Menu(tks::UICoordinator* uico);
     bool Init() override;
     std::optional<av::VideoEncoderContext> OpenEncoder(const MediaParamManager& rp)const;
     void CheckRescaler(int srcW, int srcH, av::PixelFormat srcFmt);
@@ -30,6 +30,6 @@ class VEncodeController final :public MediaModule<VEncodeController> {
     void EncodeOne(av::VideoFrame&& srcFrame);
     bool ExitCode();
 public:
-    using CtrlVideoFrame = std::variant<av::VideoFrame, MulNX::AVControl>;
+    using CtrlVideoFrame = std::variant<av::VideoFrame, tks::AVControl>;
     moodycamel::ConcurrentQueue<CtrlVideoFrame> bufferVFrames{};
 };

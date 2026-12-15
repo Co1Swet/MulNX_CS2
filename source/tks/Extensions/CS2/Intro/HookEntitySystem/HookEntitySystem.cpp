@@ -6,12 +6,12 @@ using RemoveEntity_t = void* (*)(void*, CS2::C_BaseEntity*, CS2::CBaseHandle);
 bool HookEntitySystem::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
         auto pAddEntity = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Entity::Func_AddEntity).Data();
-        ins->hkAddEntity = MulNX::Hook::Create(pAddEntity, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkAddEntity = tks::Hook::Create(pAddEntity, [](tks::Hook* hk, RegContext* ctx) {
             auto pThis = (void*)ctx->rcx;
             auto pEntity = (CS2::C_BaseEntity*)ctx->rdx;
             auto pHandle = (CS2::CBaseHandle*)&(ctx->r8);
 
-            MulNX::Message msg("Hook/AddEntity"_hash);
+            tks::Message msg("Hook/AddEntity"_hash);
             auto&& [pMsgEntity, hMsgEntity] = msg.Access<CS2::C_BaseEntity*, CS2::CBaseHandle>();
             pMsgEntity = pEntity;
             hMsgEntity = *pHandle;
@@ -22,17 +22,17 @@ bool HookEntitySystem::Init() {
 
             ins->PublishSync(msg);
             
-            return MulNX::Hook::Then::Return;
+            return tks::Hook::Then::Return;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkAddEntity, "AddEntity");
 
         auto pRemoveEntity = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Entity::Func_RemoveEntity).Data();
-        ins->hkRemoveEntity = MulNX::Hook::Create(pRemoveEntity, [](MulNX::Hook* hk, RegContext* ctx) {
-            MulNX::Message msg("Hook/RemoveEntity"_hash);
+        ins->hkRemoveEntity = tks::Hook::Create(pRemoveEntity, [](tks::Hook* hk, RegContext* ctx) {
+            tks::Message msg("Hook/RemoveEntity"_hash);
             auto&& [pEntity] = msg.Access<CS2::C_BaseEntity*>();
             pEntity = (CS2::C_BaseEntity*)(ctx->rdx);
             ins->PublishSync(msg);
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkRemoveEntity, "RemoveEntity");
         });

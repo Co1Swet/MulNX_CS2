@@ -1,5 +1,5 @@
 #include "HookTeamCounter.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
 using TeamCounter_UpdatePlayerCache = bool (*) (
     __int64 TeamCounterPlayerCache, // 0
@@ -25,13 +25,13 @@ using TeamCounter_UpdatePlayerCache = bool (*) (
     float unk20); // 20 一个随不同Demo时间全员一致的浮点数，在0到1000变化
 
 void HookTeamCounter::Menu() {
-    MulNX::UI::Checkbox("隐藏敌方血条", this->hideEnemyHP);
-    MulNX::UI::Checkbox("隐藏敌方拆弹器/炸弹", this->hideEnemyDefuseOrKit);
-    MulNX::UI::Checkbox("显示装备信息", this->showEquipmentInfo);
-    MulNX::UI::Checkbox("隐藏敌方装备信息", this->hideEnemyEquipmentInfo);
-    MulNX::UI::Checkbox("当回合活跃时隐藏装备信息", this->hideEquipmentInfoWhenActive);
-    MulNX::UI::Checkbox("显示玩家名", this->showName);
-    MulNX::UI::Checkbox("当回合活跃时隐藏名字", this->hideNameWhenActive);
+    tks::UI::Checkbox("隐藏敌方血条", this->hideEnemyHP);
+    tks::UI::Checkbox("隐藏敌方拆弹器/炸弹", this->hideEnemyDefuseOrKit);
+    tks::UI::Checkbox("显示装备信息", this->showEquipmentInfo);
+    tks::UI::Checkbox("隐藏敌方装备信息", this->hideEnemyEquipmentInfo);
+    tks::UI::Checkbox("当回合活跃时隐藏装备信息", this->hideEquipmentInfoWhenActive);
+    tks::UI::Checkbox("显示玩家名", this->showName);
+    tks::UI::Checkbox("当回合活跃时隐藏名字", this->hideNameWhenActive);
 }
 
 bool HookTeamCounter::Init() {
@@ -46,94 +46,94 @@ bool HookTeamCounter::Init() {
 void HookTeamCounter::OnClient() {
     auto target = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Func_FillPlayerSlotCache).FindFuncStart().Data();
-    this->hkTeamCounterFillPlayerSlotCache = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkTeamCounterFillPlayerSlotCache = tks::Hook::Create(target, [](tks::Hook* hk, RegContext* ctx) {
         try {
             ins->HandleTeamCounterFillPlayerSlotCacheHook(hk, ctx);
         }
-        catch (const MulNX::Exception& e) {
+        catch (const tks::Exception& e) {
             ins->LogError(e);
         }
-        return MulNX::Hook::Then::Continue;
+        return tks::Hook::Then::Continue;
         }) | value_or_throw;
     this->RegisterAttachHook(this->hkTeamCounterFillPlayerSlotCache, "Func_TeamCounterFillPlayerSlotCache where r15 is *CCSPlayerController");
 
     auto tPos_UpdatePanoramaFullInfoVisible = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Pos_UpdatePanoramaFullInfoVisible).Data();
-    this->hkPos_UpdatePanoramaFullInfoVisible = MulNX::Hook::Create(tPos_UpdatePanoramaFullInfoVisible, [](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkPos_UpdatePanoramaFullInfoVisible = tks::Hook::Create(tPos_UpdatePanoramaFullInfoVisible, [](tks::Hook* hk, RegContext* ctx) {
         try {
             if (!ins->showEquipmentInfo.load(std::memory_order_acquire)) {
                 ctx->r8 = false;
-                return MulNX::Hook::Then::Continue;
+                return tks::Hook::Then::Continue;
             }
             if (ins->hideEquipmentInfoWhenActive.load(std::memory_order_acquire)) {
                 auto pGameRules = ins->CS2->client.dwGameRules();
-                if (!pGameRules)return MulNX::Hook::Then::Continue;
+                if (!pGameRules)return tks::Hook::Then::Continue;
                 if (pGameRules->IsGameActive()) {
                     ctx->r8 = false;
-                    return MulNX::Hook::Then::Continue;
+                    return tks::Hook::Then::Continue;
                 }
             }
             if (ins->hideEnemyEquipmentInfo.load(std::memory_order_acquire)) {
                 auto pOBingPawn = ins->CS2Entitys->TryGetObservingPawn();
-                if (!pOBingPawn)return MulNX::Hook::Then::Continue;
+                if (!pOBingPawn)return tks::Hook::Then::Continue;
                 auto pCtrl = (CS2::CCSPlayerController*)ctx->rdi;
-                auto OBTeam = MulNX::MRead(pOBingPawn->m_iTeamNum());
-                auto Team = MulNX::MRead(pCtrl->m_iTeamNum());
-                if (OBTeam == Team)return MulNX::Hook::Then::Continue;
+                auto OBTeam = tks::MRead(pOBingPawn->m_iTeamNum());
+                auto Team = tks::MRead(pCtrl->m_iTeamNum());
+                if (OBTeam == Team)return tks::Hook::Then::Continue;
                 ctx->r8 = false;
             }
         }
-        catch (const MulNX::Exception& e) {
+        catch (const tks::Exception& e) {
             ins->LogError(e);
         }
-        return MulNX::Hook::Then::Continue;
+        return tks::Hook::Then::Continue;
         }, true) | value_or_throw;
     this->RegisterAttachHook(this->hkPos_UpdatePanoramaFullInfoVisible, "Pos_UpdatePanoramaFullInfoVisible where rdi is CCSPlayerController*");
 
     auto tPos_UpdatePanoramaNameVisible = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Pos_UpdatePanoramaNameVisible).Data();
-    this->hkPos_UpdatePanoramaNameVisible = MulNX::Hook::Create(tPos_UpdatePanoramaNameVisible, [](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkPos_UpdatePanoramaNameVisible = tks::Hook::Create(tPos_UpdatePanoramaNameVisible, [](tks::Hook* hk, RegContext* ctx) {
         try {
             if (!ins->showName) {
                 ctx->r8 = false;
-                return MulNX::Hook::Then::Continue;
+                return tks::Hook::Then::Continue;
             }
             if (ins->hideNameWhenActive) {
                 auto pGameRules = ins->CS2->client.dwGameRules();
-                if (!pGameRules)return MulNX::Hook::Then::Continue;
-                if (!pGameRules->IsGameActive())return MulNX::Hook::Then::Continue;
+                if (!pGameRules)return tks::Hook::Then::Continue;
+                if (!pGameRules->IsGameActive())return tks::Hook::Then::Continue;
                 ctx->r8 = false;
             }
         }
-        catch (const MulNX::Exception& e) {
+        catch (const tks::Exception& e) {
             ins->LogError(e);
         }
-        return MulNX::Hook::Then::Continue;
+        return tks::Hook::Then::Continue;
         }, true) | value_or_throw;
     this->RegisterAttachHook(this->hkPos_UpdatePanoramaNameVisible, "Pos_UpdatePanoramaNameVisible");
 
     auto tPos_UpdatePanoramaNameVisible2 = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Pos_UpdatePanoramaNameVisible2).Data();
-    this->hkPos_UpdatePanoramaNameVisible2 = MulNX::Hook::Create(tPos_UpdatePanoramaNameVisible2, [](MulNX::Hook* hk, RegContext* ctx) {
-        return MulNX::Hook::Then::SkipAllAndContinue;
+    this->hkPos_UpdatePanoramaNameVisible2 = tks::Hook::Create(tPos_UpdatePanoramaNameVisible2, [](tks::Hook* hk, RegContext* ctx) {
+        return tks::Hook::Then::SkipAllAndContinue;
         }, true) | value_or_throw;
     this->RegisterAttachHook(this->hkPos_UpdatePanoramaNameVisible2, "Pos_UpdatePanoramaNameVisible2");
 
     auto tPos_UpdatePanoramaSpecTargetVisible = this->CS2->client.GetTextRegion().FindRegion(
         CS2::Signatures::Hud::TeamCounter::Pos_UpdatePanoramaSpecTargetVisible).Data() + 7;
-    this->hkPos_UpdatePanoramaSpecTargetVisible = MulNX::Hook::Create(tPos_UpdatePanoramaSpecTargetVisible, [](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkPos_UpdatePanoramaSpecTargetVisible = tks::Hook::Create(tPos_UpdatePanoramaSpecTargetVisible, [](tks::Hook* hk, RegContext* ctx) {
         ctx->r8 = false;
-        return MulNX::Hook::Then::Continue;
+        return tks::Hook::Then::Continue;
         }, true) | value_or_throw;
     this->RegisterAttachHook(this->hkPos_UpdatePanoramaSpecTargetVisible, "Pos_UpdatePanoramaSpecTargetVisible");
 }
-void HookTeamCounter::HandleTeamCounterFillPlayerSlotCacheHook(MulNX::Hook* hk, RegContext* ctx) {
+void HookTeamCounter::HandleTeamCounterFillPlayerSlotCacheHook(tks::Hook* hk, RegContext* ctx) {
     auto pOBPawn = this->CS2Entitys->TryGetObservingPawn();
     if (!pOBPawn)return;
-    auto OBingTeam = MulNX::MRead(pOBPawn->m_iTeamNum());
+    auto OBingTeam = tks::MRead(pOBPawn->m_iTeamNum());
 
     auto pCtrl = reinterpret_cast<CS2::CCSPlayerController*>(ctx->r15);
-    if (MulNX::MRead(pCtrl->m_iTeamNum()) == OBingTeam)return;
+    if (tks::MRead(pCtrl->m_iTeamNum()) == OBingTeam)return;
 
     if (this->hideEnemyHP) {
         ctx->r8 = 0;

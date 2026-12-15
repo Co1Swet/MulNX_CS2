@@ -1,12 +1,12 @@
 #include "H264Mf.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <algorithm>
 
 void H264Mf::SettingsMenu() {
     this->rateControlCombo.Render("码率控制", this->rate_control);
     this->scenarioCombo.Render("编码场景", this->scenario);
-    MulNX::UI::SliderInt("编码质量 (-1=默认)", this->quality, -1, 100);
-    MulNX::UI::Checkbox("强制硬件编码", this->hw_encoding);
+    tks::UI::SliderInt("编码质量 (-1=默认)", this->quality, -1, 100);
+    tks::UI::Checkbox("强制硬件编码", this->hw_encoding);
 }
 
 bool H264Mf::Init() {

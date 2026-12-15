@@ -1,31 +1,31 @@
 #pragma once
-#include <tks/Core/Config/Config.hpp>
+#include <tks/Framework/Config/Config.hpp>
 #include <tks/Utils/WinExt/WinExt.hpp>
 #include <Game/tree/tree.hpp>
 #include "C_CSGameRules.hpp"
 
 namespace CS2 {
     namespace Module {
-        class Client :public MulNX::Memory::DllModule {
+        class Client :public tks::Memory::DllModule {
         public:
-            using MulNX::Memory::DllModule::DllModule;
-            uintptr_t dwEntityList() { return MulNX::MRead<uintptr_t>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwEntityList); }
-            uintptr_t dwGameEntitySystem() { return MulNX::MRead<uintptr_t>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwGameEntitySystem); }
-            int dwGameEntitySystem_highestEntityIndex() { return MulNX::MRead<int>(this->dwGameEntitySystem() + cs2_dumper::offsets::client_dll::dwGameEntitySystem_highestEntityIndex); }
-            CS2::C_CSGameRules* dwGameRules() { return MulNX::MRead<CS2::C_CSGameRules*>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwGameRules); }
+            using tks::Memory::DllModule::DllModule;
+            uintptr_t dwEntityList() { return tks::MRead<uintptr_t>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwEntityList); }
+            uintptr_t dwGameEntitySystem() { return tks::MRead<uintptr_t>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwGameEntitySystem); }
+            int dwGameEntitySystem_highestEntityIndex() { return tks::MRead<int>(this->dwGameEntitySystem() + cs2_dumper::offsets::client_dll::dwGameEntitySystem_highestEntityIndex); }
+            CS2::C_CSGameRules* dwGameRules() { return tks::MRead<CS2::C_CSGameRules*>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwGameRules); }
             float* dwViewMatrix() { return reinterpret_cast<float*>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwViewMatrix); }
             float* dwViewAngles() { return reinterpret_cast<float*>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwViewAngles); }
-            CS2::CCSPlayerController* dwLocalPlayerController() { return MulNX::MRead(reinterpret_cast<CS2::CCSPlayerController**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwLocalPlayerController)); }
+            CS2::CCSPlayerController* dwLocalPlayerController() { return tks::MRead(reinterpret_cast<CS2::CCSPlayerController**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwLocalPlayerController)); }
 
             // 这个东西只在作为玩家的局内有用
-            CS2::C_CSPlayerPawn* dwLocalPlayerPawn() { return MulNX::MRead(reinterpret_cast<CS2::C_CSPlayerPawn**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwLocalPlayerPawn)); }
-            //CS2::C_PlantedC4* dwPlantedC4() { return MulNX::MRead(reinterpret_cast<CS2::C_PlantedC4**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwPlantedC4)); }
+            CS2::C_CSPlayerPawn* dwLocalPlayerPawn() { return tks::MRead(reinterpret_cast<CS2::C_CSPlayerPawn**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwLocalPlayerPawn)); }
+            //CS2::C_PlantedC4* dwPlantedC4() { return tks::MRead(reinterpret_cast<CS2::C_PlantedC4**>(this->GetBaseAddress() + cs2_dumper::offsets::client_dll::dwPlantedC4)); }
 
         };
 
-        class engine2 : public MulNX::Memory::DllModule {
+        class engine2 : public tks::Memory::DllModule {
         public:
-            using MulNX::Memory::DllModule::DllModule;
+            using tks::Memory::DllModule::DllModule;
 
             void** ppBuildNumber() { return Schema<void*>(this, cs2_dumper::offsets::engine2_dll::dwBuildNumber); }
             void** ppNetworkGameClient() { return Schema<void*>(this, cs2_dumper::offsets::engine2_dll::dwNetworkGameClient); }

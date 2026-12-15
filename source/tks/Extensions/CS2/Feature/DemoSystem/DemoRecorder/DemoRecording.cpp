@@ -2,7 +2,7 @@
 #include <Intro/HookConsole/HookConsole.hpp>
 #include <Support/TimeController/TimeController.hpp>
 
-MulNX::CoTask DemoRecorder::Main() {
+tks::CoTask DemoRecorder::Main() {
     while (true) {
         co_await this->WaitUntil([&]()->bool { return this->moduleActive.load(std::memory_order_acquire); });
         while (this->moduleActive.load(std::memory_order_acquire)) {
@@ -10,7 +10,7 @@ MulNX::CoTask DemoRecorder::Main() {
         }
     }
 }
-MulNX::CoTask DemoRecorder::OnLoop() {
+tks::CoTask DemoRecorder::OnLoop() {
     std::optional<std::pair<std::shared_ptr<const Demo::Record::Pass>, size_t>> o = std::nullopt;
     co_await this->GoNextTask(o);
     if (!o.has_value()) {
@@ -25,7 +25,7 @@ MulNX::CoTask DemoRecorder::OnLoop() {
         std::shared_lock lock(this->smutex);
         outputDir = this->dirOutput / this->subOutput;
     }
-    MulNX::Message msg("Demo/Record/Task/End"_hash);
+    tks::Message msg("Demo/Record/Task/End"_hash);
     auto&& [recordSucc, pPass, iIndex, drop, pOutputDir] =
         msg.Access<bool, const Demo::Record::Pass*, size_t, bool, const fs::path*>();
     recordSucc = false;
@@ -52,7 +52,7 @@ MulNX::CoTask DemoRecorder::OnLoop() {
     this->PublishSync(msg);
 }
 
-MulNX::CoTask DemoRecorder::EnsurePassChange() {
+tks::CoTask DemoRecorder::EnsurePassChange() {
     std::shared_ptr<Demo::Record::Pass> tryPass = nullptr;
     {
         std::unique_lock lock(this->smutex);
@@ -82,7 +82,7 @@ MulNX::CoTask DemoRecorder::EnsurePassChange() {
     if (needChange) {
         for (int i = 0;;++i) {
             auto dir = this->Path()->PathGetFromKey(tryPass->kPath);
-            if (!dir.has_value())MulNX::ErrorTerminate(std::format("路径Key无效：{}", tryPass->kPath));
+            if (!dir.has_value())tks::ErrorTerminate(std::format("路径Key无效：{}", tryPass->kPath));
             auto path = *dir / tryPass->demoFileName;
             this->LogInfo(std::format("尝试为新Pass切换到指定Demo：{}", path.string()));
             // 这个检验是防止在新Demo切换过程中发新playdemo
@@ -125,7 +125,7 @@ MulNX::CoTask DemoRecorder::EnsurePassChange() {
     co_await this->WaitMilliseconds(1000);
 }
 
-MulNX::CoTask DemoRecorder::GoNextTask(std::optional<std::pair<std::shared_ptr<const Demo::Record::Pass>, size_t>>& out) {
+tks::CoTask DemoRecorder::GoNextTask(std::optional<std::pair<std::shared_ptr<const Demo::Record::Pass>, size_t>>& out) {
     std::shared_ptr<const Demo::Record::Pass> curPass = this->currentPass.load(std::memory_order_acquire);
     while (true) {
         if (!curPass) {
@@ -157,8 +157,8 @@ MulNX::CoTask DemoRecorder::GoNextTask(std::optional<std::pair<std::shared_ptr<c
     }
 }
 
-MulNX::CoTask DemoRecorder::RecordOne(const Demo::Record::Task& rTask, bool& recordSucc, const fs::path& outputDir)const {
-    auto [unit, rUnit] = MulNX::Message::Create<MulNX::NetExt>("Record/Unit/Request"_hash);
+tks::CoTask DemoRecorder::RecordOne(const Demo::Record::Task& rTask, bool& recordSucc, const fs::path& outputDir)const {
+    auto [unit, rUnit] = tks::Message::Create<tks::NetExt>("Record/Unit/Request"_hash);
     auto&& [startTick, endTick, uid] = unit.Access<int, int, Steam64UID>();
 
     startTick = rTask.tickStart;
@@ -175,9 +175,9 @@ MulNX::CoTask DemoRecorder::RecordOne(const Demo::Record::Task& rTask, bool& rec
     this->PublishAsync(std::move(unit));
 
     while(true) {
-        MulNX::Message* pState = nullptr;
+        tks::Message* pState = nullptr;
         co_await this->WaitMsgForever("Record/Unit/State"_hash, pState);
-        auto pExt = pState->asp.get<MulNX::NetExt>();
+        auto pExt = pState->asp.get<tks::NetExt>();
         if(!pExt) {
             this->LogError("Record/Unit/State消息缺少NetExt");
             continue;

@@ -6,15 +6,15 @@ class NameController final :public CSModule<NameController> {
     std::map<uint64_t, int>nameReplaceInfo{};
     MulReflBool(noClantag, false);
 
-    std::unique_ptr<MulNX::Hook>hkGetDecoratedPlayerName = nullptr;
-    std::unique_ptr<MulNX::Hook>hkGetPlayerName = nullptr;
+    std::unique_ptr<tks::Hook>hkGetDecoratedPlayerName = nullptr;
+    std::unique_ptr<tks::Hook>hkGetPlayerName = nullptr;
 
     std::string newNameBuffer;
     bool Init()override;
-    void ProcessMsg(MulNX::Message& Msg)override;
-    void UIPlayer(MulNX::Message* msg);
+    void ProcessMsg(tks::Message& Msg)override;
+    void UIPlayer(tks::Message* msg);
 
     bool SetReplace(Steam64UID uid, const std::string& newName);
 
-    MulNX::Hook::Then HandleGetDecoratedPlayerName(MulNX::Hook* hk, RegContext* ctx);
+    tks::Hook::Then HandleGetDecoratedPlayerName(tks::Hook* hk, RegContext* ctx);
 };

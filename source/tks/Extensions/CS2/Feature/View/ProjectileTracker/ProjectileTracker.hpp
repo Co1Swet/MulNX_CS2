@@ -14,9 +14,9 @@ class ProjectileTracker final : public CSModule<ProjectileTracker>, public CSVie
 
     void Menu();
     void Main();
-    MulNX::NewestBuffer<MulNX::Math::View> currentView{};
-    void OnEntityAdd(MulNX::Message& msg);
-    void OnEntityRemove(MulNX::Message& msg);
+    tks::NewestBuffer<tks::Math::View> currentView{};
+    void OnEntityAdd(tks::Message& msg);
+    void OnEntityRemove(tks::Message& msg);
 
     bool Init()override;
     bool HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, bool& camLeavePlayer)override;

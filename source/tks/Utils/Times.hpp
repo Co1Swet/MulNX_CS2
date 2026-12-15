@@ -3,7 +3,7 @@
 #include <format>
 #include <string>
 
-namespace MulNX::Time {
+namespace tks::Time {
     inline std::string ToTimestamp(const std::chrono::system_clock::time_point& tp) {
         using namespace std::chrono;
         auto local = current_zone()->to_local(tp);

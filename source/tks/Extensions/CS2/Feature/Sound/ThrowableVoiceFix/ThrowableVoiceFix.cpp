@@ -4,7 +4,7 @@
 #include <Mirror/CS2Hash/CS2Hash.hpp>
 
 void ThrowableVoiceFix::Menu() {
-    MulNX::UI::Checkbox("投掷物声音修复", this->enable);
+    tks::UI::Checkbox("投掷物声音修复", this->enable);
 }
 
 bool ThrowableVoiceFix::Init() {
@@ -15,7 +15,7 @@ bool ThrowableVoiceFix::Init() {
         ins->pPlayEntitySound = ins->FindModule<HitSoundFix>()->pPlayEntitySound;
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/weapon_fire/Pre", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/weapon_fire/Pre", [](tks::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         return ins->OnWeaponFire(pEvent);
         });
@@ -39,7 +39,7 @@ void ThrowableVoiceFix::OnWeaponFire(CS2::CGameEvent* pEvent) {
     auto pThrower = pEvent->GetPlayerController(userid);
     if (!pThrower)return;
     auto pOBing = this->CS2Entitys->TryGetObservingPawn();
-    if (pOBing && MulNX::MRead(pOBing->m_iTeamNum()) != MulNX::MRead(pThrower->m_iTeamNum()))return;
+    if (pOBing && tks::MRead(pOBing->m_iTeamNum()) != tks::MRead(pThrower->m_iTeamNum()))return;
     auto pThrowerPawn = pEvent->GetPlayerPawn(userid);
     if (!pThrowerPawn)return;
 
@@ -58,11 +58,11 @@ void ThrowableVoiceFix::OnWeaponFire(CS2::CGameEvent* pEvent) {
     }
     if (!queryConcept)return;
 
-    const uint16_t defIdx = MulNX::MRead(pThrower->m_nPawnCharacterDefIndex());
+    const uint16_t defIdx = tks::MRead(pThrower->m_nPawnCharacterDefIndex());
     if (!defIdx)return;
 
     auto view = this->pCSInventoryManager->FindEconItemViewByDefinitionIndex(defIdx);
-    if (MulNX::MRead(view->m_iItemDefinitionIndex()) != defIdx)return;
+    if (tks::MRead(view->m_iItemDefinitionIndex()) != defIdx)return;
     auto pKV = view->GetEconItemDefinition()->GetKV();
 
     std::string model;

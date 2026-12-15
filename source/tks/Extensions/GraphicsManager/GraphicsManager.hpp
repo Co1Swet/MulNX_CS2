@@ -1,12 +1,12 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 #include <tks/Extensions/GraphicsManager/ShaderCompiler/ShaderCompiler.hpp>
 #include <d3d11.h>
 #include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
 
-namespace MulNX {
-    class GraphicsManager final :public MulNX::Module<GraphicsManager> {
+namespace tks {
+    class GraphicsManager final :public tks::Module<GraphicsManager> {
         bool Init()override;
     public:
         // 这个指针从Present函数等绑定，不要管引用计数

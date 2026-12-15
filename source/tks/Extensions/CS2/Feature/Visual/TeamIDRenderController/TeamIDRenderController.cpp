@@ -1,15 +1,15 @@
 #include "TeamIDRenderController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
 void TeamIDRenderController::Menu() {
-    MulNX::UI::Checkbox("Team ID隐藏敌方", this->hideEnemyTeamID);
+    tks::UI::Checkbox("Team ID隐藏敌方", this->hideEnemyTeamID);
 }
 
 bool TeamIDRenderController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::PosTeamID_CmpForHide);
         auto jmp = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::PosTeamID_xxIt);
-        ins->hkPosTeamID_CmpForHide = MulNX::Hook::Create(target.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkPosTeamID_CmpForHide = tks::Hook::Create(target.Data(), [](tks::Hook* hk, RegContext* ctx) {
             return ins->HandleForShowTeamID((CS2::C_CSPlayerPawn*)ctx->rbx);
             }, true, { .userJmpTarget = (uintptr_t)jmp.Begin() }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPosTeamID_CmpForHide,
@@ -29,7 +29,7 @@ bool TeamIDRenderController::Init() {
 
     return true;
 }
-void TeamIDRenderController::ProcessMsg(MulNX::Message& msg) {
+void TeamIDRenderController::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "TeamID/HideEnemy/Enable"_hash:
         this->hideEnemyTeamID = true;
@@ -39,23 +39,23 @@ void TeamIDRenderController::ProcessMsg(MulNX::Message& msg) {
         break;
     }
 }
-MulNX::Hook::Then TeamIDRenderController::HandleForShowTeamID(CS2::C_CSPlayerPawn* pCSPlayerPawn) {
-    if (!this->hideEnemyTeamID.load(std::memory_order_acquire))return MulNX::Hook::Then::Continue;
+tks::Hook::Then TeamIDRenderController::HandleForShowTeamID(CS2::C_CSPlayerPawn* pCSPlayerPawn) {
+    if (!this->hideEnemyTeamID.load(std::memory_order_acquire))return tks::Hook::Then::Continue;
     try {
         auto pOBPawn = this->CS2Entitys->TryGetObservingPawn();
-        if (!pOBPawn)return MulNX::Hook::Then::Continue;
-        auto OBTeam = MulNX::MRead(pOBPawn->m_iTeamNum());
+        if (!pOBPawn)return tks::Hook::Then::Continue;
+        auto OBTeam = tks::MRead(pOBPawn->m_iTeamNum());
 
-        auto team = MulNX::MRead(pCSPlayerPawn->m_iTeamNum());
+        auto team = tks::MRead(pCSPlayerPawn->m_iTeamNum());
         if (team == OBTeam) {
-            return MulNX::Hook::Then::Continue; // 继续按照旧有距离规则进行判断
+            return tks::Hook::Then::Continue; // 继续按照旧有距离规则进行判断
         }
         // 跳转到使得迭代器更新的循环尾，继续下一个对象
         // xmm寄存器已经被新版本钩子保存了，这里应当认为安全
-        return MulNX::Hook::Then::JmpUserSettedTarget;
+        return tks::Hook::Then::JmpUserSettedTarget;
     }
     catch (const std::exception& e) {
         this->LogError(std::format("在控制Team ID显示时遇到错误：{}", e.what()));
     }
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }

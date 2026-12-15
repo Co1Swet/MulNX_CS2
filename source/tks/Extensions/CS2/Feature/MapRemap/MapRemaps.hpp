@@ -1,4 +1,4 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 
-MulNX::Core::ModuleManager& CreateCS2MapRemapModules(MulNX::Core::ModuleManager& manager);
+tks::Framework::ModuleManager& CreateCS2MapRemapModules(tks::Framework::ModuleManager& manager);

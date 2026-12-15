@@ -3,7 +3,7 @@
 #include <Psapi.h>
 #pragma comment(lib, "Psapi.lib")
 
-bool MulNX::Memory::DllModule::GetModuleInfo(const wchar_t* moduleName, uintptr_t& baseAddr, size_t& moduleSize) {
+bool tks::Memory::DllModule::GetModuleInfo(const wchar_t* moduleName, uintptr_t& baseAddr, size_t& moduleSize) {
     HMODULE hModule = GetModuleHandleW(moduleName);
     if (!hModule) return false;
 
@@ -15,7 +15,7 @@ bool MulNX::Memory::DllModule::GetModuleInfo(const wchar_t* moduleName, uintptr_
     moduleSize = modInfo.SizeOfImage;
     return true;
 }
-bool MulNX::Memory::DllModule::GetTextSectionRange(uintptr_t moduleBase, uintptr_t& textStart, size_t& textSize) {
+bool tks::Memory::DllModule::GetTextSectionRange(uintptr_t moduleBase, uintptr_t& textStart, size_t& textSize) {
     // DOS头
     IMAGE_DOS_HEADER* dosHeader = (IMAGE_DOS_HEADER*)moduleBase;
     if (dosHeader->e_magic != IMAGE_DOS_SIGNATURE) return false;
@@ -37,21 +37,21 @@ bool MulNX::Memory::DllModule::GetTextSectionRange(uintptr_t moduleBase, uintptr
     return false;
 }
 
-MulNX::Memory::DllModule::DllModule(std::wstring&& Name) : Name(std::move(Name)) {
+tks::Memory::DllModule::DllModule(std::wstring&& Name) : Name(std::move(Name)) {
     this->hModule = GetModuleHandleW(this->Name.c_str());
     if (!this->hModule) return;
     if (!GetModuleInformation(GetCurrentProcess(), this->hModule, &this->modInfo, sizeof(this->modInfo))) return;
     this->Valid = true;
 }
 
-uintptr_t MulNX::Memory::DllModule::GetBaseAddress()const {
+uintptr_t tks::Memory::DllModule::GetBaseAddress()const {
     return reinterpret_cast<uintptr_t>(this->modInfo.lpBaseOfDll);
 }
-size_t MulNX::Memory::DllModule::GetModuleSize()const {
+size_t tks::Memory::DllModule::GetModuleSize()const {
     return static_cast<size_t>(this->modInfo.SizeOfImage);
 }
 
-MulNX::Memory::Region MulNX::Memory::DllModule::GetTextRegion()const {
+tks::Memory::Region tks::Memory::DllModule::GetTextRegion()const {
     if (!this->Valid) return Region::InValid();
     uintptr_t textStart = 0;
     size_t textSize = 0;
@@ -60,7 +60,7 @@ MulNX::Memory::Region MulNX::Memory::DllModule::GetTextRegion()const {
     }
     return Region(textStart, textSize);
 }
-void** MulNX::Memory::DllModule::FindIatSlot(const char* dllName, const char* funcName)const {
+void** tks::Memory::DllModule::FindIatSlot(const char* dllName, const char* funcName)const {
     if (!Valid) return nullptr;
     auto base = (uint8_t*)hModule;
     auto dos = (IMAGE_DOS_HEADER*)base;

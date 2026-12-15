@@ -1,5 +1,5 @@
 #include "MediaRecorder.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <tks/Extensions/MediaSystem/MediaRecorder/APipeline/AEncodeHelper/AEncodeHelper.hpp>
 #include <tks/Extensions/MediaSystem/MediaRecorder/MediaParamManager/MediaParamManager.hpp>
 
@@ -75,10 +75,10 @@ bool MediaRecorder::Init() {
     return true;
 }
 
-void MediaRecorder::ProcessMsg(MulNX::Message& msg) {
+void MediaRecorder::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Media/Record/Start"_hash: {
-        auto* ext = msg.asp.get<MulNX::NetExt>();
+        auto* ext = msg.asp.get<tks::NetExt>();
         this->StartRecording(ext->str1, this->pMediaState->nextStartUseAdvancedMode.load());
         break;
     }
@@ -133,8 +133,8 @@ bool MediaRecorder::StartRecording(const std::string& fullPath, bool advance) {
         this->LogSucc(std::format("已打开输出上下文: {}", outFile));
 
         this->LogInfo("准备SetOn");
-        MulNX::Message SetOnMsg("MediaSync/SetOn"_hash);
-        auto&& [rInfo] = SetOnMsg.Access<MulNX::AVStartInfo>();
+        tks::Message SetOnMsg("MediaSync/SetOn"_hash);
+        auto&& [rInfo] = SetOnMsg.Access<tks::AVStartInfo>();
         rInfo.pOutCtx = &this->ofctx;
         rInfo.startTime = std::chrono::steady_clock::now();
         rInfo.pFilenameWithoutStem = &fileName;
@@ -238,8 +238,8 @@ void MediaRecorder::Encode() {
 void MediaRecorder::WritePacket() {
     CtrlPacket ctrlPacket;
     while (this->bufferPackets.try_dequeue(ctrlPacket)) {
-        auto pCtrl = std::get_if<MulNX::AVControl>(&ctrlPacket);
-        if (pCtrl && pCtrl->kind == MulNX::AVControl::Kind::Stop) {
+        auto pCtrl = std::get_if<tks::AVControl>(&ctrlPacket);
+        if (pCtrl && pCtrl->kind == tks::AVControl::Kind::Stop) {
             this->exitFlag = true;
             return;
         }

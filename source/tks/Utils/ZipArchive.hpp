@@ -1,6 +1,6 @@
 #pragma once
 #include <miniz.h>
-#include <tks/Core/Base/fs.hpp>
+#include <tks/Framework/Base/fs.hpp>
 #include <cerrno>
 #include <cstdio>
 #include <memory>
@@ -9,14 +9,14 @@
 #include <string_view>
 #include <vector>
 
-namespace MulNX::Archive {
+namespace tks::Archive {
     inline std::expected<std::vector<fs::path>, std::error_code> ExtractZipFiles(
         const fs::path& archivePath,
         const fs::path& destination,
         std::string_view extension);
 }
 
-namespace MulNX::Archive::Detail {
+namespace tks::Archive::Detail {
     class ZipErrorCategory final : public std::error_category {
     public:
         const char* name() const noexcept override {
@@ -62,7 +62,7 @@ namespace MulNX::Archive::Detail {
     }
 }
 
-inline std::expected<std::vector<fs::path>, std::error_code> MulNX::Archive::ExtractZipFiles(
+inline std::expected<std::vector<fs::path>, std::error_code> tks::Archive::ExtractZipFiles(
     const fs::path& archivePath, const fs::path& destination, std::string_view extension) {
     
     std::error_code directoryError;

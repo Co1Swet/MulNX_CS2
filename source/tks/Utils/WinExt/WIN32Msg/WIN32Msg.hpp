@@ -1,7 +1,7 @@
 #pragma once
 #include <Windows.h>
 
-namespace MulNX {
+namespace tks {
     namespace Win32 {
         //判断消息是否是鼠标消息
         bool IsMouseMessage(UINT uMsg);

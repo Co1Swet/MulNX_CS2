@@ -40,7 +40,7 @@ class AdvancedViewController final :public CSModule<AdvancedViewController>, pub
 
     // 调试信息
     std::atomic<bool> hasAxisInfo = false;
-    MulNX::NewestBuffer<AxisInfo> currentAxisInfo;
+    tks::NewestBuffer<AxisInfo> currentAxisInfo;
     // 是否反转上向（用于修正骨骼上向方向）
     std::atomic<bool> InvertUp{ false };
     // 绘制选项
@@ -53,6 +53,6 @@ class AdvancedViewController final :public CSModule<AdvancedViewController>, pub
 
     bool HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, bool&)override;
     CS2::C_CSPlayerPawn* GetSelfViewTargetPawn();
-    std::expected<MulNX::Math::Point3, int> GetPoint3(CS2::CViewSetup* viewSetup);
-    std::expected<MulNX::Math::View, int> HandleSelfViewUpdate(CS2::CViewSetup* viewSetup);
+    std::expected<tks::Math::Point3, int> GetPoint3(CS2::CViewSetup* viewSetup);
+    std::expected<tks::Math::View, int> HandleSelfViewUpdate(CS2::CViewSetup* viewSetup);
 };

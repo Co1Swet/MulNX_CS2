@@ -9,39 +9,39 @@ bool SkinModelFixer::Init() {
 
         ins->pUpdateMeshGroupMask = (UpdateMeshGroupMask_t)ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CSkeletonInstance::UpdateMeshGroupMask).Data();
-        ins->hkUpdateMeshGroupMask = MulNX::Hook::Create((uint8_t*)ins->pUpdateMeshGroupMask, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkUpdateMeshGroupMask = tks::Hook::Create((uint8_t*)ins->pUpdateMeshGroupMask, [](tks::Hook* hk, RegContext* ctx) {
             try {
                 return ins->OnUpdateMeshGroupMask(hk, ctx);
             }
-            catch (const MulNX::Exception& e) {
+            catch (const tks::Exception& e) {
                 ins->LogError(e);
             }
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkUpdateMeshGroupMask, "UpdateMeshGroupMask");
 
         auto tNetUpdateMeshGroupMask = ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Econ::CSkeletonInstance::CModelState::NetUpdateMeshGroupMask).Data();
-        ins->hkNetUpdateMeshGroupMask = MulNX::Hook::Create(tNetUpdateMeshGroupMask, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkNetUpdateMeshGroupMask = tks::Hook::Create(tNetUpdateMeshGroupMask, [](tks::Hook* hk, RegContext* ctx) {
             try {
                 return ins->OnNetUpdateMeshGroupMask(hk, ctx);
             }
-            catch (const MulNX::Exception& e) {
+            catch (const tks::Exception& e) {
                 ins->LogError(e);
             }
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkNetUpdateMeshGroupMask, "NetUpdateMeshGroupMask");
 
         auto tRegenerateWeaponSkins = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Econ::RegenerateWeaponSkins).Data();
-        ins->hkRegenerateWeaponSkins = MulNX::Hook::Create(tRegenerateWeaponSkins, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkRegenerateWeaponSkins = tks::Hook::Create(tRegenerateWeaponSkins, [](tks::Hook* hk, RegContext* ctx) {
             try {
                 return ins->OnRegenerateWeaponSkins(hk, ctx);
             }
-            catch (const MulNX::Exception& e) {
+            catch (const tks::Exception& e) {
                 ins->LogError(e);
             }
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkRegenerateWeaponSkins, "RegenerateWeaponSkins");
         });
@@ -61,39 +61,39 @@ std::optional<bool> SkinModelFixer::UseLegacyModel(CS2::C_CSWeaponBase* pWeapon)
         return false;
     }
 }
-MulNX::Hook::Then SkinModelFixer::OnUpdateMeshGroupMask(MulNX::Hook* hk, RegContext* ctx) {
+tks::Hook::Then SkinModelFixer::OnUpdateMeshGroupMask(tks::Hook* hk, RegContext* ctx) {
     auto pS = (CS2::CSkeletonInstance*)ctx->rcx;
-    auto pEntity = MulNX::MRead(pS->m_pOwner());
+    auto pEntity = tks::MRead(pS->m_pOwner());
     auto name = pEntity->GetEntityClassName();
-    if (std::string_view(name) != "cs2_hudmodel_weapon")return MulNX::Hook::Then::Continue;
-    auto hWeapon = MulNX::MRead(pEntity->m_hOwnerEntity());
+    if (std::string_view(name) != "cs2_hudmodel_weapon")return tks::Hook::Then::Continue;
+    auto hWeapon = tks::MRead(pEntity->m_hOwnerEntity());
     auto pWeapon = this->CS2Entitys->GetBaseEntityFromHandle(hWeapon)->As<CS2::C_CSWeaponBase>();
     auto o = this->UseLegacyModel(pWeapon);
-    if (!o.has_value())return MulNX::Hook::Then::Continue;
+    if (!o.has_value())return tks::Hook::Then::Continue;
     if (*o) {
         ctx->rdx = 2;
     }
     else {
         ctx->rdx = 1;
     }
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }
-MulNX::Hook::Then SkinModelFixer::OnNetUpdateMeshGroupMask(MulNX::Hook* hk, RegContext* ctx) {
+tks::Hook::Then SkinModelFixer::OnNetUpdateMeshGroupMask(tks::Hook* hk, RegContext* ctx) {
     auto pModelState = (CS2::CModelState*)ctx->rcx;
     auto pWeaponSkeletonInstance = pModelState->GetOwner();
-    auto pWeapon = MulNX::MRead(pWeaponSkeletonInstance->m_pOwner())->As<CS2::C_CSWeaponBase>();
+    auto pWeapon = tks::MRead(pWeaponSkeletonInstance->m_pOwner())->As<CS2::C_CSWeaponBase>();
     auto name = pWeapon->GetEntityClassName();
-    if (!name)return MulNX::Hook::Then::Continue;
-    if (!std::string_view(name).starts_with("weapon_"))return MulNX::Hook::Then::Continue;
+    if (!name)return tks::Hook::Then::Continue;
+    if (!std::string_view(name).starts_with("weapon_"))return tks::Hook::Then::Continue;
 
-    auto h = MulNX::MRead(pWeapon->m_hOwnerEntity());
+    auto h = tks::MRead(pWeapon->m_hOwnerEntity());
     auto pEntity = this->CS2Entitys->GetBaseEntityFromHandle(h)->As<CS2::C_CSPlayerPawn>();
     if (pEntity) {
         this->CheckHudWeaponMesh(pEntity);
     }
 
     auto o = this->UseLegacyModel(pWeapon);
-    if (!o.has_value())return MulNX::Hook::Then::Continue;
+    if (!o.has_value())return tks::Hook::Then::Continue;
     uint64_t mask;
     if (*o) {
         mask = 2;
@@ -103,35 +103,35 @@ MulNX::Hook::Then SkinModelFixer::OnNetUpdateMeshGroupMask(MulNX::Hook* hk, RegC
     }
     using NetUpdateMeshGroupMask_t = void(*)(CS2::CModelState*, uint64_t*);
     reinterpret_cast<NetUpdateMeshGroupMask_t>(hk->pMaybeRawFunc)(pModelState, &mask);
-    return MulNX::Hook::Then::Return;
+    return tks::Hook::Then::Return;
 }
-MulNX::Hook::Then SkinModelFixer::OnRegenerateWeaponSkins(MulNX::Hook* hk, RegContext* ctx) {
+tks::Hook::Then SkinModelFixer::OnRegenerateWeaponSkins(tks::Hook* hk, RegContext* ctx) {
     for (int i = 0;i < 64;++i) {
         auto pCtrl = this->CS2Entitys->GetBaseEntity(i)->As<CS2::CCSPlayerController>();
         if (!pCtrl || !pCtrl->IsPlayerController())continue;
-        auto hPawn = MulNX::MRead(pCtrl->m_hPawn());
+        auto hPawn = tks::MRead(pCtrl->m_hPawn());
         auto pPawn = this->CS2Entitys->GetBaseEntityFromHandle(hPawn)->As<CS2::C_CSPlayerPawn>();
         if (!pPawn || !pPawn->IsPlayerPawn())continue;
         this->CheckHudWeaponMesh(pPawn);
     }
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }
 void SkinModelFixer::CheckHudWeaponMesh(CS2::C_CSPlayerPawn* pPawn) {
-    auto hHudModelArms = MulNX::MRead(pPawn->m_hHudModelArms());
+    auto hHudModelArms = tks::MRead(pPawn->m_hHudModelArms());
     auto pArmsEntity = this->CS2Entitys->GetBaseEntityFromHandle(hHudModelArms);
     if (!pArmsEntity)return;
 
-    auto pArmsSkel = static_cast<CS2::CSkeletonInstance*>(MulNX::MRead(pArmsEntity->pGameSceneNode()));
+    auto pArmsSkel = static_cast<CS2::CSkeletonInstance*>(tks::MRead(pArmsEntity->pGameSceneNode()));
     if (!pArmsSkel)return;
 
     CS2::C_BaseEntity* pHudWeaponEntity = nullptr;
     CS2::CSkeletonInstance* pHudWeaponSkel = nullptr;
 
-    for (auto pChild = MulNX::MRead(pArmsSkel->m_pChild());
+    for (auto pChild = tks::MRead(pArmsSkel->m_pChild());
         pChild != nullptr;
-        pChild = MulNX::MRead(pChild->m_pNextSibling())) {
+        pChild = tks::MRead(pChild->m_pNextSibling())) {
 
-        auto pOwner = MulNX::MRead(pChild->m_pOwner());
+        auto pOwner = tks::MRead(pChild->m_pOwner());
         if (!pOwner)continue;
         auto name = pOwner->GetEntityClassName();
         if (name && std::string_view(name) == "cs2_hudmodel_weapon") {
@@ -142,22 +142,22 @@ void SkinModelFixer::CheckHudWeaponMesh(CS2::C_CSPlayerPawn* pPawn) {
     }
     if (!pHudWeaponSkel || !pHudWeaponEntity)return;
 
-    auto hWorldWeapon = MulNX::MRead(pHudWeaponEntity->m_hOwnerEntity());
+    auto hWorldWeapon = tks::MRead(pHudWeaponEntity->m_hOwnerEntity());
     auto pWorldWeapon = this->CS2Entitys->GetBaseEntityFromHandle(hWorldWeapon);
     if (!pWorldWeapon)return;
 
-    auto pWorldSkel = static_cast<CS2::CSkeletonInstance*>(MulNX::MRead(pWorldWeapon->pGameSceneNode()));
+    auto pWorldSkel = static_cast<CS2::CSkeletonInstance*>(tks::MRead(pWorldWeapon->pGameSceneNode()));
     if (!pWorldSkel)return;
 
     auto* pWorldModelState = pWorldSkel->m_modelState();
     auto ppWorldModel = pWorldModelState->m_hModel();
 
-    if (MulNX::MRead(&ppWorldModel->binding) == nullptr)return;
+    if (tks::MRead(&ppWorldModel->binding) == nullptr)return;
 
     auto* pHudModelState = pHudWeaponSkel->m_modelState();
     auto* pWorldMS = pWorldSkel->m_modelState();
 
-    uint64_t worldMask = MulNX::MRead(pWorldMS->m_MeshGroupMask());
-    if (MulNX::MRead(pHudModelState->m_MeshGroupMask()) == worldMask)return;
+    uint64_t worldMask = tks::MRead(pWorldMS->m_MeshGroupMask());
+    if (tks::MRead(pHudModelState->m_MeshGroupMask()) == worldMask)return;
     this->pUpdateMeshGroupMask(pHudWeaponSkel, worldMask);
 }

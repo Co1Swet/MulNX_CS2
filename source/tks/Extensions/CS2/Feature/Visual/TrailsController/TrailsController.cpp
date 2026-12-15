@@ -1,5 +1,5 @@
 #include "TrailsController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/CSController/CSController.hpp>
 #include <Intro/HookConsole/HookConsole.hpp>
 #include <Mirror/ParticleManager/ParticleManager.hpp>
@@ -8,7 +8,7 @@
 
 using DrawStuff_t = void(*)(CS2::C_BaseCSGrenadeProjectile*, char);
 
-void TrailsController::HubPlayer(MulNX::Message* umsg) {
+void TrailsController::HubPlayer(tks::Message* umsg) {
     std::shared_lock lock(this->smutex);
     auto&& [uid] = umsg->Access<Steam64UID>();
 
@@ -21,11 +21,11 @@ void TrailsController::HubPlayer(MulNX::Message* umsg) {
     }
 
     if (ImGui::ColorEdit3("轨迹颜色", &currentColor.r)) {
-        MulNX::ColorTran tran;
+        tks::ColorTran tran;
         tran.PraseF1(currentColor.r, currentColor.g, currentColor.b, 1.0f);
         uint32_t rgba = tran.ToU255RGBA();
 
-        MulNX::Message msg("Trails/Player/Set"_hash);
+        tks::Message msg("Trails/Player/Set"_hash);
         auto&& [uidRef, color] = msg.Access<Steam64UID, uint32_t>();
         uidRef = uid;
         color = rgba;
@@ -33,7 +33,7 @@ void TrailsController::HubPlayer(MulNX::Message* umsg) {
     }
 }
 
-void TrailsController::HubTeam(MulNX::Message* umsg) {
+void TrailsController::HubTeam(tks::Message* umsg) {
     std::shared_lock lock(this->smutex);
     auto&& [team] = umsg->Access<CS2::ui8TeamNum>();
     if (team != CS2::ui8TeamNum::T && team != CS2::ui8TeamNum::CT) {
@@ -50,7 +50,7 @@ void TrailsController::HubTeam(MulNX::Message* umsg) {
     };
 
     if (ImGui::ColorEdit3("队伍尾迹颜色", &displayColor.r)) {
-        MulNX::Message msg;
+        tks::Message msg;
         if (team == CS2::ui8TeamNum::T)
             msg.type = "Trails/T/Set"_hash;
         else if (team == CS2::ui8TeamNum::CT)
@@ -58,14 +58,14 @@ void TrailsController::HubTeam(MulNX::Message* umsg) {
         else return;
 
         auto&& [rgba] = msg.Access<uint32_t>();
-        MulNX::ColorTran tran;
+        tks::ColorTran tran;
         tran.PraseF1(displayColor.r, displayColor.g, displayColor.b, 1.0f);
         rgba = tran.ToU255RGBA();
         this->PublishAsync(std::move(msg));
     }
 
     if (ImGui::Button("恢复尾迹颜色")) {
-        MulNX::Message msg;
+        tks::Message msg;
         if (team == CS2::ui8TeamNum::T)
             msg.type = "Trails/T/Clear"_hash;
         else if (team == CS2::ui8TeamNum::CT)
@@ -81,13 +81,13 @@ void TrailsController::Menu() {
 
     ImGui::Checkbox("投掷物提示小窗", this->sv_grenade_trajectory_prac_pipreview);
     bool changed = false;
-    MulNX::UI::Checkbox("启用投掷物轨迹", this->trailsEnable);
+    tks::UI::Checkbox("启用投掷物轨迹", this->trailsEnable);
     changed |= ImGui::SliderFloat("生存期 (s)", this->sv_grenade_trajectory_time_spectator, 0.0f, 10.0f);
     changed |= ImGui::SliderFloat("宽度", &propCopy.width, 0.1f, 5.0f);
     // changed |= ImGui::SliderFloat("透明度()", &propCopy.alpha, 0.0f, 1.0f);
 
     if (changed) {
-        MulNX::Message msg("Trails/Prop"_hash);
+        tks::Message msg("Trails/Prop"_hash);
         auto&& [lifetime, width, alpha] = msg.Access<float, float, float>();
         lifetime = *this->sv_grenade_trajectory_time_spectator;
         width = propCopy.width;
@@ -99,9 +99,9 @@ void TrailsController::Menu() {
 bool TrailsController::Init() {
     this->pParticleMgr = this->FindModule<ParticleManager>();
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message&) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message&) {
         auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Projectile::Func_BaseCSGrenadeProjectile_DrawStuff).Data();
-        ins->hkFunc_BaseCSGrenadeProjectile_DrawStuff = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkFunc_BaseCSGrenadeProjectile_DrawStuff = tks::Hook::Create(target, [](tks::Hook* hk, RegContext* ctx) {
             auto pProjectile = (CS2::C_BaseCSGrenadeProjectile*)ctx->rcx;
             char flag = *(char*)&ctx->rdx;
             if (*pProjectile->m_nSnapshotTrajectoryEffectIndex() == -1)
@@ -143,17 +143,17 @@ bool TrailsController::Init() {
 
 std::optional<TrailsController::ParticleColor> TrailsController::FindColor(CS2::C_CSPlayerPawn* pPawn, CS2::CCSPlayerController* pController) {
     if (pController) {
-        auto steamID = MulNX::MRead(pController->m_steamID());
+        auto steamID = tks::MRead(pController->m_steamID());
         auto it = this->playerColors.find(steamID);
         if (it != this->playerColors.end()) {
             return it->second;   // 直接使用 0-255 范围的颜色
         }
     }
-    auto team = MulNX::MRead(pPawn->m_iTeamNum());
+    auto team = tks::MRead(pPawn->m_iTeamNum());
     return (team == CS2::ui8TeamNum::T) ? this->TColor : this->CTColor;
 }
 
-MulNX::Hook::Then TrailsController::HandleOnCreate(CS2::C_BaseCSGrenadeProjectile* pProjectile) {
+tks::Hook::Then TrailsController::HandleOnCreate(CS2::C_BaseCSGrenadeProjectile* pProjectile) {
     std::shared_lock lock(this->smutex);
     if (this->trailsEnable) {
         this->prop.lifetime = *this->sv_grenade_trajectory_time_spectator;
@@ -162,37 +162,37 @@ MulNX::Hook::Then TrailsController::HandleOnCreate(CS2::C_BaseCSGrenadeProjectil
         this->prop.lifetime = 0;
     }
     try {
-        auto pPawn = this->CS2Entitys->GetBaseEntityFromHandle(MulNX::MRead(pProjectile->m_hThrower()))->As<CS2::C_CSPlayerPawn>();
-        auto pController = this->CS2Entitys->GetBaseEntityFromHandle(MulNX::MRead(pPawn->m_hController()))->As<CS2::CCSPlayerController>();
+        auto pPawn = this->CS2Entitys->GetBaseEntityFromHandle(tks::MRead(pProjectile->m_hThrower()))->As<CS2::C_CSPlayerPawn>();
+        auto pController = this->CS2Entitys->GetBaseEntityFromHandle(tks::MRead(pPawn->m_hController()))->As<CS2::CCSPlayerController>();
         auto bColor = this->FindColor(pPawn, pController);
 
         if (!bColor)
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
 
         int newIdx = -1;
         this->pParticleMgr->CreateParticle(&newIdx, "particles/entity/spectator_utility_trail.vpcf", 8, 0, 0, 0, 0);
         if (newIdx == -1)
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
 
         *pProjectile->m_nSnapshotTrajectoryEffectIndex() = newIdx;
-        *pProjectile->m_flTrajectoryTrailEffectCreationTime() = MulNX::MRead(&this->CS2->CSGlobalVars->curtime);
+        *pProjectile->m_flTrajectoryTrailEffectCreationTime() = tks::MRead(&this->CS2->CSGlobalVars->curtime);
         this->pParticleMgr->UpdateParticle(newIdx, 0x3, &this->prop, 0);
         this->pParticleMgr->UpdateParticle(newIdx, 0x10, &bColor.value(), 0);
-        return MulNX::Hook::Then::Continue;
+        return tks::Hook::Then::Continue;
     }
     catch (...) {
-        return MulNX::Hook::Then::Continue;
+        return tks::Hook::Then::Continue;
     }
 }
 
-MulNX::Hook::Then TrailsController::HandleOnUpdate(CS2::C_BaseCSGrenadeProjectile* pProjectile) {
+tks::Hook::Then TrailsController::HandleOnUpdate(CS2::C_BaseCSGrenadeProjectile* pProjectile) {
     std::shared_lock lock(this->smutex);
     this->pParticleMgr->UpdateParticle(
         *pProjectile->m_nSnapshotTrajectoryEffectIndex(), 0x3, &this->prop, 0);
-    return MulNX::Hook::Then::Return;
+    return tks::Hook::Then::Return;
 }
 
-void TrailsController::ProcessMsg(MulNX::Message& msg) {
+void TrailsController::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Trails/Enable"_hash: {
         this->trailsEnable = true;
@@ -205,7 +205,7 @@ void TrailsController::ProcessMsg(MulNX::Message& msg) {
     case "Trails/Player/Set"_hash: {
         auto&& [uid, rgba] = msg.Access<Steam64UID, uint32_t>();
         std::unique_lock lock(this->smutex);
-        MulNX::ColorTran tran;
+        tks::ColorTran tran;
         tran.PraseU255RGBA(rgba);
         ParticleColor col;
         tran.ToF255RGB(col.r, col.g, col.b);
@@ -226,7 +226,7 @@ void TrailsController::ProcessMsg(MulNX::Message& msg) {
     case "Trails/T/Set"_hash: {
         auto&& [rgba] = msg.Access<uint32_t>();
         std::unique_lock lock(this->smutex);
-        MulNX::ColorTran tran;
+        tks::ColorTran tran;
         tran.PraseU255RGBA(rgba);
         TrailsController::ParticleColor tColor;
         tran.ToF255RGB(tColor.r, tColor.g, tColor.b);
@@ -236,7 +236,7 @@ void TrailsController::ProcessMsg(MulNX::Message& msg) {
     case "Trails/CT/Set"_hash: {
         auto&& [rgba] = msg.Access<uint32_t>();
         std::unique_lock lock(this->smutex);
-        MulNX::ColorTran tran;
+        tks::ColorTran tran;
         tran.PraseU255RGBA(rgba);
         ParticleColor ctColor;
         tran.ToF255RGB(ctColor.r, ctColor.g, ctColor.b);

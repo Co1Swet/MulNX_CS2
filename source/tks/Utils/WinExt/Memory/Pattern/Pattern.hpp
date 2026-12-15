@@ -5,7 +5,7 @@
 #include <string>
 #include <optional>
 
-namespace MulNX {
+namespace tks {
     namespace Memory {
         // 内存模式类，表示一个特定的字节模式，包含通配符为?，提供匹配功能
         class Pattern {

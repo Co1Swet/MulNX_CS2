@@ -1,5 +1,5 @@
 #include "AVCodecManager.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <nlohmann/json.hpp>
 #include <algorithm>
 
@@ -69,7 +69,7 @@ bool AVCodecManager::Init() {
     return true;
 }
 
-void AVCodecManager::AddEncoder(MulNX::IVEncoder* pEncoder) {
+void AVCodecManager::AddEncoder(tks::IVEncoder* pEncoder) {
     if (!pEncoder) {
         this->LogError("尝试注册空的视频编码器");
         return;
@@ -86,8 +86,8 @@ void AVCodecManager::AddEncoder(MulNX::IVEncoder* pEncoder) {
     this->encoders.push_back(pEncoder);
 }
 
-MulNX::IVEncoder* AVCodecManager::FindEncoder(std::string_view name) const {
-    auto it = std::find_if(this->encoders.begin(), this->encoders.end(), [&](const MulNX::IVEncoder* encoder) {
+tks::IVEncoder* AVCodecManager::FindEncoder(std::string_view name) const {
+    auto it = std::find_if(this->encoders.begin(), this->encoders.end(), [&](const tks::IVEncoder* encoder) {
         return name == encoder->pModuleFromIVEncoder->GetNameView();
         });
     return it == this->encoders.end() ? nullptr : *it;
@@ -190,7 +190,7 @@ void AVCodecManager::ResolveStartupSelection() {
     this->LogError(std::string(this->selectionStatus));
 }
 
-MulNX::IVEncoder* AVCodecManager::GetCurrentVEncoder() {
+tks::IVEncoder* AVCodecManager::GetCurrentVEncoder() {
     auto currentName = this->currentEncoderName.load(std::memory_order_acquire);
     const std::string_view name = currentName ? std::string_view(*currentName) : std::string_view{};
     auto* encoder = this->FindEncoder(name);

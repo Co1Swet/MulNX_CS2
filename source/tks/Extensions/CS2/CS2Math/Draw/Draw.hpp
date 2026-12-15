@@ -2,7 +2,7 @@
 #include <DirectXMath.h>
 #include <tks/ThirdParty/imgui/imgui.h>
 
-namespace MulNX {
+namespace tks {
     class TransInfo {
     public:
         float* pMatrix = nullptr;

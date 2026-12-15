@@ -3,8 +3,8 @@
 #include <tks/ThirdParty/imgui/imgui_impl_win32.h>
 
 bool ImGuiBinder::Init() {
-    this->pUISystem = this->FindModule<MulNX::UISystem>();
-    this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
+    this->pUISystem = this->FindModule<tks::UISystem>();
+    this->pGraphicsManager = this->FindModule<tks::GraphicsManager>();
 
     this->SubscribeSync("GraphicsSync/D3D11/Init/Pre", [](auto&&...) {
         ins->ImGuiInit();
@@ -22,7 +22,7 @@ bool ImGuiBinder::Init() {
     
     this->SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Post", [](auto&&...) {
         if (!ImGui_ImplDX11_CreateDeviceObjects()) {
-            MulNX::ErrorTerminate("在重置后台缓冲区触发的ImGui资源重建中遇到错误！");
+            tks::ErrorTerminate("在重置后台缓冲区触发的ImGui资源重建中遇到错误！");
         }
         });
 

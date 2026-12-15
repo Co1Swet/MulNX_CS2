@@ -5,7 +5,7 @@
 
 class DeathMsgController final :public CSModule<DeathMsgController> {
     using HudDeathNotice_HandlePlayerDeath_t = char*(*)(uintptr_t hudThis, uintptr_t event);
-    std::unique_ptr<MulNX::Hook> hkHudDeathNotice_HandlePlayerDeath = nullptr;
+    std::unique_ptr<tks::Hook> hkHudDeathNotice_HandlePlayerDeath = nullptr;
     HudDeathNotice_HandlePlayerDeath_t pRawHudDeathNotice_HandlePlayerDeath = nullptr;
 
     MulReflFloat(fLifeTimeOverride, -1.0f);
@@ -21,9 +21,9 @@ class DeathMsgController final :public CSModule<DeathMsgController> {
     std::unordered_set<Steam64UID> whitelist;
     
     void Menu();
-    void HubPlayer(MulNX::Message* umsg);
+    void HubPlayer(tks::Message* umsg);
     bool Init();
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     bool ShouldShow(CS2::CGameEvent* pEvent);
-    MulNX::Hook::Then OnPlayerDeath(RegContext* ctx);
+    tks::Hook::Then OnPlayerDeath(RegContext* ctx);
 };

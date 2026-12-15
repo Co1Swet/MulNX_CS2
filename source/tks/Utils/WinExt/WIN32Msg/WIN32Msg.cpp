@@ -1,6 +1,6 @@
 #include "WIN32Msg.hpp"
 
-bool MulNX::Win32::IsMouseMessage(UINT uMsg) {
+bool tks::Win32::IsMouseMessage(UINT uMsg) {
 	switch (uMsg) {
 	case WM_MOUSEMOVE:
 	case WM_LBUTTONDOWN: case WM_LBUTTONUP: case WM_LBUTTONDBLCLK:
@@ -18,7 +18,7 @@ bool MulNX::Win32::IsMouseMessage(UINT uMsg) {
 		return false;
 	}
 }
-bool MulNX::Win32::IsKeyboardMessage(UINT uMsg) {
+bool tks::Win32::IsKeyboardMessage(UINT uMsg) {
 	switch (uMsg) {
     case WM_KEYDOWN: case WM_KEYUP:
     case WM_CHAR:
@@ -33,7 +33,7 @@ bool MulNX::Win32::IsKeyboardMessage(UINT uMsg) {
 		return false;
 	}
 }
-bool MulNX::Win32::IsImeMessage(UINT uMsg) {
+bool tks::Win32::IsImeMessage(UINT uMsg) {
     switch (uMsg) {
     case WM_IME_STARTCOMPOSITION:
     case WM_IME_ENDCOMPOSITION:

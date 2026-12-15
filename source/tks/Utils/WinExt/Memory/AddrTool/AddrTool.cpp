@@ -2,16 +2,16 @@
 #include <Windows.h>
 #include <Zydis/Zydis.h>
 
-MulNX::Addr::TargetInfo MulNX::Addr::AnalyseTarget(uint8_t* target) {
+tks::Addr::TargetInfo tks::Addr::AnalyseTarget(uint8_t* target) {
     ZydisDecoder decoder;
     ZydisDecoderInit(&decoder, ZYDIS_MACHINE_MODE_LONG_64, ZYDIS_STACK_WIDTH_64);
 
-    MulNX::Addr::TargetInfo targetInfo{};
+    tks::Addr::TargetInfo targetInfo{};
 
     uint8_t* currentBegin = target;
     std::ptrdiff_t currentCmdSize = 1;
     for (;;++currentCmdSize) {
-        MulNX::Memory::Asm::Code currentCmd(currentBegin, currentBegin + currentCmdSize);
+        tks::Memory::Asm::Code currentCmd(currentBegin, currentBegin + currentCmdSize);
 
         ZydisDecodedInstruction instr;
         ZydisDecodedOperand operands[ZYDIS_MAX_OPERAND_COUNT];
@@ -24,7 +24,7 @@ MulNX::Addr::TargetInfo MulNX::Addr::AnalyseTarget(uint8_t* target) {
             continue;
         }
         else {
-            MulNX::Addr::AsmCmdInfo info;
+            tks::Addr::AsmCmdInfo info;
             info.addr = currentBegin;
             info.size = currentCmdSize;
             info.code = currentCmd;
@@ -40,7 +40,7 @@ MulNX::Addr::TargetInfo MulNX::Addr::AnalyseTarget(uint8_t* target) {
     return targetInfo;
 }
 
-void* MulNX::Addr::TryAlloc(uintptr_t target, size_t size) {
+void* tks::Addr::TryAlloc(uintptr_t target, size_t size) {
     SYSTEM_INFO si;
     GetSystemInfo(&si);
 
@@ -96,8 +96,8 @@ void* MulNX::Addr::TryAlloc(uintptr_t target, size_t size) {
 #include <unordered_map>
 #include <cstring>
 
-std::expected<MulNX::Memory::Asm::Code, std::string> MulNX::Addr::FixRelativeInstructions(
-    const MulNX::Memory::Asm::Code& raw_code,
+std::expected<tks::Memory::Asm::Code, std::string> tks::Addr::FixRelativeInstructions(
+    const tks::Memory::Asm::Code& raw_code,
     uintptr_t old_base,
     uintptr_t new_base) {
     ZydisDecoder decoder;
@@ -180,7 +180,7 @@ std::expected<MulNX::Memory::Asm::Code, std::string> MulNX::Addr::FixRelativeIns
         };
 
     // ===================== Pass 2: 生成字节 =====================
-    MulNX::Memory::Asm::Code fixed;
+    tks::Memory::Asm::Code fixed;
     fixed.reserve(raw_code.size() + 32);
 
     for (auto& e : es) {

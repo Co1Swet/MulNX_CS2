@@ -17,7 +17,7 @@ class CampathManager final : public CamSysModule<CampathManager>, public DemModu
     void UI()const;
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 
     FreeCameraPath* CampathCreate(const std::string& name);
     bool CampathSaveAll();
@@ -26,11 +26,11 @@ class CampathManager final : public CamSysModule<CampathManager>, public DemModu
     bool CampathDelete(const std::string& name);
     bool CampathClearAll();
 
-    void ProcessModifyMsg(MulNX::Message& msg);
+    void ProcessModifyMsg(tks::Message& msg);
     void CampathGeneratePath(const std::string& name);
     void CampathGenerateKeyframes(FreeCameraPath& campath,
-        const MulNX::Math::CameraKeyframe& startFrame,
-        const MulNX::Math::CameraKeyframe& endFrame,
+        const tks::Math::CameraKeyframe& startFrame,
+        const tks::Math::CameraKeyframe& endFrame,
         const std::vector<DirectX::XMFLOAT3>& positions);
 public:
     std::shared_ptr<FreeCameraPath> FindCampath(const std::string& name,

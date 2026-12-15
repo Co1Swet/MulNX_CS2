@@ -29,7 +29,7 @@ bool DemoJSONReader::Init() {
     return true;
 }
 
-void DemoJSONReader::ProcessMsg(MulNX::Message& msg) {
+void DemoJSONReader::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Demo/JSON/Read"_hash: {
         this->OnJSONMsg(msg);
@@ -38,7 +38,7 @@ void DemoJSONReader::ProcessMsg(MulNX::Message& msg) {
     }
 }
 
-void DemoJSONReader::OnJSONMsg(MulNX::Message& msg) {
+void DemoJSONReader::OnJSONMsg(tks::Message& msg) {
     auto r = this->ParseDemoPath(msg);
     if (!r) {
         auto&& [key, demoName, errorMsg] = r.error();
@@ -140,7 +140,7 @@ void DemoJSONReader::ReadJSON(const std::string& kDir, const fs::path& filePath)
         info.rounds.push_back(std::move(round));
     }
 
-    auto [msg, rp] = MulNX::Message::Create<Demo::Info>("Demo/Info/Load"_hash, std::move(info));
+    auto [msg, rp] = tks::Message::Create<Demo::Info>("Demo/Info/Load"_hash, std::move(info));
     this->PublishAsync(std::move(msg));
     this->PublishAsync("Demo/Refresh"_hash);
 }

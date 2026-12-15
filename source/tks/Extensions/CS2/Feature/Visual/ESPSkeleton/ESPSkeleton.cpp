@@ -1,5 +1,5 @@
 #include "ESPSkeleton.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/HookView/HookView.hpp>
 
 void ESPSkeleton::DrawSkelgton(CS2::C_CSPlayerPawn* pPawn) {
@@ -9,11 +9,11 @@ void ESPSkeleton::DrawSkelgton(CS2::C_CSPlayerPawn* pPawn) {
             auto iEnd = chain[i + 1];
             auto start = pPawn->GetBonePos(iStart);
             auto end = pPawn->GetBonePos(iEnd);
-            MulNX::TransInfo info;
+            tks::TransInfo info;
             info.pMatrix = this->CS2View->GetViewMatrix();
             info.windowHeight = this->CS2View->GetWinHeight();
             info.windowWidth = this->CS2View->GetWinWidth();
-            MulNX::UI::DrawWorldLine(start, end, info, IM_COL32(255, 0, 0, 255));
+            tks::UI::DrawWorldLine(start, end, info, IM_COL32(255, 0, 0, 255));
         }
     }
 }
@@ -24,7 +24,7 @@ void ESPSkeleton::Draw() {
         for (int i = 0;i < this->CS2->client.dwGameEntitySystem_highestEntityIndex() && i < 30;++i) {
             auto pController = this->CS2Entitys->GetBaseEntity(i)->As<CS2::CCSPlayerController>();
             if (!pController)continue;
-            auto hPawn = MulNX::MRead(pController->m_hPlayerPawn());
+            auto hPawn = tks::MRead(pController->m_hPlayerPawn());
             auto pPawn = this->CS2Entitys->GetBaseEntityFromHandle(hPawn)->As<CS2::C_CSPlayerPawn>();
             if (!pPawn)continue;
             this->DrawSkelgton(pPawn);
@@ -51,7 +51,7 @@ bool ESPSkeleton::Init() {
 
     this->UIRegisterBackground("DrawSkeleton", [](auto&&...) {return ins->Draw();});
     this->UIRegisterCallback("UI.XRay", [](auto&&...) {
-        MulNX::UI::Checkbox("骨骼绘制", ins->enable);
+        tks::UI::Checkbox("骨骼绘制", ins->enable);
         return true;
         });
 

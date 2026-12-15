@@ -3,10 +3,10 @@
 #include <tks/Extensions/GraphicsManager/GraphicsManager.hpp>
 
 class RendCtrlAPI final :public CSModule<RendCtrlAPI> {
-    MulNX::GraphicsManager* pGraphicsManager = nullptr;
+    tks::GraphicsManager* pGraphicsManager = nullptr;
     // -------------------------------------------------------
     ComPtr<ID3D11BlendState> RT_pBSNoDraw = nullptr;
-    std::unique_ptr<MulNX::Hook> hkOMSetBlendState = nullptr;
+    std::unique_ptr<tks::Hook> hkOMSetBlendState = nullptr;
     using OMSetBlendState_t = void(*)(ID3D11DeviceContext*, ID3D11BlendState*, const FLOAT*, UINT);
     OMSetBlendState_t pRawOMSetBlendState = nullptr;
 
@@ -14,19 +14,19 @@ class RendCtrlAPI final :public CSModule<RendCtrlAPI> {
     ComPtr<ID3D11BlendState> pSavedBlendState = nullptr;
     FLOAT savedBlendFactor[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
     UINT savedSampleMask = 0xffffffff;
-    MulNX::Hook::Then RT_OnOMSetBlendState(MulNX::Hook* hk, RegContext* ctx);
+    tks::Hook::Then RT_OnOMSetBlendState(tks::Hook* hk, RegContext* ctx);
     void RT_BlockColor();
     void RT_UnblockColor();
     // --------------------------------------------------------------------------------
     ComPtr<ID3D11DepthStencilState> RT_pDSSNoDrawDepth = nullptr;
-    std::unique_ptr<MulNX::Hook> hkOMSetDepthStencilState = nullptr;
+    std::unique_ptr<tks::Hook> hkOMSetDepthStencilState = nullptr;
     using OMSetDepthStencilState_t = void(*)(ID3D11DeviceContext*, ID3D11DepthStencilState*, UINT);
     OMSetDepthStencilState_t pRawOMSetDepthStencilState = nullptr;
 
     bool RT_bBlockDepth = false;
     ComPtr<ID3D11DepthStencilState> pSavedDepthStencilState = nullptr;
     UINT savedStencilRef = 0;
-    MulNX::Hook::Then RT_OnOMSetDepthStencilState(MulNX::Hook* hk, RegContext* ctx);
+    tks::Hook::Then RT_OnOMSetDepthStencilState(tks::Hook* hk, RegContext* ctx);
     void RT_BlockDepth();
     void RT_UnblockDepth();
 

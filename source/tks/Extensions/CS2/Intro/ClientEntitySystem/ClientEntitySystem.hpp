@@ -1,9 +1,9 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 #include <Game/tree/tree.hpp>
 
 class CSController;
-class ClientEntitySystem final :public MulNX::Module<ClientEntitySystem> {
+class ClientEntitySystem final :public tks::Module<ClientEntitySystem> {
     CSController* CS2 = nullptr;
 
     bool Init()override;

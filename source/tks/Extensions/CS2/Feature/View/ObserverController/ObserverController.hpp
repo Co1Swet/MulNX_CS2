@@ -6,5 +6,5 @@ class ObserverController final : public CSModule<ObserverController>, public Ent
     void SpecSteam64UID(Steam64UID uid);
 
     bool Init() override;
-    void ProcessMsg(MulNX::Message& Msg) override;
+    void ProcessMsg(tks::Message& Msg) override;
 };

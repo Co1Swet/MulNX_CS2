@@ -1,4 +1,4 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 
-MulNX::Core::ModuleManager& CreateCS2RendingModules(MulNX::Core::ModuleManager& manager);
+tks::Framework::ModuleManager& CreateCS2RendingModules(tks::Framework::ModuleManager& manager);

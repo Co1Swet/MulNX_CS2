@@ -9,13 +9,13 @@ class FreeCameraController final :public CSModule<FreeCameraController>, public 
     MulReflFloat(moveSpeed, 100.0f); // 移动速度 (单位/秒)
     std::atomic<bool> EnableControl = false;
 
-    MulNX::KeyCheckPack kMovUp;
-    MulNX::KeyCheckPack kMovDown;
+    tks::KeyCheckPack kMovUp;
+    tks::KeyCheckPack kMovDown;
 
     std::chrono::steady_clock::time_point LastUpdateTime = std::chrono::steady_clock::now();
     void Menu();
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 
     bool HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, bool& camLeavePlayer)override;
 };

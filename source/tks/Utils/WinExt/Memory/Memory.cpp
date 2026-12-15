@@ -1,7 +1,7 @@
 #include "Memory.hpp"
 #include <stdexcept>
 
-std::expected<std::string, MulNX::Exception> MulNX::Memory::ReadString(const char* target, std::source_location where) {
+std::expected<std::string, tks::Exception> tks::Memory::ReadString(const char* target, std::source_location where) {
     if (target == nullptr) {
         return {};
     }
@@ -10,9 +10,9 @@ std::expected<std::string, MulNX::Exception> MulNX::Memory::ReadString(const cha
     while (true) {
         char c = '\0';
         try {
-            c = MulNX::MRead(it++);
+            c = tks::MRead(it++);
         }
-        catch (MulNX::Exception& e) {
+        catch (tks::Exception& e) {
             e.SetWhere(where);
             return std::unexpected(e);
         }
@@ -23,7 +23,7 @@ std::expected<std::string, MulNX::Exception> MulNX::Memory::ReadString(const cha
     }
     return result;
 }
-bool MulNX::Memory::ReadWString(const uintptr_t Address, wchar_t* Buffer, size_t BufferCount) {
+bool tks::Memory::ReadWString(const uintptr_t Address, wchar_t* Buffer, size_t BufferCount) {
     if (Buffer == nullptr || BufferCount == 0) {
         return false;
     }

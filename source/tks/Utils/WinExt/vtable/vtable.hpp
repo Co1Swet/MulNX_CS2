@@ -54,14 +54,14 @@ public:
     // 获取虚表指针（vptr）的值
     uintptr_t GetVTablePtr() {
         // 对象首地址处存放着指向虚函数表的指针
-        return MulNX::MRead(reinterpret_cast<uintptr_t*>(this));
+        return tks::MRead(reinterpret_cast<uintptr_t*>(this));
     }
 
     // 获取虚函数表中第 index 个函数的地址（原始整数形式）
     uintptr_t GetVFuncPtr(int index) {
         uintptr_t vptr = GetVTablePtr();
         uintptr_t* vtable = reinterpret_cast<uintptr_t*>(vptr);
-        return MulNX::MRead(&vtable[index]);  // 返回函数入口地址
+        return tks::MRead(&vtable[index]);  // 返回函数入口地址
     }
 
     // 返回一个可调用对象 VExecuter，支持函数类型语法

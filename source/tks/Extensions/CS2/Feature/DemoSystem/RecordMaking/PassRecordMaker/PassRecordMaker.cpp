@@ -1,5 +1,5 @@
 #include "PassRecordMaker.hpp"
-#include <tks/Core/Base/fs.hpp>
+#include <tks/Framework/Base/fs.hpp>
 #include <tks/Utils/ZipArchive.hpp>
 #include <Intro/HookConsole/HookConsole.hpp>
 #include <Feature/DemoSystem/RecordMaking/AutoRecordRule/AutoRecordRule.hpp>
@@ -24,7 +24,7 @@ bool PassRecordMaker::Init() {
     else {
         for (const auto& zipFile : *zipFiles) {
             const auto zipPath = demoInputPath / zipFile;
-            auto extracted = MulNX::Archive::ExtractZipFiles(zipPath, demoInputPath, ".dem");
+            auto extracted = tks::Archive::ExtractZipFiles(zipPath, demoInputPath, ".dem");
             if (!extracted) {
                 this->LogError(std::format("解压 Demo 失败 {}: {}", zipPath.string(), extracted.error().message()));
                 continue;
@@ -43,7 +43,7 @@ bool PassRecordMaker::Init() {
     return true;
 }
 
-void PassRecordMaker::ProcessMsg(MulNX::Message& msg) {
+void PassRecordMaker::ProcessMsg(tks::Message& msg) {
     switch (msg.type) { 
     case "Demo/Record/Make/Auto"_hash: {
         auto r = this->ParseDemoPath(msg);
@@ -64,14 +64,14 @@ void PassRecordMaker::ProcessMsg(MulNX::Message& msg) {
     }
 }
 
-MulNX::CoTask PassRecordMaker::AsyncWaitInfo(bool& succ, const std::string& key, const std::string& demoName) {
-    auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Analyze"_hash);
+tks::CoTask PassRecordMaker::AsyncWaitInfo(bool& succ, const std::string& key, const std::string& demoName) {
+    auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Analyze"_hash);
     rp->str1 = key;
     rp->str2 = demoName;
     this->PublishAsync(std::move(msg));
 
     while (true) {
-        MulNX::Message* pMsg = nullptr;
+        tks::Message* pMsg = nullptr;
         co_await this->WaitMsgForever("Demo/Info/Notify"_hash, pMsg);
         auto r = this->ParseDemoPath(*pMsg);
         if (!r)continue;
@@ -85,7 +85,7 @@ MulNX::CoTask PassRecordMaker::AsyncWaitInfo(bool& succ, const std::string& key,
     }
 }
 
-MulNX::CoTask PassRecordMaker::EnsureMake(std::string key, std::string demoName, std::optional<Steam64UID> localSteamUID) {
+tks::CoTask PassRecordMaker::EnsureMake(std::string key, std::string demoName, std::optional<Steam64UID> localSteamUID) {
     auto p = this->pDemSys->GetDemoInfo(key, demoName);
     if (!p) {
         this->LogInfo(std::format("Demo {} 的信息尚未加载，即将发送分析请求", demoName));
@@ -112,7 +112,7 @@ MulNX::CoTask PassRecordMaker::EnsureMake(std::string key, std::string demoName,
         this->PublishAsync(std::move(request));
     }
 
-    MulNX::Message barrier("Demo/Record/Commit/Demo"_hash);
+    tks::Message barrier("Demo/Record/Commit/Demo"_hash);
     auto&& [autoRecord, forceConcat] = barrier.Access<bool, bool>();
     autoRecord = plan.autoStart;
     forceConcat = localSteamUID.has_value();
@@ -125,7 +125,7 @@ MulNX::CoTask PassRecordMaker::EnsureMake(std::string key, std::string demoName,
     co_return;
 }
 
-MulNX::CoTask PassRecordMaker::OnUID(Steam64UID uid) {
+tks::CoTask PassRecordMaker::OnUID(Steam64UID uid) {
     auto path = this->Path()->PathGetFromKey("kDemoInputLocalPlayer").value();
     try {
         auto f = YAML::LoadFilePath(path / "Config.yaml");

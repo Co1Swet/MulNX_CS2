@@ -1,8 +1,8 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
-#include <tks/Core/Base/fs.hpp>
+#include <tks/Framework/Framework.hpp>
+#include <tks/Framework/Base/fs.hpp>
 
-class CS2HelperController final :public MulNX::Module<CS2HelperController> {
+class CS2HelperController final :public tks::Module<CS2HelperController> {
     class DLLInjectHelper* pInjectHelper = nullptr;
     fs::path CS2OBToolPath;
     fs::path dirTools;

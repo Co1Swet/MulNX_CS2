@@ -1,14 +1,14 @@
 #include "SpeakingController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/HookConsole/HookConsole.hpp>
 
 void SpeakingController::Menu() {
-    MulNX::UI::Checkbox("语音名单模式（不属于白名单的禁言）", this->listMode);
-    MulNX::UI::Checkbox("自动激活玩家语音", this->autoActiveTeamVoice);
-    MulNX::UI::Checkbox("仅播放当前观战玩家的阵营语音(默认激活所有玩家语音)", this->onlyCurOBingSameTeam);
+    tks::UI::Checkbox("语音名单模式（不属于白名单的禁言）", this->listMode);
+    tks::UI::Checkbox("自动激活玩家语音", this->autoActiveTeamVoice);
+    tks::UI::Checkbox("仅播放当前观战玩家的阵营语音(默认激活所有玩家语音)", this->onlyCurOBingSameTeam);
 }
 bool SpeakingController::Init() {
-    this->SubscribeSync("Hook/Source2Client002::Inited", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/Source2Client002::Inited", [](tks::Message& msg) {
         ins->tv_listen_voice_indices = ins->CS2Con->GetCVarByName("tv_listen_voice_indices")->GetPtr<int>();
         ins->tv_listen_voice_indices_h = ins->CS2Con->GetCVarByName("tv_listen_voice_indices_h")->GetPtr<int>();
         });
@@ -27,7 +27,7 @@ bool SpeakingController::Init() {
         try {
             ins->Main();
         }
-        catch (const MulNX::Exception& e) {
+        catch (const tks::Exception& e) {
             ins->LogError(e);
         }
         return true;
@@ -36,7 +36,7 @@ bool SpeakingController::Init() {
     return true;
 }
 
-void SpeakingController::ProcessMsg(MulNX::Message& msg) {
+void SpeakingController::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "PlayerVoice/EnableOne"_hash: {
         auto&& [uid] = msg.Access<Steam64UID>();
@@ -69,7 +69,7 @@ void SpeakingController::ProcessMsg(MulNX::Message& msg) {
 }
 
 bool SpeakingController::CheckState(int index, CS2::CCSPlayerController* controller, CS2::C_CSPlayerPawn* pawn) const {
-    auto steam64UID = MulNX::MRead(controller->m_steamID());
+    auto steam64UID = tks::MRead(controller->m_steamID());
     if (steam64UID == 0) return false;
     // 黑白名单优先
     auto it = this->checkList.find(steam64UID);
@@ -87,8 +87,8 @@ bool SpeakingController::CheckState(int index, CS2::CCSPlayerController* control
     // 仅播放当前观战者同阵营玩家的语音
     auto curOBing = this->CS2Entitys->TryGetObservingPawn();
     if (!curOBing) return false;
-    auto OBingTeam = MulNX::MRead(curOBing->m_iTeamNum());
-    auto team = MulNX::MRead(controller->m_iTeamNum());
+    auto OBingTeam = tks::MRead(curOBing->m_iTeamNum());
+    auto team = tks::MRead(controller->m_iTeamNum());
     if (team != OBingTeam) return false;
     return true;
 }
@@ -101,7 +101,7 @@ void SpeakingController::OnItPlayer(int index, CS2::CCSPlayerController* control
     try {
         shouldListen = this->CheckState(index, controller, pawn);
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogWarning(e);
         shouldListen = false;
     }

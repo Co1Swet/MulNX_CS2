@@ -1,6 +1,6 @@
 #include "../Assembler.hpp"
 
-using namespace MulNX::Memory;
+using namespace tks::Memory;
 
 Asm::Assembler& Asm::Assembler::pop(Reg r) {
     Begin();

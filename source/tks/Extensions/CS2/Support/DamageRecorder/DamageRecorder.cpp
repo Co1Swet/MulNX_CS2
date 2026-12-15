@@ -4,11 +4,11 @@
 #include <Game/StaticWeapons/StaticWeapons.hpp>
 
 bool DamageRecorder::Init() {
-    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [](tks::Message& msg) {
         try {
             ins->HandleOnPlayerHurt(msg);
         }
-        catch (const MulNX::Exception& e) {
+        catch (const tks::Exception& e) {
             ins->LogError(e);
         }
         });
@@ -22,7 +22,7 @@ bool DamageRecorder::Init() {
     return true;
 }
 
-void DamageRecorder::HandleOnPlayerHurt(MulNX::Message& msg) {
+void DamageRecorder::HandleOnPlayerHurt(tks::Message& msg) {
     auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
 
     static CS2::CKV3MemberName attacker{ this->CS2Hashs->attacker, -1, nullptr };
@@ -40,14 +40,14 @@ void DamageRecorder::HandleOnPlayerHurt(MulNX::Message& msg) {
 
     auto pVictimController = pEvent->GetPlayerController(userid);
 
-    auto attackerId = MulNX::MRead(pAttackerController->m_steamID());
+    auto attackerId = tks::MRead(pAttackerController->m_steamID());
     auto oID = this->CS2Entitys->TryGetObservingSteam64UID();
-    auto victimId = MulNX::MRead(pVictimController->m_steamID());
+    auto victimId = tks::MRead(pVictimController->m_steamID());
 
     auto hitgroupValue = pEvent->GetInt(hitgroup);
     auto healthValue = pEvent->GetInt(health);
     auto pVictimPawn = pEvent->GetPlayerPawn(userid);
-    auto preHP = MulNX::MRead(pVictimPawn->m_iOldHealth());
+    auto preHP = tks::MRead(pVictimPawn->m_iOldHealth());
     auto reallyDamage = preHP - healthValue;
     auto damageValue = pEvent->GetInt(damage);
     auto pWeaponName = pEvent->GetString(weapon);

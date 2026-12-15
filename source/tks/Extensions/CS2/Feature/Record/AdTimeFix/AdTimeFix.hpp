@@ -5,8 +5,8 @@ class AdTimeFix final : public CSModule<AdTimeFix> {
     inline static AdTimeFix* pThis = nullptr;
 
     using Plat_FloatTime_t = double(*)(void);
-    MulNX::Memory::IatHook hkPanorama_Plat_FloatTime{};
-    MulNX::Memory::IatHook hkScenesystem_Plat_FloatTime{};
+    tks::Memory::IatHook hkPanorama_Plat_FloatTime{};
+    tks::Memory::IatHook hkScenesystem_Plat_FloatTime{};
     Plat_FloatTime_t pRawPlat_FloatTime = nullptr;
 
     double OnGetTime(void);

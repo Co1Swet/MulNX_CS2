@@ -1,5 +1,5 @@
 #pragma once
-#include <tks/Core/Common/Type.hpp>
+#include <tks/Framework/Common/Type.hpp>
 #include <tks/Utils/WinExt/Memory/Region/Region.hpp>
 #include <cstdint>
 #include <cstddef>
@@ -7,7 +7,7 @@
 #include <Windows.h>
 #include <Psapi.h>
 
-namespace MulNX::Memory {
+namespace tks::Memory {
     class DllModule {
         static bool GetModuleInfo(const wchar_t* moduleName, uintptr_t& baseAddr, size_t& moduleSize);
         static bool GetTextSectionRange(uintptr_t moduleBase, uintptr_t& textStart, size_t& textSize);

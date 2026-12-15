@@ -14,7 +14,7 @@ bool DemRecordPassManager::Init() {
         .SubscribeAsync("Demo/Record/Commit/All")
         ;
 
-    this->SubscribeSync("Demo/Record/Task/End", [](MulNX::Message& msg) {
+    this->SubscribeSync("Demo/Record/Task/End", [](tks::Message& msg) {
         ins->OnTaskEnd(msg);
         });
 
@@ -30,7 +30,7 @@ bool DemRecordPassManager::Init() {
     return true;
 }
 
-void DemRecordPassManager::ProcessMsg(MulNX::Message& msg) {
+void DemRecordPassManager::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Demo/Record/Enqueue"_hash: {
         auto task = std::move(*msg.asp.get<Demo::Record::Task>());
@@ -78,10 +78,10 @@ void DemRecordPassManager::AddTask(Demo::Record::Task&& task) {
     this->bufferTasks[path].push_back(std::move(task));
 }
 
-void DemRecordPassManager::OnRemove(MulNX::Message& msg) {
+void DemRecordPassManager::OnRemove(tks::Message& msg) {
     std::unique_lock lock(this->smutex);
 
-    auto pNetExt = msg.asp.get<MulNX::NetExt>();
+    auto pNetExt = msg.asp.get<tks::NetExt>();
     if (!pNetExt)return this->LogError("移除消息无有效的载荷");
     const auto& path = pNetExt->str1;
     auto it = this->bufferTasks.find(path);
@@ -96,10 +96,10 @@ void DemRecordPassManager::OnRemove(MulNX::Message& msg) {
     vec.erase(vec.begin() + index);
 }
 
-void DemRecordPassManager::OnRemovePass(MulNX::Message& msg) {
+void DemRecordPassManager::OnRemovePass(tks::Message& msg) {
     std::unique_lock lock(this->smutex);
 
-    auto pNetExt = msg.asp.get<MulNX::NetExt>();
+    auto pNetExt = msg.asp.get<tks::NetExt>();
     if (!pNetExt)return this->LogError("移除 Pass 消息无有效的载荷");
 
     const auto& path = pNetExt->str1;
@@ -110,7 +110,7 @@ void DemRecordPassManager::OnRemovePass(MulNX::Message& msg) {
     this->bufferTasks.erase(it);
 }
 
-void DemRecordPassManager::OnCommitAll(MulNX::Message& msg) {
+void DemRecordPassManager::OnCommitAll(tks::Message& msg) {
     std::unique_lock lock(this->smutex);
     auto&& [autoRecord, forceConcat] = msg.Access<bool, bool>();
     auto taskMap = std::move(this->bufferTasks);
@@ -126,10 +126,10 @@ void DemRecordPassManager::OnCommitAll(MulNX::Message& msg) {
             token, this->autoConcat.load() || forceConcat, isLast);
     }
 }
-void DemRecordPassManager::OnCommit(MulNX::Message& msg) {
+void DemRecordPassManager::OnCommit(tks::Message& msg) {
     std::unique_lock lock(this->smutex);
     auto&& [autoRecord, forceConcat] = msg.Access<bool, bool>();
-    auto pNetExt = msg.asp.get<MulNX::NetExt>();
+    auto pNetExt = msg.asp.get<tks::NetExt>();
     if (!pNetExt)return this->LogError("空载荷");
 
     const auto& path = pNetExt->str1;
@@ -150,7 +150,7 @@ void DemRecordPassManager::Commit(std::vector<Demo::Record::Task>&& rTasks,
     const bool autoConcat, const bool isLast)const {
 
     token->createdAt = std::chrono::system_clock::now();
-    token->createdAtStr = MulNX::Time::ToTimestamp(token->createdAt);
+    token->createdAtStr = tks::Time::ToTimestamp(token->createdAt);
     if (autoConcat) {
         token->concatTarget = this->Path()->PathGetForShared("Videos") / (token->createdAtStr + ".mp4");
     }
@@ -166,7 +166,7 @@ void DemRecordPassManager::Commit(std::vector<Demo::Record::Task>&& rTasks,
     this->pDemMergePass->ApplyPass(pass.rTasks); // 依赖前一步的有序性
     this->pDemSortPass->ApplyPass(pass.rTasks); // 再跑一次排序
 
-    auto [msg, rp] = MulNX::Message::Create<Demo::Record::Pass>("Demo/Pass/Commit"_hash);
+    auto [msg, rp] = tks::Message::Create<Demo::Record::Pass>("Demo/Pass/Commit"_hash);
     pass.token = token;
     *rp = std::move(pass);
     ++token->passCount;
@@ -178,7 +178,7 @@ void DemRecordPassManager::Commit(std::vector<Demo::Record::Task>&& rTasks,
     this->PublishAsync("Demo/Pass/Start"_hash);
     this->LogInfo("根据设置自动触发录制");
 }
-void DemRecordPassManager::OnTaskEnd(MulNX::Message& msg) {
+void DemRecordPassManager::OnTaskEnd(tks::Message& msg) {
     auto&& [recordSucc, pPass, iIndex, drop, pOutputDir] =
         msg.Access<bool, const Demo::Record::Pass*, size_t, bool, const fs::path*>();
 
@@ -191,7 +191,7 @@ void DemRecordPassManager::OnTaskEnd(MulNX::Message& msg) {
     }
     if (!token->concatTarget.has_value())return;
 
-    auto [add, rp] = MulNX::Message::Create<MulNX::NetExt>("Media/Concat/Add"_hash);
+    auto [add, rp] = tks::Message::Create<tks::NetExt>("Media/Concat/Add"_hash);
     rp->str1 = token->concatTarget.value();
     rp->str2 = (*pOutputDir / (task.fileNameNoExt + ".mp4")).string();
     this->PublishAsync(std::move(add));
@@ -203,7 +203,7 @@ void DemRecordPassManager::OnTokenDestroy(Demo::Record::Token* token) {
     if (token->passCount == 0)return;
     if (!token->concatTarget.has_value())return;
 
-    auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Media/Concat/End"_hash);
+    auto [msg, rp] = tks::Message::Create<tks::NetExt>("Media/Concat/End"_hash);
     rp->str1 = token->concatTarget.value();
     this->PublishAsync(std::move(msg));
 }

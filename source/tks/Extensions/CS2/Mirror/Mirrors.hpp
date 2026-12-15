@@ -1,4 +1,4 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 
-MulNX::Core::ModuleManager& CreateCS2MirrorModules(MulNX::Core::ModuleManager& manager);
+tks::Framework::ModuleManager& CreateCS2MirrorModules(tks::Framework::ModuleManager& manager);

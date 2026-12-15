@@ -24,8 +24,8 @@ void CopyAudioSamples(av::AudioSamples& destination, int destinationOffset,
 }
 
 bool AEncodeHelper::Init() {
-    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
-        auto&& [info] = msg.Access<MulNX::AVStartInfo>();
+    this->SubscribeSync("MediaSync/SetOn", [](tks::Message& msg) {
+        auto&& [info] = msg.Access<tks::AVStartInfo>();
         try {
             ins->SetOn(info);
         }
@@ -41,7 +41,7 @@ bool AEncodeHelper::Init() {
     return true;
 }
 
-void AEncodeHelper::SetOn(const MulNX::AVStartInfo& info) {
+void AEncodeHelper::SetOn(const tks::AVStartInfo& info) {
     av::AudioSamples temp;
     while (this->pendingAudioSamples.try_dequeue(temp)) {}
     this->audioFifo.clear();

@@ -14,7 +14,7 @@ class MapState final :public CSModule<MapState> {
     void Menu() const;
     bool LoadPresets();
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 public:
     std::shared_ptr<const RemapInfo> GetRemapInfo(const std::string& rawMapName);
 };

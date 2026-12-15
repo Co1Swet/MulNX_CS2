@@ -1,7 +1,7 @@
 #include "Pattern.hpp"
 #include <stdexcept>
 
-MulNX::Memory::Pattern::Pattern(std::string&& Raw) {
+tks::Memory::Pattern::Pattern(std::string&& Raw) {
     for (const char* CurrentChar = Raw.c_str(); CurrentChar < Raw.c_str() + Raw.size();) {
         if (*CurrentChar == ' ') {
             ++CurrentChar;

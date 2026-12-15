@@ -1,7 +1,7 @@
 #include "DemoRecorder.hpp"
 
 void DemoRecorder::Window()const {
-    auto w = MulNX::UI::RAIIWindow("录制执行");
+    auto w = tks::UI::RAIIWindow("录制执行");
     if (!w || !w.ShouldDraw()) return;
     std::shared_lock lock(this->smutex);
 
@@ -25,7 +25,7 @@ void DemoRecorder::Window()const {
     static std::string buf;
     ImGui::InputText("新的输出子路径", &buf);
     if (ImGui::Button("更新子路径")) {
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Pass/SetOutput"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/Pass/SetOutput"_hash);
         rp->str1 = buf;
         this->PublishAsync(std::move(msg));
     }
@@ -49,7 +49,7 @@ void DemoRecorder::Window()const {
     }
     ImGui::TextUnformatted("待录制时间：");
     ImGui::SameLine();
-    MulNX::UI::ShowTime(ticksToRecord);
+    tks::UI::ShowTime(ticksToRecord);
 
     // 通用：渲染一个 pass 内所有任务的列表
     auto DrawTasks = [](const Demo::Record::Pass& pass, int highlightIdx) {
@@ -126,7 +126,7 @@ bool DemoRecorder::Init() {
     return true;
 }
 
-void DemoRecorder::ProcessMsg(MulNX::Message& msg) {
+void DemoRecorder::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Demo/Pass/Commit"_hash: {
         std::unique_lock lock(this->smutex);
@@ -153,7 +153,7 @@ void DemoRecorder::ProcessMsg(MulNX::Message& msg) {
     }
     case "Demo/Pass/SetOutput"_hash: {
         std::unique_lock lock(this->smutex);
-        auto target = msg.asp.get<MulNX::NetExt>()->str1;
+        auto target = msg.asp.get<tks::NetExt>()->str1;
         if (target.empty()) {
             this->LogError("不能使用空子路径作为输出路径");
             return;

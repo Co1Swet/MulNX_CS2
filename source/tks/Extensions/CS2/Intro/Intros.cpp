@@ -14,9 +14,9 @@
 #include "HookMainLoop/HookMainLoop.hpp"
 #include "HookDemo/HookDemo.hpp"
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2IntroModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2IntroModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<HookWindow>
         | CreateModule<HookD3D11>

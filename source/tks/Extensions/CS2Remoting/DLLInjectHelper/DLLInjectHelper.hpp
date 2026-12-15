@@ -1,7 +1,7 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 
-class DLLInjectHelper final :public MulNX::Module<DLLInjectHelper> {
+class DLLInjectHelper final :public tks::Module<DLLInjectHelper> {
 public:
     bool Init()override;
     bool InjectDll(HANDLE hProcess, const std::wstring& dllPath);

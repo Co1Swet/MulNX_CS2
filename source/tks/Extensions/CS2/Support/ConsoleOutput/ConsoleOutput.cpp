@@ -19,7 +19,7 @@ bool ConsoleOutput::Init() {
     return true;
 }
 
-void ConsoleOutput::ProcessMsg(MulNX::Message& msg) {
+void ConsoleOutput::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "ConsoleOutput/Enable"_hash: {
         this->enable.store(true, std::memory_order_release);
@@ -34,7 +34,7 @@ void ConsoleOutput::ProcessMsg(MulNX::Message& msg) {
     case "Log/Succ"_hash:
     case "Log/Warning"_hash: {
         if(!this->enable.load(std::memory_order_acquire))break;
-        auto fmtted = msg.asp.get<MulNX::NetExt>()->str1;
+        auto fmtted = msg.asp.get<tks::NetExt>()->str1;
         this->AsyncCommandNoReport(std::format("echoln [MulNX]{}", fmtted));
         break;
     }

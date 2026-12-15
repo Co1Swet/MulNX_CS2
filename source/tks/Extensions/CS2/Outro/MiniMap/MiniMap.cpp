@@ -1,8 +1,8 @@
 #include "MiniMap.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
 void MiniMap::Window() {
-    auto w = MulNX::UI::RAIIWindow("小地图窗口", this->showWindow);
+    auto w = tks::UI::RAIIWindow("小地图窗口", this->showWindow);
     if (!w || !w.ShouldDraw())return;
 
     // 保存当前样式
@@ -109,7 +109,7 @@ bool MiniMap::Init() {
     this->SendUIRoot(this->GetName(), [](auto&&...) { ins->Window();});
 
     this->UIRegisterCallback("UI.Advanced", [](auto&&...) {
-        MulNX::UI::Checkbox("小地图", ins->showWindow);
+        tks::UI::Checkbox("小地图", ins->showWindow);
         });
 
     this->SendTask("Main", "MulNXMain", []()->bool {
@@ -120,7 +120,7 @@ bool MiniMap::Init() {
 }
 
 void MiniMap::Main() {
-    if (this->pInputSystem->CheckWithPack(MulNX::KeyCheckPack{ true,false,false,true,'M',3 })) {
+    if (this->pInputSystem->CheckWithPack(tks::KeyCheckPack{ true,false,false,true,'M',3 })) {
         this->showWindow = !this->showWindow;
     }
 

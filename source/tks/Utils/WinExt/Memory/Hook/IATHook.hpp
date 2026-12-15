@@ -1,9 +1,9 @@
 #pragma once
-#include <tks/Core/Common/Type.hpp>
+#include <tks/Framework/Common/Type.hpp>
 #include <Windows.h>
 #include <utility>
 
-namespace MulNX::Memory {
+namespace tks::Memory {
     class IatHook {
         void** pSlot = nullptr;
         void* pOldFunc = nullptr;

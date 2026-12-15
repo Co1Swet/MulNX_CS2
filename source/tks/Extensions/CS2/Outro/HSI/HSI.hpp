@@ -1,5 +1,5 @@
 #pragma once
-#include <tks/Core/Systems/WebSocketManager/WebSocketMixin.hpp>
+#include <tks/Framework/Systems/WebSocketManager/WebSocketMixin.hpp>
 #include <Intro/Intros.hpp>
 
 namespace CS2 {

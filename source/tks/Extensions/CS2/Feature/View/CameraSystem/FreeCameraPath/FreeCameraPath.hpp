@@ -1,12 +1,12 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
-#include <tks/Core/Base/yaml.hpp>
+#include <tks/Framework/Framework.hpp>
+#include <tks/Framework/Base/yaml.hpp>
 #include <CameraSystem/CameraSystem.hpp>
 
 class CamDrawer;
 
 class FreeCameraPath final {
-    std::vector<MulNX::Math::CameraKeyframe> keyframes{};
+    std::vector<tks::Math::CameraKeyframe> keyframes{};
     std::string name{};
     bool dirty = false;
     // 开始时间（绝对）
@@ -28,13 +28,13 @@ public:
 
     void Refresh();
 
-    void AddKeyframe(const MulNX::Math::CameraKeyframe& KeyFrame);
+    void AddKeyframe(const tks::Math::CameraKeyframe& KeyFrame);
     std::expected<void, std::string> TryDeleteKeyframe(const size_t& index);
     void TimeNormalize();
     void Clear();
 
-    const std::vector<MulNX::Math::CameraKeyframe>& GetKeyframes()const { return this->keyframes; }
-    const MulNX::Math::CameraKeyframe& GetKeyFrame(const size_t& index)const;// 获取特定关键帧    
+    const std::vector<tks::Math::CameraKeyframe>& GetKeyframes()const { return this->keyframes; }
+    const tks::Math::CameraKeyframe& GetKeyFrame(const size_t& index)const;// 获取特定关键帧    
 
     std::expected<std::string, std::string> Save(const fs::path& folderPath);
     std::expected<std::string, std::string> Load(YAML::Node& root);

@@ -3,7 +3,7 @@
 
 class RecordTaskConfiger final :public DemModule<RecordTaskConfiger> {
     void Window();
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     bool Init()override;
 
     // 所有设置为秒

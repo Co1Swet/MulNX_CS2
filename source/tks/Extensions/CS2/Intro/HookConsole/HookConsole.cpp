@@ -6,11 +6,11 @@ bool HookConsole::Init() {
         .SubscribeAsyncEx<void>("Game/Command/NoReport")
         ;
 
-    this->SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [](tks::Message& msg) {
         return ins->OnTier0Load(msg);
         });
 
-    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](tks::Message& msg) {
         return ins->OnEngine2Load(msg);
         });
 
@@ -19,7 +19,7 @@ bool HookConsole::Init() {
         });
 
     this->SubscribeSync("System/Init/End", [](auto&&...) {
-        auto* pMsgManager = ins->FindModule<MulNX::MessageManager>();
+        auto* pMsgManager = ins->FindModule<tks::MessageManager>();
         for (auto& [type, meta] : pMsgManager->GetMsgInfo()) {
             if (!meta.isAsync)continue;
             if (!meta.makingHandler)continue;
@@ -27,7 +27,7 @@ bool HookConsole::Init() {
             auto callbackCCommand = [=](CS2::Console::CCommand* pCmd)->void {
                 std::string_view raw(pCmd->pRawString);
                 raw = raw.substr(raw.find(' ') + 1);
-                MulNX::Message msg(type);
+                tks::Message msg(type);
                 auto makingHandler = meta.makingHandler;
                 try {
                     makingHandler(msg, raw);
@@ -62,10 +62,10 @@ HookConsole& HookConsole::RegisterCmd(std::string&& name, std::move_only_functio
     this->CS2Cmds.push_back(std::move(cmd));
     return *this;
 }
-void HookConsole::OnEngine2Load(MulNX::Message& msg) {
+void HookConsole::OnEngine2Load(tks::Message& msg) {
     this->executor = IVClass::Assume(this->CS2->Source2EngineToClient001)->GetVFunc<void(int, const char*, int, double, int64_t)>(51);
 }
-void HookConsole::OnTier0Load(MulNX::Message& msg) {
+void HookConsole::OnTier0Load(tks::Message& msg) {
     auto VEngineCvar007 = (uintptr_t)this->CS2->tier0.GetProcAddressT<void* (const char*, int*)>("CreateInterface")("VEngineCvar007", nullptr);
     this->pVEngineCvar007 = reinterpret_cast<CS2::Systems::CCvar*>(VEngineCvar007);
     this->pTrySetConVarValueFromString = (TrySetConVarValueFromString_t)this->CS2->tier0.GetTextRegion()
@@ -75,8 +75,8 @@ void HookConsole::OnTier0Load(MulNX::Message& msg) {
     this->GetNextCvarIterator = IVClass::Assume(VEngineCvar007)->GetVFunc<void* (uint64_t&, uint64_t)>(13);
     this->GetCVarByIndex = IVClass::Assume(VEngineCvar007)->GetVFunc<CS2::Console::ConVar * (uint64_t)>(41);
 
-    this->hkVEngineCvar007_RegisterConCommand = MulNX::Hook::Create((uint8_t*)IVClass::Assume(VEngineCvar007)->GetVFuncPtr(42), [](MulNX::Hook* hk, RegContext* ctx) {
-        hk->ResetCallback([](MulNX::Hook* hk, RegContext* ctx) {return ins->HandleOnRegisterConCommand(hk, ctx);});
+    this->hkVEngineCvar007_RegisterConCommand = tks::Hook::Create((uint8_t*)IVClass::Assume(VEngineCvar007)->GetVFuncPtr(42), [](tks::Hook* hk, RegContext* ctx) {
+        hk->ResetCallback([](tks::Hook* hk, RegContext* ctx) {return ins->HandleOnRegisterConCommand(hk, ctx);});
         ins->HandleOnRegisterConCommand(hk, ctx);
 
         ins->LogInfo("开始注册MulNX的控制台指令");
@@ -92,7 +92,7 @@ void HookConsole::OnTier0Load(MulNX::Message& msg) {
         }
         ins->LogSucc(std::format("共注册指令数：{}", ins->CS2Cmds.size()));
 
-        return MulNX::Hook::Then::Continue;
+        return tks::Hook::Then::Continue;
         }
     ) | value_or_throw;
     this->RegisterAttachHook(this->hkVEngineCvar007_RegisterConCommand, "VEngineCvar007::RegisterConCommand");
@@ -157,28 +157,28 @@ void HookConsole::OnMainLoop() {
     }
 }
 
-void HookConsole::ProcessMsg(MulNX::Message& msg) {
+void HookConsole::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Game/Command"_hash: {
-        auto cmd = msg.asp.get<MulNX::NetExt>()->str1;
+        auto cmd = msg.asp.get<tks::NetExt>()->str1;
         this->LogInfo(std::format("推入MulNX缓冲队列：{}", cmd));
         this->bufferGameCmds.enqueue(std::move(cmd));
         break;
     }
     case "Game/Command/NoReport"_hash: {
-        auto cmd = msg.asp.get<MulNX::NetExt>()->str1;
+        auto cmd = msg.asp.get<tks::NetExt>()->str1;
         this->bufferGameCmds.enqueue(std::move(cmd));
         break;
     }
     }
 }
 
-MulNX::Hook::Then HookConsole::HandleOnRegisterConCommand(MulNX::Hook* hk, RegContext* ctx) {
-    MulNX::Message msg("Hook/RegisterConCommand"_hash);
+tks::Hook::Then HookConsole::HandleOnRegisterConCommand(tks::Hook* hk, RegContext* ctx) {
+    tks::Message msg("Hook/RegisterConCommand"_hash);
     auto&& [pCmd] = msg.Access<CS2::Console::ConCommand*>();
     pCmd = (CS2::Console::ConCommand*)ctx->r8;
     this->PublishSync(msg);
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }
 
 CS2::Console::ConVar* HookConsole::GetCVarByName(std::string_view var_name)const {

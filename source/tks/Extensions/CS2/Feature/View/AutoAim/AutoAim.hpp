@@ -8,6 +8,6 @@ class AutoAim final :public CSModule<AutoAim>, public CSViewControlMixin<AutoAim
     std::atomic<bool> enable = false;
     void Menu();
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     bool HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, bool& camLeavePlayer)override;
 };

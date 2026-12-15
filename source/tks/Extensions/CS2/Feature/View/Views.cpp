@@ -9,9 +9,9 @@
 #include "AutoAim/AutoAim.hpp"
 #include "AutoDepth/AutoDepth.hpp"
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2ViewModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2ViewModules(tks::Framework::ModuleManager& manager) {
     manager
         // CS2 低优先级视角控制模块
         | CreateModule<FreeCameraController>

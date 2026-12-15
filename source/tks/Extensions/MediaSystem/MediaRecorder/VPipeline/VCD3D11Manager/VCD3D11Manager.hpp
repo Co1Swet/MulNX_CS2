@@ -7,11 +7,11 @@ struct RingSlot {
     ComPtr<IDXGIKeyedMutex> pSourceMutex;
     ComPtr<ID3D11Texture2D> pCaptureTex;
     ComPtr<IDXGIKeyedMutex> pCaptureMutex;
-    MulNX::VFrameExInfo frameInfo{};
+    tks::VFrameExInfo frameInfo{};
 };
 
 class VCD3D11Manager final : public MediaModule<VCD3D11Manager> {
-    MulNX::GraphicsManager* pGraphicsManager = nullptr;
+    tks::GraphicsManager* pGraphicsManager = nullptr;
 
     std::array<RingSlot, 6> ring;
     moodycamel::BlockingConcurrentQueue<int> forReader{};
@@ -19,7 +19,7 @@ class VCD3D11Manager final : public MediaModule<VCD3D11Manager> {
 
     av::PixelFormat DXGIFormatToAvPixelFormat(DXGI_FORMAT format);
 
-    void OnPresentFirst(MulNX::Message& msg);
+    void OnPresentFirst(tks::Message& msg);
     bool CreateSlot(const D3D11_TEXTURE2D_DESC& desc, RingSlot& slot);
     void RefreshTextures();
 
@@ -39,7 +39,7 @@ public:
         CaptureTextureView(VCD3D11Manager* pVCD3D11Manager, int index);
         ~CaptureTextureView();
         
-        MulNX::VFrameExInfo* pFrameInfo = nullptr;
+        tks::VFrameExInfo* pFrameInfo = nullptr;
         ComPtr<ID3D11Texture2D> pTex;
         ComPtr<IDXGIKeyedMutex> pMutex;
     };
@@ -52,7 +52,7 @@ public:
         SourceTextureView(VCD3D11Manager* pVCD3D11Manager, int index);
         ~SourceTextureView();
 
-        MulNX::VFrameExInfo* pFrameInfo = nullptr;
+        tks::VFrameExInfo* pFrameInfo = nullptr;
         ComPtr<ID3D11Texture2D> pTex;
         ComPtr<IDXGIKeyedMutex> pMutex;
     };

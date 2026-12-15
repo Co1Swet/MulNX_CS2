@@ -1,17 +1,17 @@
 #include "DLLLoadDispatcher.hpp"
 
 bool DLLLoadDispatcher::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW", [](MulNX::Message& msg) {ins->OnModuleLoaded(msg); });
+    this->SubscribeSync("Hook/LoadLibraryExW", [](tks::Message& msg) {ins->OnModuleLoaded(msg); });
 
-    this->hkLoadLibraryExW = MulNX::Hook::Create((uint8_t*)LoadLibraryExW, [](MulNX::Hook* hk, RegContext* ctx) {
-        MulNX::Message msg("Hook/LoadLibraryExW"_hash);
+    this->hkLoadLibraryExW = tks::Hook::Create((uint8_t*)LoadLibraryExW, [](tks::Hook* hk, RegContext* ctx) {
+        tks::Message msg("Hook/LoadLibraryExW"_hash);
         auto&& [lpLibFileName] = msg.Access<LPCWSTR>();
         lpLibFileName = (LPCWSTR)ctx->rcx;
         auto hFile = (HANDLE)ctx->rdx;
         auto dwFlags = *(DWORD*)&ctx->r8;
         ctx->rax = (uint64_t)hk->CallMaybeAs<decltype(&LoadLibraryExW)>(lpLibFileName, hFile, dwFlags);
         ins->PublishSync(msg);
-        return MulNX::Hook::Then::Return;
+        return tks::Hook::Then::Return;
         }) | value_or_throw;
     this->RegisterAttachHook(this->hkLoadLibraryExW, "LoadLibraryExW");
 
@@ -24,7 +24,7 @@ bool DLLLoadDispatcher::Init() {
     return true;
 }
 
-void DLLLoadDispatcher::OnModuleLoaded(MulNX::Message& msg) {
+void DLLLoadDispatcher::OnModuleLoaded(tks::Message& msg) {
     auto&& [lpLibFileName] = msg.Access<LPCWSTR>();
     fs::path fsPath(lpLibFileName);
     std::unique_lock lock(this->smutex);
@@ -40,6 +40,6 @@ void DLLLoadDispatcher::DispatchModuleLoadMessage(const fs::path& modulePath) {
     if (this->targets.find(filename) != this->targets.end()) {
         this->LogWarning(std::format("检测到目标模块加载：{}", filename));
         auto full = "Hook/LoadLibraryExW/" + filename;
-        this->PublishSync(MulNX::HashString(full));
+        this->PublishSync(tks::HashString(full));
     }
 }

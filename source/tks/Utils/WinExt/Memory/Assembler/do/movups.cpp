@@ -1,6 +1,6 @@
 #include "../Assembler.hpp"
 
-using namespace MulNX::Memory;
+using namespace tks::Memory;
 
 // movups [mem], xmm  ->  0F 11 /r
 Asm::Assembler& Asm::Assembler::movups(Mem m, Xmm src) {

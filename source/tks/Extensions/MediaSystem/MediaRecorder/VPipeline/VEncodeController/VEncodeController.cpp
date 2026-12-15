@@ -1,9 +1,9 @@
 #include "VEncodeController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <tks/Extensions/MediaSystem/MediaRecorder/MediaParamManager/MediaParamManager.hpp>
 #include <tks/Extensions/MediaSystem/MediaRecorder/MediaRecorder.hpp>
 
-void VEncodeController::Menu(MulNX::UICoordinator* uico) {
+void VEncodeController::Menu(tks::UICoordinator* uico) {
     // if (ImGui::CollapsingHeader("高级设置")) {
     //     this->pEncoder->SettingsMenu();
     // }
@@ -14,8 +14,8 @@ bool VEncodeController::Init() {
     this->pMediaRecorder = this->FindModule<MediaRecorder>();
     this->pAVCodecManager = this->FindModule<AVCodecManager>();
 
-    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
-        auto&& [info] = msg.Access<MulNX::AVStartInfo>();
+    this->SubscribeSync("MediaSync/SetOn", [](tks::Message& msg) {
+        auto&& [info] = msg.Access<tks::AVStartInfo>();
         try {
             ins->SetOn(info.pOutCtx);
         }
@@ -154,7 +154,7 @@ bool VEncodeController::ExitCode() {
     }
     this->LogSucc(std::format("成功刷新视频包：{}", count));
     this->pMediaState->encodingOverload = false;
-    this->pMediaRecorder->bufferPackets.enqueue(MulNX::AVControl(MulNX::AVControl::Kind::Stop));
+    this->pMediaRecorder->bufferPackets.enqueue(tks::AVControl(tks::AVControl::Kind::Stop));
     return false;
 }
 bool VEncodeController::OnEncode() {
@@ -163,8 +163,8 @@ bool VEncodeController::OnEncode() {
         if (this->bufferVFrames.size_approx() >= 200)this->pMediaState->encodingOverload = true;
         else this->pMediaState->encodingOverload = false;
 
-        auto pAVControl = std::get_if<MulNX::AVControl>(&ctrlVFrame);
-        if (pAVControl && pAVControl->kind == MulNX::AVControl::Kind::Stop) {
+        auto pAVControl = std::get_if<tks::AVControl>(&ctrlVFrame);
+        if (pAVControl && pAVControl->kind == tks::AVControl::Kind::Stop) {
             return this->ExitCode();
         }
 

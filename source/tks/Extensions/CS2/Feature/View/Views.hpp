@@ -1,4 +1,4 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 
-MulNX::Core::ModuleManager& CreateCS2ViewModules(MulNX::Core::ModuleManager& manager);
+tks::Framework::ModuleManager& CreateCS2ViewModules(tks::Framework::ModuleManager& manager);

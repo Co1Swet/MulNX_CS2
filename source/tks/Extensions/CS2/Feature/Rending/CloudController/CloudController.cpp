@@ -1,8 +1,8 @@
 #include "CloudController.hpp"
 
 void CloudController::Menu() {
-    MulNX::UI::Checkbox("隐藏云层", this->hideCloud);
-    MulNX::UI::Checkbox("隐藏太阳", this->hideSun);
+    tks::UI::Checkbox("隐藏云层", this->hideCloud);
+    tks::UI::Checkbox("隐藏太阳", this->hideSun);
 }
 
 bool CloudController::Init() {

@@ -1,6 +1,6 @@
 #pragma once
-#include <tks/Core/Common/Type.hpp>
-#include <tks/Core/Common/Exception.hpp>
+#include <tks/Framework/Common/Type.hpp>
+#include <tks/Framework/Common/Exception.hpp>
 #include <tks/Utils/WinExt/Memory/AddrTool/AddrTool.hpp>
 #include <tks/Utils/WinExt/Memory/Assembler/Assembler.hpp>
 #include <Windows.h>
@@ -10,7 +10,7 @@
 #include <functional>
 #include <source_location>
 
-namespace MulNX {
+namespace tks {
     class Hook final {
     public:
         enum class Result : uint8_t {
@@ -28,13 +28,13 @@ namespace MulNX {
         std::atomic<size_t> threadNumInAsm = 0;
 
         void* pAsmDispatcher = nullptr;
-        MulNX::Memory::Asm::Code dispatcherAsmCode{};
+        tks::Memory::Asm::Code dispatcherAsmCode{};
 
         Addr::TargetInfo hookTargetInfo{};
         uint8_t* hookTarget = nullptr;
         size_t overrideSize = 0;
-        MulNX::Memory::Asm::Code hookTargetRawCode{};
-        MulNX::Memory::Asm::Code jumperAsmCode{};
+        tks::Memory::Asm::Code hookTargetRawCode{};
+        tks::Memory::Asm::Code jumperAsmCode{};
 
         struct JmpTarget {
             uintptr_t Return = 0;
@@ -54,8 +54,8 @@ namespace MulNX {
 
         uintptr_t Dispatch(RegContext* ctx);
         std::expected<void, std::string> BindTarget(uint8_t* target, int len);
-        std::expected<MulNX::Memory::Asm::Code, std::string> CreateAFix(size_t RVA);
-        std::expected<MulNX::Memory::Asm::Assembler, std::string> CreateStart(
+        std::expected<tks::Memory::Asm::Code, std::string> CreateAFix(size_t RVA);
+        std::expected<tks::Memory::Asm::Assembler, std::string> CreateStart(
             bool extraStackAdjust, bool callRawFisrt, bool xmm);
         std::expected<void, std::string> RegisterUnwindInfo();
     public:
@@ -70,7 +70,7 @@ namespace MulNX {
             bool useXmm = true; // 如无分析，保持开启
         };
 
-        static std::expected<std::unique_ptr<Hook>, MulNX::Exception> Create(
+        static std::expected<std::unique_ptr<Hook>, tks::Exception> Create(
             uint8_t* target, CB callback,
             bool extraStackAdjust = false, CreateOptions opts = {},
             std::source_location loc = std::source_location::current());
@@ -82,7 +82,7 @@ namespace MulNX {
         void ResetCallback(CB callback);
 
         void* GetRawStackAddr(RegContext* ctx);
-        template<MulNX::PodSizeIn<0, 8> T>
+        template<tks::PodSizeIn<0, 8> T>
         T* GetStackParam(RegContext* ctx, size_t num) {
             auto stack = reinterpret_cast<uintptr_t>(this->GetRawStackAddr(ctx));
             T* param = reinterpret_cast<T*>(stack + 0x8 + num * 0x8);

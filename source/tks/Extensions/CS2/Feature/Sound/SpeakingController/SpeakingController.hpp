@@ -20,6 +20,6 @@ class SpeakingController :public CSModule<SpeakingController> {
 
     void Menu();
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     void Main();
 };

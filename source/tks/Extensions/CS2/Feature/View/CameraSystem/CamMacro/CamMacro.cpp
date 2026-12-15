@@ -1,5 +1,5 @@
 #include "CamMacro.hpp"
-#include <tks/Core/Base/yaml.hpp>
+#include <tks/Framework/Base/yaml.hpp>
 #include <fstream>
 
 bool CamMacro::AddCampath(const std::string& name, const double offset) {
@@ -62,7 +62,7 @@ void CamMacro::ResetName(std::string_view NewName) {
 const std::string& CamMacro::GetName()const {
     return this->name;
 }
-void CamMacro::SetKeyCheckPack(const MulNX::KeyCheckPack& KCPack) {
+void CamMacro::SetKeyCheckPack(const tks::KeyCheckPack& KCPack) {
     this->KCPack = KCPack;
     this->KCPack.load().Refresh();
     this->dirty = true;
@@ -100,7 +100,7 @@ std::expected<std::string, std::string> CamMacro::Save(const fs::path& folderPat
     }
 }
 std::expected<std::string, std::string> CamMacro::Load(YAML::Node& root) {
-    this->KCPack = root["KCP"].as<MulNX::KeyCheckPack>();
+    this->KCPack = root["KCP"].as<tks::KeyCheckPack>();
     this->name = root["name"].as<std::string>();
     size_t allCount = root["size"].as<size_t>();
     if (root["elements"].size() != allCount) {

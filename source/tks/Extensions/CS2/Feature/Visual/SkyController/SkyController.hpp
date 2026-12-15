@@ -2,7 +2,7 @@
 #include <Intro/Intros.hpp>
 #include <Mirror/ResourceSystem/ResourceSystem.hpp>
 #include <Mirror/MaterialSystem/MaterialSystem.hpp>
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
 namespace CS2 {
     class C_EnvSky :public C_BaseModelEntity {
@@ -26,7 +26,7 @@ class SkyController final : public CSModule<SkyController> {
     ResourceSystem* pResourceSystem = nullptr;
     MaterialSystem* pMaterialSystem = nullptr;
 
-    std::unique_ptr<MulNX::Hook> hkForceUpdateSkybox{};
+    std::unique_ptr<tks::Hook> hkForceUpdateSkybox{};
     // RGB(A)
     std::atomic<std::optional<uint32_t>> skyColor{};  
     std::atomic<std::optional<float>> brightScale{};
@@ -36,12 +36,12 @@ class SkyController final : public CSModule<SkyController> {
 
     std::vector<std::string> skyNames{};
 
-    void OnMsgSetMaterial(MulNX::Message& msg);
-    void OnMsgReportNew(MulNX::Message& msg);
+    void OnMsgSetMaterial(tks::Message& msg);
+    void OnMsgReportNew(tks::Message& msg);
 
     void Menu();
     bool Init() override;
-    void ProcessMsg(MulNX::Message& msg) override;
+    void ProcessMsg(tks::Message& msg) override;
     void HandleOnCmd();
-    MulNX::Hook::Then HandleForceUpdateSkybox(CS2::C_EnvSky* pEnvSky);
+    tks::Hook::Then HandleForceUpdateSkybox(CS2::C_EnvSky* pEnvSky);
 };

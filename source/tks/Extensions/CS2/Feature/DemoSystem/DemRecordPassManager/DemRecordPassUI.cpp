@@ -1,14 +1,14 @@
 #include "DemRecordPassManager.hpp"
 
 void DemRecordPassManager::Window() {
-    auto w = MulNX::UI::RAIIWindow("预备录制队列");
+    auto w = tks::UI::RAIIWindow("预备录制队列");
     if (this->setFocus.load(std::memory_order_acquire)) {
         ImGui::SetWindowFocus("预备录制队列");
         this->setFocus.store(false, std::memory_order_release);
     }
     if (!w || !w.ShouldDraw())return;
 
-    MulNX::UI::Checkbox("录制完成后自动拼接", this->autoConcat);
+    tks::UI::Checkbox("录制完成后自动拼接", this->autoConcat);
     ImGui::Separator();
 
     if (ImGui::Button("清空队列")) {
@@ -16,7 +16,7 @@ void DemRecordPassManager::Window() {
     }
 
     if (ImGui::Button("提交所有任务")) {
-        MulNX::Message msg("Demo/Record/Commit/Demo"_hash);
+        tks::Message msg("Demo/Record/Commit/Demo"_hash);
         auto&& [autoRecord, forceConcat] = msg.Access<bool, bool>();
         autoRecord = false;forceConcat = false;
         this->PublishAsync(std::move(msg));
@@ -24,7 +24,7 @@ void DemRecordPassManager::Window() {
     }
     ImGui::SameLine();
     if (ImGui::Button("提交所有任务并开始录制")) {
-        MulNX::Message msg("Demo/Record/Commit/Demo"_hash);
+        tks::Message msg("Demo/Record/Commit/Demo"_hash);
         auto&& [autoRecord, forceConcat] = msg.Access<bool, bool>();
         autoRecord = true;forceConcat = false;
         this->PublishAsync(std::move(msg));
@@ -32,7 +32,7 @@ void DemRecordPassManager::Window() {
     }
 
     ImGui::SeparatorText("缓冲队列");
-    auto btn = MulNX::UI::SmartButton(0);
+    auto btn = tks::UI::SmartButton(0);
     std::shared_lock lock(this->smutex);
 
     auto renderTasks = [&](const std::vector<Demo::Record::Task>& tasks, const std::string& path) {
@@ -45,7 +45,7 @@ void DemRecordPassManager::Window() {
             // }
             ImGui::SameLine();
             if (btn.Next("移除")) {
-                auto [remove, rRemove] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Remove"_hash);
+                auto [remove, rRemove] = tks::Message::Create<tks::NetExt>("Demo/Record/Remove"_hash);
                 auto&& [index] = remove.Access<size_t>();
                 rRemove->str1 = path;
                 index = i;
@@ -72,7 +72,7 @@ void DemRecordPassManager::Window() {
         ImGui::Text("共 %d 个", tasks.size());
         ImGui::SameLine();
         if (btn.Next("提交该部分")) {
-            auto [commit, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/Commit"_hash);
+            auto [commit, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/Commit"_hash);
             rp->str1 = path;
             auto&& [autoRecord, forceConcat] = commit.Access<bool, bool>();
             autoRecord = false;
@@ -82,7 +82,7 @@ void DemRecordPassManager::Window() {
         }
         ImGui::SameLine();
         if (btn.Next("移除该部分")) {
-            auto [remove, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/Record/RemovePass"_hash);
+            auto [remove, rp] = tks::Message::Create<tks::NetExt>("Demo/Record/RemovePass"_hash);
             rp->str1 = path;
             this->PublishAsync(std::move(remove));
         }

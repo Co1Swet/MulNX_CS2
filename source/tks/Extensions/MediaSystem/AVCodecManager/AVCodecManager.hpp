@@ -2,7 +2,7 @@
 #include <tks/Extensions/MediaSystem/MediaModuleBase.hpp>
 #include <string_view>
 
-namespace MulNX {
+namespace tks {
     class IVEncoder {
     public:
         IModule* pModuleFromIVEncoder = nullptr;
@@ -19,7 +19,7 @@ namespace MulNX {
 }
 
 class AVCodecManager final :public MediaModule<AVCodecManager> {
-    std::vector<MulNX::IVEncoder*> encoders{};
+    std::vector<tks::IVEncoder*> encoders{};
     MulReflStr(currentEncoderName, "H264Nvenc");
     MulReflStr(encoderFallbackModuleNames, R"(["H264Nvenc","H264Mf","OpenH264Encoder"])");
     std::string selectionStatus;
@@ -27,15 +27,15 @@ class AVCodecManager final :public MediaModule<AVCodecManager> {
     void Menu();
 
     void ResolveStartupSelection();
-    MulNX::IVEncoder* FindEncoder(std::string_view name) const;
+    tks::IVEncoder* FindEncoder(std::string_view name) const;
     bool Init()override;
 public:
-    void AddEncoder(MulNX::IVEncoder* pEncoder);
-    MulNX::IVEncoder* GetCurrentVEncoder();
+    void AddEncoder(tks::IVEncoder* pEncoder);
+    tks::IVEncoder* GetCurrentVEncoder();
 };
 
 template<typename T>
-class VEncoderMixin :public MulNX::IVEncoder {
+class VEncoderMixin :public tks::IVEncoder {
     T* This() { return static_cast<T*>(this); }
     const T* This() const { return static_cast<const T*>(this); }
 protected:

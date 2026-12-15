@@ -32,7 +32,7 @@ bool FileInjector::Init() {
             auto rel = fs::relative(entry.path(), materialRoot, ec);
             if (ec) { ec.clear(); continue; }
 
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>(
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>(
                 "Sky/materials/ReportNew"_hash);
             rp->str1 = "materials/" + rel.generic_string();
             ins->PublishAsync(std::move(msg));

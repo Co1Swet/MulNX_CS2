@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cmath>
 
-void CampathManager::ProcessModifyMsg(MulNX::Message& msg) {
+void CampathManager::ProcessModifyMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Campath/AddKeyframe"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
         auto&& [t, x, y, z, fov, rx, ry, rz, d1, d2, d3, d4] =
             msg.Access<float, float, float, float, float, float, float, float, float, float, float, float>();
-        MulNX::Math::View view{};
+        tks::Math::View view{};
         view.position = { x,y,z };
         view.rotation = { rx,ry,rz };
         view.FOV = fov;
@@ -20,7 +20,7 @@ void CampathManager::ProcessModifyMsg(MulNX::Message& msg) {
         view.dof.NearCrisp = d2;
         view.dof.FarCrisp = d3;
         view.dof.FarBlurry = d4;
-        MulNX::Math::CameraKeyframe keyframe{};
+        tks::Math::CameraKeyframe keyframe{};
         keyframe.PositionAndFOV = view.ToPositionAndFOV();
         keyframe.RotationQuat = view.ToRotationQuat();
         keyframe.dof = view.ToDOFPack();
@@ -29,7 +29,7 @@ void CampathManager::ProcessModifyMsg(MulNX::Message& msg) {
         break;
     }
     case "Campath/DeleteKeyframe"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
@@ -42,7 +42,7 @@ void CampathManager::ProcessModifyMsg(MulNX::Message& msg) {
         break;
     }
     case "Campath/CopyKeyframe"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
@@ -51,7 +51,7 @@ void CampathManager::ProcessModifyMsg(MulNX::Message& msg) {
         break;
     }
     case "Campath/ClearOne"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         std::unique_lock lock(this->smutex);
         auto pCampath = this->FindCampath(name);
         if (!pCampath)break;
@@ -59,7 +59,7 @@ void CampathManager::ProcessModifyMsg(MulNX::Message& msg) {
         break;
     }
     case "Campath/GeneratePath"_hash: {
-        auto& name = msg.asp.get<MulNX::NetExt>()->str1;
+        auto& name = msg.asp.get<tks::NetExt>()->str1;
         this->CampathGeneratePath(name);
         break;
     }
@@ -116,8 +116,8 @@ void CampathManager::CampathGeneratePath(const std::string& name) {
 }
 
 void CampathManager::CampathGenerateKeyframes(FreeCameraPath& campath,
-    const MulNX::Math::CameraKeyframe& startFrame,
-    const MulNX::Math::CameraKeyframe& endFrame,
+    const tks::Math::CameraKeyframe& startFrame,
+    const tks::Math::CameraKeyframe& endFrame,
     const std::vector<DirectX::XMFLOAT3>& positions) {
 
     using DirectX::XMFLOAT3;
@@ -374,9 +374,9 @@ void CampathManager::CampathGenerateKeyframes(FreeCameraPath& campath,
         else dir = mul3(dir, 1.0f / dl);
 
         XMFLOAT3 euler{};
-        MulNX::Math::CSDirToEuler(dir, euler);
+        tks::Math::CSDirToEuler(dir, euler);
         euler.z = 0.0f;
-        XMVECTOR q = DirectX::XMQuaternionNormalize(MulNX::Math::CSEulerToQuatVec(euler));
+        XMVECTOR q = DirectX::XMQuaternionNormalize(tks::Math::CSEulerToQuatVec(euler));
         if (k > 0) {
             float dot = DirectX::XMVectorGetX(DirectX::XMQuaternionDot(prevQ, q));
             if (dot < 0.0f) q = DirectX::XMVectorNegate(q);
@@ -388,13 +388,13 @@ void CampathManager::CampathGenerateKeyframes(FreeCameraPath& campath,
     // =========================================================
     // Phase 7: 写入关键帧
     // =========================================================
-    std::vector<MulNX::Math::CameraKeyframe> generated;
+    std::vector<tks::Math::CameraKeyframe> generated;
     generated.reserve(N + 1);
     const float startFOV = startFrame.GetFOV();
     const float endFOV = endFrame.GetFOV();
     for (int k = 0; k <= N; ++k) {
         const float arcRatio = (float)(arc[k] / totalArc);
-        MulNX::Math::CameraKeyframe kf{};
+        tks::Math::CameraKeyframe kf{};
         kf.PositionAndFOV = DirectX::XMVectorSet(
             finalPts[k].x, finalPts[k].y, finalPts[k].z,
             startFOV + (endFOV - startFOV) * arcRatio);

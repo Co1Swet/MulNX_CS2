@@ -1,27 +1,27 @@
 #include "DeathMsgController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Mirror/CS2Hash/CS2Hash.hpp>
 
 void DeathMsgController::Menu() {
     if (!ImGui::CollapsingHeader("击杀信息控制"))return;
 
-    MulNX::UI::Checkbox("覆盖击杀信息显示时间", this->bOverrideLifeTime);
-    MulNX::UI::SliderFloat("目标击杀信息显示时长", this->fLifeTimeOverride, 0.01f, 1000.0f);
-    MulNX::UI::Checkbox("覆盖第一人称击杀信息显示时间倍率", this->bOverrideLifeTimeMod);
-    MulNX::UI::SliderFloat("目标第一人称击杀信息显示时间倍率", this->fLifeTimeModOverride, 0.01f, 50000.0f);
+    tks::UI::Checkbox("覆盖击杀信息显示时间", this->bOverrideLifeTime);
+    tks::UI::SliderFloat("目标击杀信息显示时长", this->fLifeTimeOverride, 0.01f, 1000.0f);
+    tks::UI::Checkbox("覆盖第一人称击杀信息显示时间倍率", this->bOverrideLifeTimeMod);
+    tks::UI::SliderFloat("目标第一人称击杀信息显示时间倍率", this->fLifeTimeModOverride, 0.01f, 50000.0f);
 
     ImGui::SeparatorText("击杀信息过滤");
-    MulNX::UI::Checkbox("仅显示白名单玩家的击杀信息", this->bFilterEnabled);
+    tks::UI::Checkbox("仅显示白名单玩家的击杀信息", this->bFilterEnabled);
     ImGui::TextDisabled("满足以下任一条件即显示：");
-    MulNX::UI::Checkbox("击杀者在白名单", this->bMatchAttacker);
+    tks::UI::Checkbox("击杀者在白名单", this->bMatchAttacker);
     ImGui::SameLine();
-    MulNX::UI::Checkbox("受害者在白名单", this->bMatchVictim);
+    tks::UI::Checkbox("受害者在白名单", this->bMatchVictim);
     ImGui::SameLine();
-    MulNX::UI::Checkbox("助攻者在白名单", this->bMatchAssister);
+    tks::UI::Checkbox("助攻者在白名单", this->bMatchAssister);
 
     if (ImGui::Button("添加当前观察的玩家")) {
         if (auto oUID = this->CS2Entitys->TryGetObservingSteam64UID(); oUID && *oUID != 0) {
-            MulNX::Message msg("DeathMsg/Filter/Add"_hash);
+            tks::Message msg("DeathMsg/Filter/Add"_hash);
             auto&& [uidRef] = msg.Access<Steam64UID>();
             uidRef = *oUID;
             this->PublishAsync(std::move(msg));
@@ -49,11 +49,11 @@ void DeathMsgController::Menu() {
                 auto* pEntity = this->CS2Entitys->GetBaseEntity(i);
                 if (!pEntity) continue;
                 auto* pCtrl = pEntity->As<CS2::CCSPlayerController>();
-                auto sid = MulNX::MRead(pCtrl->m_steamID());
+                auto sid = tks::MRead(pCtrl->m_steamID());
                 if (sid == 0) continue;
-                names[sid] = MulNX::Memory::ReadString(pCtrl->m_iszPlayerName()).value_or("(名字读取失败)");
+                names[sid] = tks::Memory::ReadString(pCtrl->m_iszPlayerName()).value_or("(名字读取失败)");
             }
-            catch (const MulNX::Exception&) {}
+            catch (const tks::Exception&) {}
         }
     }
 
@@ -65,7 +65,7 @@ void DeathMsgController::Menu() {
 
         ImGui::PushID(static_cast<int>(uid ^ (uid >> 32)));
         if (ImGui::SmallButton("移除")) {
-            MulNX::Message msg("DeathMsg/Filter/Remove"_hash);
+            tks::Message msg("DeathMsg/Filter/Remove"_hash);
             auto&& [uidRef] = msg.Access<Steam64UID>();
             uidRef = uid;
             this->PublishAsync(std::move(msg));
@@ -76,7 +76,7 @@ void DeathMsgController::Menu() {
     }
 }
 
-void DeathMsgController::HubPlayer(MulNX::Message* umsg) {
+void DeathMsgController::HubPlayer(tks::Message* umsg) {
     auto&& [uid] = umsg->Access<Steam64UID>();
     if (uid == 0) return;
 
@@ -86,7 +86,7 @@ void DeathMsgController::HubPlayer(MulNX::Message* umsg) {
         inList = this->whitelist.contains(uid);
     }
     if (ImGui::Checkbox("击杀信息白名单", &inList)) {
-        MulNX::Message msg(inList ? "DeathMsg/Filter/Add"_hash : "DeathMsg/Filter/Remove"_hash);
+        tks::Message msg(inList ? "DeathMsg/Filter/Add"_hash : "DeathMsg/Filter/Remove"_hash);
         auto&& [uidRef] = msg.Access<Steam64UID>();
         uidRef = uid;
         this->PublishAsync(std::move(msg));
@@ -94,9 +94,9 @@ void DeathMsgController::HubPlayer(MulNX::Message* umsg) {
 }
 
 bool DeathMsgController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Hud::HudDeathNotice_HandlePlayerDeath).Data();
-        ins->hkHudDeathNotice_HandlePlayerDeath = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkHudDeathNotice_HandlePlayerDeath = tks::Hook::Create(target, [](tks::Hook* hk, RegContext* ctx) {
             return ins->OnPlayerDeath(ctx);
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkHudDeathNotice_HandlePlayerDeath, "HudDeathNotice_HandlePlayerDeath");
@@ -124,7 +124,7 @@ bool DeathMsgController::Init() {
     return true;
 }
 
-void DeathMsgController::ProcessMsg(MulNX::Message& msg) {
+void DeathMsgController::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "DeathMsg/Filter/Add"_hash: {
         auto&& [uid] = msg.Access<Steam64UID>();
@@ -157,7 +157,7 @@ bool DeathMsgController::ShouldShow(CS2::CGameEvent* pEvent) {
         auto inWhitelist = [&](const CS2::CKV3MemberName& key) -> bool {
             auto pCtrl = pEvent->GetPlayerController(key);
             if (!pCtrl) return false;
-            auto uid = MulNX::MRead(pCtrl->m_steamID());
+            auto uid = tks::MRead(pCtrl->m_steamID());
             if (uid == 0) return false;  // Bot
             std::shared_lock lock(this->smutex);
             return this->whitelist.contains(uid);
@@ -168,18 +168,18 @@ bool DeathMsgController::ShouldShow(CS2::CGameEvent* pEvent) {
         if (this->bMatchAssister.load(std::memory_order_acquire) && inWhitelist(assister)) return true;
         return false;
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogError(e);
         return true;
     }
 }
 
-MulNX::Hook::Then DeathMsgController::OnPlayerDeath(RegContext* ctx) {
+tks::Hook::Then DeathMsgController::OnPlayerDeath(RegContext* ctx) {
     if (this->bFilterEnabled.load(std::memory_order_acquire)) {
         auto pEvent = reinterpret_cast<CS2::CGameEvent*>(ctx->rdx);
         if (pEvent && !this->ShouldShow(pEvent)) {
             ctx->rax = 0;
-            return MulNX::Hook::Then::Return;
+            return tks::Hook::Then::Return;
         }
     }
 
@@ -203,5 +203,5 @@ MulNX::Hook::Then DeathMsgController::OnPlayerDeath(RegContext* ctx) {
     ctx->rax = (uint64_t)this->pRawHudDeathNotice_HandlePlayerDeath(ctx->rcx, ctx->rdx);
     *pLifetime = originLifetime;
     *pLifetimeMod = originLifetimeMod;
-    return MulNX::Hook::Then::Return;
+    return tks::Hook::Then::Return;
 }

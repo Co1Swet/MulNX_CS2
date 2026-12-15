@@ -1,10 +1,10 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Framework.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
 class ITimeAdapter;
 
-class TimeLiner :public MulNX::Module<TimeLiner> {
+class TimeLiner :public tks::Module<TimeLiner> {
     std::atomic<double> curTime = 0;
     std::atomic<double> minTime = 0;
     std::atomic<double> maxTime = 0;
@@ -16,7 +16,7 @@ class TimeLiner :public MulNX::Module<TimeLiner> {
     std::atomic<float> m_clickRatio = 0.0f;
     void Menu();
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     void UpdateTime();
     void UpdatePos();
     std::atomic<ITimeAdapter*> pActiveTimeAdapter = nullptr;

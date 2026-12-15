@@ -17,13 +17,13 @@ bool RecordingScheduler::Init() {
     return true;
 }
 
-void RecordingScheduler::ProcessMsg(MulNX::Message& msg) {
+void RecordingScheduler::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Record/Unit/Request"_hash: {
         auto&& [startTick, endTick, uid] = msg.Access<int, int, Steam64UID>();
-        auto pExt = msg.asp.get<MulNX::NetExt>();
+        auto pExt = msg.asp.get<tks::NetExt>();
         if (!pExt) {
-            this->LogError("Record/Unit/Request 消息缺少 MulNX::NetExt 附加数据");
+            this->LogError("Record/Unit/Request 消息缺少 tks::NetExt 附加数据");
             return;
         }
         RecordUnit unit{};
@@ -40,7 +40,7 @@ void RecordingScheduler::ProcessMsg(MulNX::Message& msg) {
     }
 }
 
-MulNX::CoTask RecordingScheduler::Main() {
+tks::CoTask RecordingScheduler::Main() {
     while (true) {
         co_await this->WaitUntil([]() {
             return !ins->recordQueue.empty();
@@ -48,7 +48,7 @@ MulNX::CoTask RecordingScheduler::Main() {
         auto unit = this->recordQueue.front();
         this->recordQueue.pop();
 
-        auto [state, rState] = MulNX::Message::Create<MulNX::NetExt>("Record/Unit/State"_hash);
+        auto [state, rState] = tks::Message::Create<tks::NetExt>("Record/Unit/State"_hash);
         auto&& [recordSucc] = state.Access<bool>();
         recordSucc = false;
         rState->str1 = unit.outputDir.string();

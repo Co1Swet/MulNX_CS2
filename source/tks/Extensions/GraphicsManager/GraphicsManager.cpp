@@ -1,6 +1,6 @@
 #include "GraphicsManager.hpp"
 
-bool MulNX::GraphicsManager::Init() {
+bool tks::GraphicsManager::Init() {
 
     this->SubscribeSync("Hook/Present", [](auto&&...) {
         if (ins->refBackBufferView) return;

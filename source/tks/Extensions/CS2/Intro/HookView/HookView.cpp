@@ -1,15 +1,15 @@
 #include "HookView.hpp"
 #include "CSViewControlModuleBase.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/HookConsole/HookConsole.hpp>
 
-void HookView::Window(MulNX::UICoordinator* uico) {
-    auto w = MulNX::UI::RAIIWindow(I18n("镜头控制").c_str());
+void HookView::Window(tks::UICoordinator* uico) {
+    auto w = tks::UI::RAIIWindow(I18n("镜头控制").c_str());
     if (!w)return;
     uico->CallbackCall("UI.CameraSetting"_hash, nullptr);
     if (!w.ShouldDraw())return;
 
-    MulNX::UI::SliderFloat("roll调整", this->controlView.InputRoll, -179.99f, 179.99f);
+    tks::UI::SliderFloat("roll调整", this->controlView.InputRoll, -179.99f, 179.99f);
     
     ImGui::SliderFloat("fov调整", this->pfov_cs_debug, 0, 179.99f);
     if (ImGui::Button("一键归正")) {
@@ -20,16 +20,16 @@ void HookView::Window(MulNX::UICoordinator* uico) {
 
 bool HookView::Init() {
 
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         ins->controlView.dofs.pNearBlurry = ins->CS2Con->GetCVarByName("r_dof_override_near_blurry")->GetPtr<float>();
         ins->controlView.dofs.pNearCrisp = ins->CS2Con->GetCVarByName("r_dof_override_near_crisp")->GetPtr<float>();
         ins->controlView.dofs.pFarCrisp = ins->CS2Con->GetCVarByName("r_dof_override_far_crisp")->GetPtr<float>();
         ins->controlView.dofs.pFarBlurry = ins->CS2Con->GetCVarByName("r_dof_override_far_blurry")->GetPtr<float>();
 
         auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::View::Pos_ClientModeCSNormal_CallIsPlayingDemo).Data();
-        ins->hkPosCallIsPlayingDemo = MulNX::Hook::Create(target, [](MulNX::Hook* Hook, RegContext* ctx) {
+        ins->hkPosCallIsPlayingDemo = tks::Hook::Create(target, [](tks::Hook* Hook, RegContext* ctx) {
             ins->HandleOverrideView((CS2::CViewSetup*)ctx->rbx);
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPosCallIsPlayingDemo, "Pos_ClientModeCSNormal_CallIsPlayingDemo");
 
@@ -87,8 +87,8 @@ float HookView::GetWinHeight()const {
 float* HookView::GetViewMatrix() {
     return this->CS2->client.dwViewMatrix();
 }
-MulNX::Math::View HookView::GetView() {
-    MulNX::Math::View view;
+tks::Math::View HookView::GetView() {
+    tks::Math::View view;
     {
         auto read = this->controlView.currentView.Read();
         view.position = read->position;
@@ -111,7 +111,7 @@ void HookView::spec_goto_ex(const DirectX::XMFLOAT3& pos, const DirectX::XMFLOAT
     this->AsyncCommand(std::format("spec_goto {} {} {} {} {}", pos.x, pos.y, pos.z, rot.x, rot.y));
     this->controlView.InputRoll.store(rot.z, std::memory_order_release);
 }
-void HookView::SetDOF(const MulNX::Math::DOFParam& dof) {
+void HookView::SetDOF(const tks::Math::DOFParam& dof) {
     *this->controlView.dofs.pNearBlurry = dof.NearBlurry;
     *this->controlView.dofs.pNearCrisp = dof.NearCrisp;
     *this->controlView.dofs.pFarCrisp = dof.FarCrisp;

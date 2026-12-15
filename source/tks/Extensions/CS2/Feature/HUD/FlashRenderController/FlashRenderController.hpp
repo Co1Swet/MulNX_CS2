@@ -2,9 +2,9 @@
 #include <Intro/Intros.hpp>
 
 class FlashRenderController final :public CSModule<FlashRenderController> {
-    std::unique_ptr<MulNX::Hook> hkDrawUp{};
-    std::unique_ptr<MulNX::Hook> hkDrawDown{};
-    std::unique_ptr<MulNX::Hook> hkPosGetOBOpacity{};
+    std::unique_ptr<tks::Hook> hkDrawUp{};
+    std::unique_ptr<tks::Hook> hkDrawDown{};
+    std::unique_ptr<tks::Hook> hkPosGetOBOpacity{};
     MulReflBool(rendFlashUpHUD, true);
     MulReflBool(rendFlashDownHUD, false);
     MulReflBool(overrideOBOpacity, true);

@@ -2,7 +2,7 @@
 
 bool SceneSystem::Init() {
 
-    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [](tks::Message& msg) {
         ins->pDrawCurrentPrimitives = (DrawCurrentPrimitives_t)ins->CS2->scenesystem.GetTextRegion()
             .FindRegion(CS2::Signatures::SceneSystem::Func_DrawCurrentPrimitives).Data();
 

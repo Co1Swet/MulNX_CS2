@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.32)
 
 # 项目定义
-project("MulNX_CS2")
+project("TakeSense")
 
 # 版本定义
 add_compile_definitions(MulNXVersion="Beta2.6.0")

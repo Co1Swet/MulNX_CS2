@@ -1,8 +1,8 @@
 #include "SmokeController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Support/PlayerHub/PlayerHub.hpp>
 
-void SmokeController::HubPlayer(MulNX::Message* umsg) {
+void SmokeController::HubPlayer(tks::Message* umsg) {
     std::shared_lock lock(this->smutex);
     auto&& [uid] = umsg->Access<Steam64UID>();
 
@@ -18,7 +18,7 @@ void SmokeController::HubPlayer(MulNX::Message* umsg) {
     ImVec4 colorVec4 = ImGui::ColorConvertU32ToFloat4(currentColorU32);
     if (ImGui::ColorEdit4("烟雾颜色修改", (float*)&colorVec4)) {
         uint32_t newColorU32 = ImGui::ColorConvertFloat4ToU32(colorVec4);
-        MulNX::Message msg("Smoke/Player/Set"_hash);
+        tks::Message msg("Smoke/Player/Set"_hash);
         auto&& [uidRef, newColorRef] = msg.Access<Steam64UID, uint32_t>();
         uidRef = uid;
         newColorRef = newColorU32;
@@ -27,14 +27,14 @@ void SmokeController::HubPlayer(MulNX::Message* umsg) {
 
     ImGui::SameLine();
     if (ImGui::Button("重置烟雾颜色")) {
-        MulNX::Message msg("Smoke/Player/Clear"_hash);
+        tks::Message msg("Smoke/Player/Clear"_hash);
         auto&& [uidRef] = msg.Access<Steam64UID>();
         uidRef = uid;
         this->PublishAsync(std::move(msg));
     }
 }
 
-void SmokeController::HubTeam(MulNX::Message* umsg) {
+void SmokeController::HubTeam(tks::Message* umsg) {
     std::shared_lock lock(this->smutex);
     auto&& [team] = umsg->Access<CS2::ui8TeamNum>();
 
@@ -50,7 +50,7 @@ void SmokeController::HubTeam(MulNX::Message* umsg) {
     ImVec4 colorVec4 = ImGui::ColorConvertU32ToFloat4(currentColorU32);
     if (ImGui::ColorEdit4("烟雾颜色修改", (float*)&colorVec4)) {
         uint32_t newColorU32 = ImGui::ColorConvertFloat4ToU32(colorVec4);
-        MulNX::Message msg("Smoke/Team/Set"_hash);
+        tks::Message msg("Smoke/Team/Set"_hash);
         auto&& [colorRef, teamRef] = msg.Access<uint32_t, CS2::ui8TeamNum>();
         colorRef = newColorU32;
         teamRef = team;
@@ -59,7 +59,7 @@ void SmokeController::HubTeam(MulNX::Message* umsg) {
 
     ImGui::SameLine();
     if (ImGui::Button("重置烟雾颜色")) {
-        MulNX::Message msg("Smoke/Team/Clear"_hash);
+        tks::Message msg("Smoke/Team/Clear"_hash);
         auto&& [teamRef] = msg.Access<CS2::ui8TeamNum>();
         teamRef = team;
         this->PublishAsync(std::move(msg));
@@ -67,11 +67,11 @@ void SmokeController::HubTeam(MulNX::Message* umsg) {
 }
 
 bool SmokeController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Projectile::SetSmokeProps).Data();
-        ins->hkSetSmokeProps = MulNX::Hook::Create(target, [](MulNX::Hook* hook, RegContext* ctx) {
+        ins->hkSetSmokeProps = tks::Hook::Create(target, [](tks::Hook* hook, RegContext* ctx) {
             ins->MySetSmokeProps((CS2::C_SmokeGrenadeProjectile*)(ctx->rcx));
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkSetSmokeProps, "SetSmokeProps");
 
@@ -96,7 +96,7 @@ bool SmokeController::Init() {
     return true;
 }
 
-void SmokeController::ProcessMsg(MulNX::Message& Msg) {
+void SmokeController::ProcessMsg(tks::Message& Msg) {
     switch (Msg.type) {
     case "Smoke/Player/Set"_hash: {
         auto&& [uid, color] = Msg.Access<Steam64UID, uint32_t>();
@@ -148,7 +148,7 @@ void SmokeController::MySetSmokeProps(CS2::C_SmokeGrenadeProjectile* pSmoke) {
     try {
         
         // 获取投掷者实体
-        auto hThrower = MulNX::MRead(pSmoke->m_hThrower());
+        auto hThrower = tks::MRead(pSmoke->m_hThrower());
         auto* pThrower = this->CS2Entitys->GetBaseEntityFromHandle(hThrower)->As<CS2::C_CSPlayerPawn>();
 
         if (!pThrower) {
@@ -156,14 +156,14 @@ void SmokeController::MySetSmokeProps(CS2::C_SmokeGrenadeProjectile* pSmoke) {
         }
 
         // 获取控制器
-        auto hController = MulNX::MRead(pThrower->m_hController());
+        auto hController = tks::MRead(pThrower->m_hController());
         auto pController = this->CS2Entitys->GetBaseEntityFromHandle(hController)->As<CS2::CBasePlayerController>();
 
         if (!pController) {
             return;
         }
 
-        Steam64UID uid = MulNX::MRead(pController->m_steamID());
+        Steam64UID uid = tks::MRead(pController->m_steamID());
 
         // 获取颜色向量指针
         auto* pColorVec = pSmoke->vSmokeColor();
@@ -190,7 +190,7 @@ void SmokeController::MySetSmokeProps(CS2::C_SmokeGrenadeProjectile* pSmoke) {
             return;
         }
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogError(e);
     }
 }

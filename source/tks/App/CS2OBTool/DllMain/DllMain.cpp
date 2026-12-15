@@ -12,11 +12,11 @@ static HANDLE hInitCompleteEvent = nullptr;
 static HANDLE hUnloadReadyEvent = nullptr;
 BOOL APIENTRY DllMain(HMODULE, DWORD, LPVOID) { return TRUE; }
 void StartImpl(HMODULE& hModule) {
-    using MulNX::Core::CreateModule;
+    using tks::Framework::CreateModule;
 
     hModule = GetModuleHandleW(L"CS2OBTool.dll");
-    [[maybe_unused]] auto coreOwner = MulNX::Core::Core::Create("CS2OBTool");
-    auto& core = *MulNX::Core::Core::ins;
+    [[maybe_unused]] auto coreOwner = tks::Framework::Core::Create("CS2OBTool");
+    auto& core = *tks::Framework::Core::ins;
     core.hMyOriginModule = hModule;
     core.ModuleManager()
         .CreateSystemModules()
@@ -28,8 +28,8 @@ void StartImpl(HMODULE& hModule) {
         | CreateModule<TimeMarkerManager>
 
         // 图形组件
-        | CreateModule<MulNX::ShaderCompiler>
-        | CreateModule<MulNX::GraphicsManager>
+        | CreateModule<tks::ShaderCompiler>
+        | CreateModule<tks::GraphicsManager>
         | CreateModule<ChromaKeyOverlay>
 
         | CreateCS2Modules
@@ -77,16 +77,16 @@ DWORD WINAPI StartWrapper(LPVOID lpParam) {
     }
     catch (std::exception& e) {
         SetEvent(hInitCompleteEvent);
-        MulNX::ErrorTerminate("在启动时发生异常！异常描述：" + std::string(e.what()));
+        tks::ErrorTerminate("在启动时发生异常！异常描述：" + std::string(e.what()));
     }
     catch (...) {
         SetEvent(hInitCompleteEvent);
-        MulNX::ErrorTerminate("在启动时发生未知异常！");
+        tks::ErrorTerminate("在启动时发生未知异常！");
     }
     FreeLibraryAndExitThread(hModule, 0);
 }
-DWORD WINAPI MulNX_CS2_Start(void*) {
-    auto eventName = L"Local\\MulNX_CS2_UnloadReady_" + std::to_wstring(GetCurrentProcessId());
+DWORD WINAPI TakeSense_Start(void*) {
+    auto eventName = L"Local\\TakeSense_UnloadReady_" + std::to_wstring(GetCurrentProcessId());
     hUnloadReadyEvent = CreateEventW(NULL, TRUE, FALSE, eventName.c_str());
     if (hUnloadReadyEvent) ResetEvent(hUnloadReadyEvent);
     hInitCompleteEvent = CreateEventW(NULL, TRUE, FALSE, NULL);

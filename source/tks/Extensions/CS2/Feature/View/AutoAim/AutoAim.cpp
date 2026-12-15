@@ -25,7 +25,7 @@ bool AutoAim::Init() {
     return true;
 }
 
-void AutoAim::ProcessMsg(MulNX::Message& msg) {
+void AutoAim::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "AutoAim/Enable"_hash: {
         if (this->pTargetPicker->UpdateTarget()) {
@@ -50,11 +50,11 @@ bool AutoAim::HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, boo
         auto pTarCtrl = this->CS2Entitys->FindControllerBySteam64UID(steam64);
         if (!pTarCtrl) return false;
 
-        auto hPawn = MulNX::MRead(pTarCtrl->m_hPlayerPawn());
+        auto hPawn = tks::MRead(pTarCtrl->m_hPlayerPawn());
         if (!hPawn.Valid()) return false;
         auto pPawn = this->CS2Entitys->GetBaseEntityFromHandle(hPawn)->As<CS2::C_CSPlayerPawn>();
         if (!pPawn) return false;
-        if (MulNX::MRead(pPawn->m_iHealth()) == 0) return false;
+        if (tks::MRead(pPawn->m_iHealth()) == 0) return false;
 
         DirectX::XMFLOAT3 currentCamPos = *viewSetup->pViewOrigin();
         auto pAngle = viewSetup->pViewAngles();
@@ -71,7 +71,7 @@ bool AutoAim::HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, boo
         };
 
         DirectX::XMFLOAT3 newAngles;
-        MulNX::Math::CSDirToEuler(dirToTarget, newAngles);
+        tks::Math::CSDirToEuler(dirToTarget, newAngles);
 
         // 同时修改两个视角角度
         pAngle->x = newAngles.x;
@@ -81,7 +81,7 @@ bool AutoAim::HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, boo
 
         return true;
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogError(e);
     }
     return false;

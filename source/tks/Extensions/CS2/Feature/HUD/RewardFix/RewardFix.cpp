@@ -3,7 +3,7 @@
 #include <Mirror/CS2Hash/CS2Hash.hpp>
 
 void RewardFix::Menu() {
-    MulNX::UI::Checkbox("启用击杀奖励提示", this->enable);
+    tks::UI::Checkbox("启用击杀奖励提示", this->enable);
 }
 
 bool RewardFix::Init() {
@@ -16,13 +16,13 @@ bool RewardFix::Init() {
             .FindRegion(CS2::Signatures::Hud::Chat::Func_EmitChatMsgParams).Data();
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [](tks::Message& msg) {
         try {
             if (!ins->enable.load(std::memory_order_acquire))return;
             auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
             return ins->OnPlayerDeath(pEvent);
         }
-        catch (const MulNX::Exception& e) {
+        catch (const tks::Exception& e) {
             ins->LogError(e);
         }
         });
@@ -59,10 +59,10 @@ void RewardFix::OnPlayerDeath(CS2::CGameEvent* pEvent) {
     if (!id)return fallback();
 
     auto view = CS2::C_EconItemView::pGetFromItemID(id);
-    if (!view || !MulNX::MRead(view->m_bInitialized()))return fallback();
+    if (!view || !tks::MRead(view->m_bInitialized()))return fallback();
     auto vdata = CS2::C_EconItemView::pGetVData(view);
     if (!vdata)return fallback();
-    auto award = MulNX::MRead(vdata->m_nKillAward());
+    auto award = tks::MRead(vdata->m_nKillAward());
     if (award == 300)return fallback();
 
     auto def = view->GetEconItemDefinition();

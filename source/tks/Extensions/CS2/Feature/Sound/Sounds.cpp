@@ -7,9 +7,9 @@
 #include "SoundCircleFix/SoundCircleFix.hpp"
 #include "ThrowableVoiceFix/ThrowableVoiceFix.hpp"
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2SoundModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2SoundModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<AntiVoiceBan>
         | CreateModule<ReShowSpeaker>

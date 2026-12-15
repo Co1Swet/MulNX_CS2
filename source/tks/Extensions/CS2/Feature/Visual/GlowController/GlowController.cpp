@@ -1,11 +1,11 @@
 #include "GlowController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/HookConsole/HookConsole.hpp>
 #include <Support/PlayerHub/PlayerHub.hpp>
 #include <tks/Utils/ColorTran.hpp>
 
 // ---------- UI 回调 ----------
-void GlowController::HubPlayer(MulNX::Message* umsg) {
+void GlowController::HubPlayer(tks::Message* umsg) {
     std::shared_lock lock(this->smutex);
     auto&& [uid] = umsg->Access<Steam64UID>();
 
@@ -19,15 +19,15 @@ void GlowController::HubPlayer(MulNX::Message* umsg) {
     }
 
     // 转为 ImGui 可用的 IM_COL32 格式 (AABBGGRR)
-    uint32_t currentGameColor = MulNX::ColorTran::U255RGBA_ABGR_Swap(currentRGBA);
+    uint32_t currentGameColor = tks::ColorTran::U255RGBA_ABGR_Swap(currentRGBA);
     ImVec4 colorVec4 = ImGui::ColorConvertU32ToFloat4(currentGameColor);
 
     if (ImGui::ColorEdit4("发光颜色修改", (float*)&colorVec4)) {
         // 从 ImGui 获取新的游戏格式颜色，转换回内部 RGBA
         uint32_t newGameColor = ImGui::ColorConvertFloat4ToU32(colorVec4);
-        uint32_t newRGBA = MulNX::ColorTran::U255RGBA_ABGR_Swap(newGameColor);
+        uint32_t newRGBA = tks::ColorTran::U255RGBA_ABGR_Swap(newGameColor);
 
-        MulNX::Message msg("Glow/Player/Set"_hash);
+        tks::Message msg("Glow/Player/Set"_hash);
         auto&& [uidRef, colorRef] = msg.Access<Steam64UID, uint32_t>();
         uidRef = uid;
         colorRef = newRGBA;                          // 发送 RGBA 值
@@ -36,14 +36,14 @@ void GlowController::HubPlayer(MulNX::Message* umsg) {
 
     ImGui::SameLine();
     if (ImGui::Button("重置发光颜色")) {
-        MulNX::Message msg("Glow/Player/Clear"_hash);
+        tks::Message msg("Glow/Player/Clear"_hash);
         auto&& [uidRef] = msg.Access<Steam64UID>();
         uidRef = uid;
         this->PublishAsync(std::move(msg));
     }
 }
 
-void GlowController::HubTeam(MulNX::Message* umsg) {
+void GlowController::HubTeam(tks::Message* umsg) {
     std::shared_lock lock(this->smutex);
     auto&& [team] = umsg->Access<CS2::ui8TeamNum>();
 
@@ -66,14 +66,14 @@ void GlowController::HubTeam(MulNX::Message* umsg) {
         ImGui::Text("当前队伍没有自定义发光颜色，使用默认颜色");
 
     // 转为 ImGui 格式显示
-    uint32_t currentGameColor = MulNX::ColorTran::U255RGBA_ABGR_Swap(currentRGBA);
+    uint32_t currentGameColor = tks::ColorTran::U255RGBA_ABGR_Swap(currentRGBA);
     ImVec4 colorVec4 = ImGui::ColorConvertU32ToFloat4(currentGameColor);
 
     if (ImGui::ColorEdit4("发光颜色修改", (float*)&colorVec4)) {
         uint32_t newGameColor = ImGui::ColorConvertFloat4ToU32(colorVec4);
-        uint32_t newRGBA = MulNX::ColorTran::U255RGBA_ABGR_Swap(newGameColor);
+        uint32_t newRGBA = tks::ColorTran::U255RGBA_ABGR_Swap(newGameColor);
 
-        MulNX::Message msg;
+        tks::Message msg;
         if (team == CS2::ui8TeamNum::T)
             msg.type = "Glow/T/Set"_hash;
         else if (team == CS2::ui8TeamNum::CT)
@@ -87,7 +87,7 @@ void GlowController::HubTeam(MulNX::Message* umsg) {
 
     ImGui::SameLine();
     if (ImGui::Button("重置发光颜色")) {
-        MulNX::Message msg;
+        tks::Message msg;
         if (team == CS2::ui8TeamNum::T)
             msg.type = "Glow/T/Clear"_hash;
         else if (team == CS2::ui8TeamNum::CT)
@@ -99,16 +99,16 @@ void GlowController::HubTeam(MulNX::Message* umsg) {
 
 // ---------- 初始化 ----------
 bool GlowController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto target = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Utils::SetGlowColor);
-        ins->hkSetGlowColor = MulNX::Hook::Create(target.Data(), [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkSetGlowColor = tks::Hook::Create(target.Data(), [](tks::Hook* hk, RegContext* ctx) {
             try {
                 ins->HandleSetGlowColor((CS2::CGlowProperty*)ctx->rcx, (uint32_t*)&ctx->rdx);
             }
-            catch (MulNX::Exception& e) {
+            catch (tks::Exception& e) {
                 ins->LogError(e);
             }
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkSetGlowColor, "SetGlowColor");
         });
@@ -135,14 +135,14 @@ bool GlowController::Init() {
     this->UIRegisterCallback("UI.Team.Info", [](auto, auto msg) { ins->HubTeam(msg); });
 
     this->UIRegisterCallback("UI.XRay", [](auto&&...) {
-        MulNX::UI::Checkbox("隐藏轮廓发光", ins->disableGlow);
+        tks::UI::Checkbox("隐藏轮廓发光", ins->disableGlow);
         });
 
     return true;
 }
 
 // ---------- 消息处理 ----------
-void GlowController::ProcessMsg(MulNX::Message& Msg) {
+void GlowController::ProcessMsg(tks::Message& Msg) {
     switch (Msg.type) {
     case "Glow/Enable"_hash: {
         this->disableGlow.store(false);
@@ -234,39 +234,39 @@ void GlowController::HandleSetGlowColor(CS2::CGlowProperty* pGlowProperty, uint3
         pPlayerPawn = pBaseModelEntity->As<CS2::C_CSPlayerPawn>();
     }
     else {
-        auto hOwnerEntity = MulNX::MRead(pBaseModelEntity->m_hOwnerEntity());
+        auto hOwnerEntity = tks::MRead(pBaseModelEntity->m_hOwnerEntity());
         pPlayerPawn = this->CS2Entitys->GetBaseEntityFromHandle(hOwnerEntity)->As<CS2::C_CSPlayerPawn>();
     }
 
     // 检查队伍颜色
     if (pPlayerPawn) {
-        auto temp = MulNX::MRead(pPlayerPawn->m_iTeamNum());
+        auto temp = tks::MRead(pPlayerPawn->m_iTeamNum());
         if (temp == CS2::ui8TeamNum::T)team = CS2::ui8TeamNum::T;
         if (temp == CS2::ui8TeamNum::CT)team = CS2::ui8TeamNum::CT;
     }
 
     if (team == CS2::ui8TeamNum::T) {
         if (auto oT = this->TColor.load()) {
-            *color = MulNX::ColorTran::U255RGBA_ABGR_Swap(*oT);
+            *color = tks::ColorTran::U255RGBA_ABGR_Swap(*oT);
         }
     }
     else if (team == CS2::ui8TeamNum::CT) {
         if (auto oCT = this->CTColor.load()) {
-            *color = MulNX::ColorTran::U255RGBA_ABGR_Swap(*oCT);
+            *color = tks::ColorTran::U255RGBA_ABGR_Swap(*oCT);
         }
     }
 
     if (!pPlayerPawn) return;
-    auto hController = MulNX::MRead(pPlayerPawn->m_hController());
+    auto hController = tks::MRead(pPlayerPawn->m_hController());
     auto pController = this->CS2Entitys->GetBaseEntityFromHandle(hController)->As<CS2::CBasePlayerController>();
     if (!pController) return;
 
-    Steam64UID uid = MulNX::MRead(pController->m_steamID());
+    Steam64UID uid = tks::MRead(pController->m_steamID());
 
     // 检查玩家个人颜色
     std::shared_lock lock(this->smutex);
     auto itPlayer = this->playerColors.find(uid);
     if (itPlayer != this->playerColors.end()) {
-        *color = MulNX::ColorTran::U255RGBA_ABGR_Swap(itPlayer->second);   // 内部 RGBA → 游戏格式
+        *color = tks::ColorTran::U255RGBA_ABGR_Swap(itPlayer->second);   // 内部 RGBA → 游戏格式
     }
 }

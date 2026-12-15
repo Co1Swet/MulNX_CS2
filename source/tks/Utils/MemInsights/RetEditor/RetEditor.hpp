@@ -9,5 +9,5 @@ class RetEditor {
     std::mutex mutex;
 public:
     void Render();
-    bool Check(MulNX::Hook* hk, RegContext* ctx); // 返回true意味着处于setted
+    bool Check(tks::Hook* hk, RegContext* ctx); // 返回true意味着处于setted
 };

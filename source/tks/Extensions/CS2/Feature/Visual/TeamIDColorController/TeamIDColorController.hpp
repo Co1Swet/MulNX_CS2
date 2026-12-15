@@ -1,6 +1,6 @@
 #pragma once
 #include <Intro/Intros.hpp>
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <map>
 
 class TeamIDColorController final : public CSModule<TeamIDColorController> {
@@ -10,9 +10,9 @@ class TeamIDColorController final : public CSModule<TeamIDColorController> {
         uint32_t color; // 0x10
     };
 
-    std::unique_ptr<MulNX::Hook> hkLoadFromFile = nullptr;
-    std::unique_ptr<MulNX::Hook> hkWashColorParse = nullptr;
-    std::unique_ptr<MulNX::Hook> hkWashColorClone = nullptr;
+    std::unique_ptr<tks::Hook> hkLoadFromFile = nullptr;
+    std::unique_ptr<tks::Hook> hkWashColorParse = nullptr;
+    std::unique_ptr<tks::Hook> hkWashColorClone = nullptr;
 
     // 是否正在加载 hudreticle.xml
     bool inHudReticle = false;
@@ -32,7 +32,7 @@ class TeamIDColorController final : public CSModule<TeamIDColorController> {
     void SetCTColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a = 255);
     void ResetCTColor() { this->SetCTColor(0x96, 0xC8, 0xFA, 0xFF); } // 默认颜色 rgb(150, 200, 250)
 
-    void HubTeam(MulNX::Message* umsg);
+    void HubTeam(tks::Message* umsg);
     bool Init() override;
-    void ProcessMsg(MulNX::Message& Msg) override;
+    void ProcessMsg(tks::Message& Msg) override;
 };

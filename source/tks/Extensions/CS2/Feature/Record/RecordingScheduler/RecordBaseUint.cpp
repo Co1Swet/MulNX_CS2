@@ -2,7 +2,7 @@
 #include <Intro/HookConsole/HookConsole.hpp>
 #include <Support/TimeController/TimeController.hpp>
 
-MulNX::CoTask RecordingScheduler::BasePrepare(const RecordUnit& unit, bool& ok)const {
+tks::CoTask RecordingScheduler::BasePrepare(const RecordUnit& unit, bool& ok)const {
     ok = false;
     this->AsyncCommand("spec_mode 4");
     bool mode4 = false;
@@ -42,7 +42,7 @@ MulNX::CoTask RecordingScheduler::BasePrepare(const RecordUnit& unit, bool& ok)c
     auto tick10before = unit.startTick - 10;
     this->AsyncCommand(std::format("demo_gototick {}", tick10before));
     // 等待跳转完成
-    MulNX::Message* gotoCplt = nullptr;
+    tks::Message* gotoCplt = nullptr;
     co_await this->WaitMsgForever("Demo/GotoTick/Complete"_hash, gotoCplt);
     auto&& [jmped] = gotoCplt->Access<int>();
     if (jmped != tick10before) {
@@ -54,7 +54,7 @@ MulNX::CoTask RecordingScheduler::BasePrepare(const RecordUnit& unit, bool& ok)c
     int beforeRecord = unit.startTick - 150;
     this->AsyncCommand(std::format("demo_gototick {}", beforeRecord));
     // 等待跳转完成
-    MulNX::Message* gotoCplt2 = nullptr;
+    tks::Message* gotoCplt2 = nullptr;
     co_await this->WaitMsgForever("Demo/GotoTick/Complete"_hash, gotoCplt2);
     auto&& [jmped2] = gotoCplt2->Access<int>();
     if (jmped2 != beforeRecord) {
@@ -76,7 +76,7 @@ MulNX::CoTask RecordingScheduler::BasePrepare(const RecordUnit& unit, bool& ok)c
         });
     ok = true;
 }
-MulNX::CoTask RecordingScheduler::BaseBegin(const RecordUnit& unit, bool& ok)const {
+tks::CoTask RecordingScheduler::BaseBegin(const RecordUnit& unit, bool& ok)const {
     ok = false;
     int beforeRecord = unit.startTick - 150;
     // 恢复Demo播放

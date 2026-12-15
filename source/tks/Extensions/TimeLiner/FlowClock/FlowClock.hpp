@@ -1,8 +1,8 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 #include <tks/Extensions/TimeLiner/TimeMixin.hpp>
 
-class FlowClock final : public MulNX::Module<FlowClock>, public TimeAdaptMixin<FlowClock> {
+class FlowClock final : public tks::Module<FlowClock>, public TimeAdaptMixin<FlowClock> {
     bool Init() override;
 
     double GetMinTime() override;

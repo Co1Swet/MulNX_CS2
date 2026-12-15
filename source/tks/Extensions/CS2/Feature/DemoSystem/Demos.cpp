@@ -15,9 +15,9 @@
 #include "RecordMaking/AutoRecordRule/AutoRecordRule.hpp"
 #include "RecordMaking/PassRecordMaker/PassRecordMaker.hpp"
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2DemoModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2DemoModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<DemoSystem>
         | CreateModule<DemoFiles>

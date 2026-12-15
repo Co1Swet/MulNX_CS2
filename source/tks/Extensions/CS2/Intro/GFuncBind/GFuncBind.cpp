@@ -3,7 +3,7 @@
 #include <Game/Consoles.hpp>
 
 bool GFuncBind::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/tier0.dll", [](tks::Message& msg) {
         ins->pTier0 = &ins->CS2->tier0;
         ins->HandleOnTier0Load();
         });
@@ -21,7 +21,7 @@ bool GFuncBind::Init() {
 template<typename F>
 F GFuncBind::FindTier0Func(std::string procName) {
     auto pFunc = this->pTier0->GetProcAddressT<std::remove_pointer_t<F>>(procName);
-    if (!pFunc)MulNX::ErrorTerminate(std::format("导出函数：{} 查找失败！", procName));
+    if (!pFunc)tks::ErrorTerminate(std::format("导出函数：{} 查找失败！", procName));
     this->LogSucc(std::format("导出函数：{} 查找成功！", procName));
     return pFunc;
 }

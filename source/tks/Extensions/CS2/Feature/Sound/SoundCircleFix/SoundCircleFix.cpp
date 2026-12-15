@@ -1,38 +1,38 @@
 #include "SoundCircleFix.hpp"
 
 bool SoundCircleFix::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto Pos_CallGetPawnUpdateCirclePos = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::Pos_CallGetPawnUpdateCirclePos).Data();
-        ins->hkPos_CallGetPawnUpdateCirclePos = MulNX::Hook::Create(Pos_CallGetPawnUpdateCirclePos, [](MulNX::Hook* hk, RegContext* ctx) {
-            if (!ins->enable.load())return MulNX::Hook::Then::Continue;
+        ins->hkPos_CallGetPawnUpdateCirclePos = tks::Hook::Create(Pos_CallGetPawnUpdateCirclePos, [](tks::Hook* hk, RegContext* ctx) {
+            if (!ins->enable.load())return tks::Hook::Then::Continue;
             auto pOBing = ins->CS2Entitys->TryGetObservingPawn();
             if (pOBing)ctx->rax = (uint64_t)pOBing;
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_CallGetPawnUpdateCirclePos, "Pos_CallGetPawnUpdateCirclePos");
 
         auto Pos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::Pos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque).Data();
         Pos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque -= 5;
-        ins->hkPos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque = MulNX::Hook::Create(Pos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque, [](MulNX::Hook* hk, RegContext* ctx) {
-            if (!ins->enable.load())return MulNX::Hook::Then::SkipAllAndContinue;
+        ins->hkPos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque = tks::Hook::Create(Pos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque, [](tks::Hook* hk, RegContext* ctx) {
+            if (!ins->enable.load())return tks::Hook::Then::SkipAllAndContinue;
             auto pOBing = ins->CS2Entitys->TryGetObservingPawn();
             if (pOBing)ctx->rax = (uint64_t)pOBing;
-            return MulNX::Hook::Then::SkipAllAndContinue;
+            return tks::Hook::Then::SkipAllAndContinue;
             }, true, { .callRawFirst = true }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque, "Pos_CallGetPawnMaybeLocalPawnsAsyncSoundEnque");
 
         auto Pos_CallGetPawnMaybeOtherAsyncSoundEnque = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::Pos_CallGetPawnMaybeOtherAsyncSoundEnque).Data();
-        ins->hkPos_CallGetPawnMaybeOtherAsyncSoundEnque = MulNX::Hook::Create(Pos_CallGetPawnMaybeOtherAsyncSoundEnque, [](MulNX::Hook* hk, RegContext* ctx) {
-            if (!ins->enable.load())return MulNX::Hook::Then::Continue;
+        ins->hkPos_CallGetPawnMaybeOtherAsyncSoundEnque = tks::Hook::Create(Pos_CallGetPawnMaybeOtherAsyncSoundEnque, [](tks::Hook* hk, RegContext* ctx) {
+            if (!ins->enable.load())return tks::Hook::Then::Continue;
             try {
                 auto pOBing = ins->CS2Entitys->TryGetObservingPawn();
-                if (!pOBing)return MulNX::Hook::Then::Continue;
+                if (!pOBing)return tks::Hook::Then::Continue;
                 ctx->rax = std::bit_cast<uint64_t>(pOBing);
             }
             catch (std::exception& e) {
                 ins->LogError(e.what());
             }
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_CallGetPawnMaybeOtherAsyncSoundEnque, "Pos_CallGetPawnMaybeOtherAsyncSoundEnque");
         });

@@ -1,5 +1,5 @@
 #include "OpenH264.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
 void OpenH264Encoder::SettingsMenu() {
     // 基础编码特性
@@ -10,7 +10,7 @@ void OpenH264Encoder::SettingsMenu() {
     this->rc_modeCombo.Render("码率控制模式", this->rc_mode);
     this->allow_skip_framesCombo.Render("是否允许跳帧", this->allow_skip_frames);
     // 切片 / 打包
-    MulNX::UI::SliderInt("最大 NAL 大小", this->max_nal_size, 0, 4 * 1024 * 1024);
+    tks::UI::SliderInt("最大 NAL 大小", this->max_nal_size, 0, 4 * 1024 * 1024);
 }
 
 bool OpenH264Encoder::Init() {

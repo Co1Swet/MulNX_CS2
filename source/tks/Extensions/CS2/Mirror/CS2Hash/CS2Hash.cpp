@@ -5,11 +5,11 @@ uint32_t CS2Hash::WrapHash(const std::string& str) {
 }
 
 bool CS2Hash::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto pattern = CS2::Signatures::Utils::CSHashString;
         
         auto region = ins->CS2->client.GetTextRegion().FindRegion(pattern);
-        if (!region.IsValid())MulNX::ErrorTerminate("找不到hash函数");
+        if (!region.IsValid())tks::ErrorTerminate("找不到hash函数");
 
         ins->CSHashString = reinterpret_cast<HashFunc_t>(region.Data());
 

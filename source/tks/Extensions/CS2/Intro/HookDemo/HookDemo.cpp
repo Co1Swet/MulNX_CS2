@@ -2,11 +2,11 @@
 #include <Support/TimeController/TimeController.hpp>
 
 bool HookDemo::Init() {
-    this->SubscribeSync("Hook/RegisterConCommand", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/RegisterConCommand", [](tks::Message& msg) {
         auto&& [pCmd] = msg.Access<CS2::Console::ConCommand*>();
         std::string_view name = pCmd->m_pszName;
         if (name == "playdemo") {
-            ins->hkPlaydemo = MulNX::Hook::Create((uint8_t*)pCmd->pConCmdCallback, [](MulNX::Hook* hk, RegContext* ctx) {
+            ins->hkPlaydemo = tks::Hook::Create((uint8_t*)pCmd->pConCmdCallback, [](tks::Hook* hk, RegContext* ctx) {
                 return ins->OnCmdPlayDemo(hk, ctx);
                 }
             ) | value_or_throw;
@@ -16,12 +16,12 @@ bool HookDemo::Init() {
             ins->HookDemoGotoTick(pCmd);
         }
         if (name == "demo_timescale") {
-            ins->hkDemeTimescale = MulNX::Hook::Create((uint8_t*)pCmd->pConCmdCallback, [](MulNX::Hook* hk, RegContext* ctx) {
+            ins->hkDemeTimescale = tks::Hook::Create((uint8_t*)pCmd->pConCmdCallback, [](tks::Hook* hk, RegContext* ctx) {
                 auto cmd = (CS2::Console::CCommand*)ctx->rdx;
                 if (std::string_view(cmd->pRawString) != "demo_timescale 1.000000") {
                     ins->AsyncCommand("host_timescale 1.000000");
                 }
-                return MulNX::Hook::Then::Continue;
+                return tks::Hook::Then::Continue;
                 }) | value_or_throw;
             ins->RegisterAttachHook(ins->hkDemeTimescale, "DemeTimescale");
         }
@@ -29,7 +29,7 @@ bool HookDemo::Init() {
 
     return true;
 }
-MulNX::Hook::Then HookDemo::OnCmdPlayDemo(MulNX::Hook* hk, RegContext* ctx) {
+tks::Hook::Then HookDemo::OnCmdPlayDemo(tks::Hook* hk, RegContext* ctx) {
     auto cmd = (CS2::Console::CCommand*)ctx->rdx;
 
     if (this->CS2Time->IsPlayingDemo()) {
@@ -40,27 +40,27 @@ MulNX::Hook::Then HookDemo::OnCmdPlayDemo(MulNX::Hook* hk, RegContext* ctx) {
             ins->AsyncCommand(std::move(asyncCmd));
             return false;
             });
-        return MulNX::Hook::Then::Return;
+        return tks::Hook::Then::Return;
     }
     using PlayDemo_t = void(*)(uint64_t a1, CS2::Console::CCommand* a2);
     hk->CallMaybeAs<PlayDemo_t>(ctx->rcx, cmd);
     std::string_view raw(cmd->pRawString);
     raw = raw.substr(raw.find(' ') + 1);
     this->BeforePlay(raw);
-    return MulNX::Hook::Then::Return;
+    return tks::Hook::Then::Return;
 }
 void HookDemo::HookDemoGotoTick(CS2::Console::ConCommand* pCmd) {
     auto pf = pCmd->pConCmdCallback;
-    this->hkDemoGotoTick = MulNX::Hook::Create((uint8_t*)pf, [](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkDemoGotoTick = tks::Hook::Create((uint8_t*)pf, [](tks::Hook* hk, RegContext* ctx) {
         using DemoGotoTick_t = uint64_t(*)(uint64_t a1, CS2::Console::CCommand* a2);
         auto cmd = (CS2::Console::CCommand*)ctx->rdx;
         hk->CallMaybeAs<DemoGotoTick_t>(ctx->rcx, cmd);
-        auto msg = MulNX::Message("Demo/GotoTick/Complete"_hash);
+        auto msg = tks::Message("Demo/GotoTick/Complete"_hash);
         auto&& [jumpTick] = msg.Access<int>();
         sscanf_s(cmd->pRawString, "demo_gototick %d", &jumpTick);
         ins->LogInfo(std::format("跳转到tick: {}", jumpTick));
         ins->PublishAsync(std::move(msg));
-        return MulNX::Hook::Then::Return;
+        return tks::Hook::Then::Return;
         }) | value_or_throw;
     this->RegisterAttachHook(this->hkDemoGotoTick, "DemoGotoTick");
 }
@@ -159,12 +159,12 @@ void HookDemo::BeforePlay(std::string_view rawArg) {
         demoPath.string(), key, demoName));
 
     // ---------- 7. 发消息 ----------
-    auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/SetPlaying"_hash);
+    auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/SetPlaying"_hash);
     rp->str1 = key;
     rp->str2 = demoName;
     this->PublishAsync(std::move(msg));
 
-    auto [msg2, rp2] = MulNX::Message::Create<MulNX::NetExt>("Demo/SetOperating"_hash);
+    auto [msg2, rp2] = tks::Message::Create<tks::NetExt>("Demo/SetOperating"_hash);
     rp2->str1 = std::move(key);
     rp2->str2 = std::move(demoName);
     this->PublishAsync(std::move(msg2));

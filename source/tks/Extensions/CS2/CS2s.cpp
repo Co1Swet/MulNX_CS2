@@ -5,7 +5,7 @@
 #include "Feature/Features.hpp"
 #include "Outro/Outros.hpp"
 
-MulNX::Core::ModuleManager& CreateCS2Modules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2Modules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateCS2IntroModules
         | CreateCS2MirrorModules

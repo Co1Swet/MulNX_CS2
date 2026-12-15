@@ -1,5 +1,5 @@
 #include "DemoAnalyzer.hpp"
-#include <tks/Core/Base/CharUtility/CharUtility.hpp>
+#include <tks/Framework/Base/CharUtility/CharUtility.hpp>
 
 namespace csda {
     inline constexpr std::array<std::string_view, 11> kDemoSources = {
@@ -34,7 +34,7 @@ bool DemoAnalyzer::Init() {
     return true;
 }
 
-void DemoAnalyzer::ProcessMsg(MulNX::Message& msg) {
+void DemoAnalyzer::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Demo/Analyze"_hash: {
         this->OnAnalyzeRequest(msg).Fire();
@@ -45,7 +45,7 @@ void DemoAnalyzer::ProcessMsg(MulNX::Message& msg) {
     }
 }
 
-MulNX::CoTask DemoAnalyzer::OnAnalyzeRequest(MulNX::Message& msg)noexcept {
+tks::CoTask DemoAnalyzer::OnAnalyzeRequest(tks::Message& msg)noexcept {
     auto r = this->ParseDemoPath(msg);
     if (!r) {
         auto&& [key, demoName, errorMsg] = r.error();
@@ -67,12 +67,12 @@ MulNX::CoTask DemoAnalyzer::OnAnalyzeRequest(MulNX::Message& msg)noexcept {
     }
     co_return this->PublishAsync(this->MakeDemoInfoErrorNotify(kDir, demoName));
 }
-MulNX::CoTask DemoAnalyzer::HandleAnalyzeRequest(const std::string& key, const std::string& demoName, const fs::path& demoPath) {
+tks::CoTask DemoAnalyzer::HandleAnalyzeRequest(const std::string& key, const std::string& demoName, const fs::path& demoPath) {
     auto jsonPath = this->dirData / (demoName + ".json");
     // JSON 已存在 → 直接发送加载消息
     if (fs::exists(jsonPath)) {
         this->LogInfo(std::format("分析结果已存在，直接加载: {}", demoPath.string()));
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/JSON/Read"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/JSON/Read"_hash);
         rp->str1 = key;
         rp->str2 = demoName;
         this->PublishAsync(std::move(msg));
@@ -93,7 +93,7 @@ MulNX::CoTask DemoAnalyzer::HandleAnalyzeRequest(const std::string& key, const s
     co_await this->AnalyzeDemoWithCSDA(key, demoName, demoPath);
 }
 
-MulNX::CoTask DemoAnalyzer::AnalyzeDemoWithCSDA(const std::string& key, const std::string& demoName, const fs::path& demoPath) {
+tks::CoTask DemoAnalyzer::AnalyzeDemoWithCSDA(const std::string& key, const std::string& demoName, const fs::path& demoPath) {
     // RAII：分析结束时从队列移除
     auto cleanup = scope_exit([&] {
         std::unique_lock lock(this->smutex);
@@ -114,7 +114,7 @@ MulNX::CoTask DemoAnalyzer::AnalyzeDemoWithCSDA(const std::string& key, const st
 
         STARTUPINFOW si{ sizeof(si) };
         PROCESS_INFORMATION pi{};
-        auto cmdBuffer = MulNX::CharUtility::U8ToW(cmdStr);
+        auto cmdBuffer = tks::CharUtility::U8ToW(cmdStr);
 
         if (!CreateProcessW(nullptr, cmdBuffer.data(), nullptr, nullptr,
             FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
@@ -136,7 +136,7 @@ MulNX::CoTask DemoAnalyzer::AnalyzeDemoWithCSDA(const std::string& key, const st
         if (exitCode == 0) {
             this->LogInfo("Demo 分析成功完成");
             // 仅成功时发送加载消息
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Demo/JSON/Read"_hash);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("Demo/JSON/Read"_hash);
             rp->str1 = key;
             rp->str2 = demoName;
             this->PublishAsync(std::move(msg));

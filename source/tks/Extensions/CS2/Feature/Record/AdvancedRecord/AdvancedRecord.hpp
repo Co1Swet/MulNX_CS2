@@ -16,9 +16,9 @@ class AdvancedRecord final :public CSModule<AdvancedRecord>, public MediaModuleM
 
     void Menu();
     bool Init()override;
-    void SetRecordStart(const MulNX::AVStartInfo& sInfo);
-    void HandleBeforeCopyBackbuffer(MulNX::Message& msg);
+    void SetRecordStart(const tks::AVStartInfo& sInfo);
+    void HandleBeforeCopyBackbuffer(tks::Message& msg);
 
-    void OnNormalRecord(MulNX::VFrameExInfo& info);
-    void OnAdvanceRecord(MulNX::VFrameExInfo& info);
+    void OnNormalRecord(tks::VFrameExInfo& info);
+    void OnAdvanceRecord(tks::VFrameExInfo& info);
 };

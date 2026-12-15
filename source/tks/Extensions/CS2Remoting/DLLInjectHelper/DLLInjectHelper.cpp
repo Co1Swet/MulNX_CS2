@@ -48,7 +48,7 @@ bool DLLInjectHelper::InitDLL(HANDLE hProcess, const std::wstring& dllName, cons
     // 获取远程初始化函数地址
     FARPROC pRemoteInit = GetRemoteProcAddress(hProcess, dllName, initFuncName);
     if (!pRemoteInit) {
-        this->LogError("Failed to locate MulNX_CS2_Start in remote process");
+        this->LogError("Failed to locate TakeSense_Start in remote process");
         return false;
     }
 
@@ -67,7 +67,7 @@ bool DLLInjectHelper::InitDLL(HANDLE hProcess, const std::wstring& dllName, cons
     GetExitCodeThread(hThread, &exitCode);
     CloseHandle(hThread);
 
-    // MulNX_CS2_Start 成功时返回 0
+    // TakeSense_Start 成功时返回 0
     if (exitCode != 0) {
         this->LogError(std::format("Remote initialization failed with code: {}", exitCode));
         return false;

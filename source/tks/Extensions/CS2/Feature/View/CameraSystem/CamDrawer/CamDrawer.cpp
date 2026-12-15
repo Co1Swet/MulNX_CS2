@@ -16,7 +16,7 @@ void CamDrawer::CameraModel::Init(float CameraHigh, float CameraX, float CameraY
 }
 
 void CamDrawer::CameraModel::Rotate(const DirectX::XMFLOAT3& Rotation) {
-    DirectX::XMVECTOR quat = MulNX::Math::CSEulerToQuatVec(Rotation);
+    DirectX::XMVECTOR quat = tks::Math::CSEulerToQuatVec(Rotation);
     quat = DirectX::XMQuaternionNormalize(quat);
 
     auto rotatePoint = [&](const DirectX::XMFLOAT3& point) {
@@ -36,29 +36,29 @@ void CamDrawer::CameraModel::Rotate(const DirectX::XMFLOAT3& Rotation) {
 }
 
 void CamDrawer::CameraModel::Move(const DirectX::XMFLOAT3& TargetPoint) {
-    MulNX::Math::MovePoint(this->Origin, TargetPoint);
+    tks::Math::MovePoint(this->Origin, TargetPoint);
 
-    MulNX::Math::MovePoint(this->Lens[0], TargetPoint);
-    MulNX::Math::MovePoint(this->Lens[1], TargetPoint);
-    MulNX::Math::MovePoint(this->Lens[2], TargetPoint);
-    MulNX::Math::MovePoint(this->Lens[3], TargetPoint);
+    tks::Math::MovePoint(this->Lens[0], TargetPoint);
+    tks::Math::MovePoint(this->Lens[1], TargetPoint);
+    tks::Math::MovePoint(this->Lens[2], TargetPoint);
+    tks::Math::MovePoint(this->Lens[3], TargetPoint);
 
-    MulNX::Math::MovePoint(this->X, TargetPoint);
-    MulNX::Math::MovePoint(this->Y, TargetPoint);
-    MulNX::Math::MovePoint(this->Z, TargetPoint);
+    tks::Math::MovePoint(this->X, TargetPoint);
+    tks::Math::MovePoint(this->Y, TargetPoint);
+    tks::Math::MovePoint(this->Z, TargetPoint);
 }
 
 void CamDrawer::CameraModel::ToScreen(const float* const pMatrix, const float WinWidth, const float WinHeight) {
-    MulNX::Math::WorldToScreen(this->Origin, this->Origin2D, pMatrix, WinWidth, WinHeight);
+    tks::Math::WorldToScreen(this->Origin, this->Origin2D, pMatrix, WinWidth, WinHeight);
 
-    MulNX::Math::WorldToScreen(this->Lens[0], this->Lens2D[0], pMatrix, WinWidth, WinHeight);
-    MulNX::Math::WorldToScreen(this->Lens[1], this->Lens2D[1], pMatrix, WinWidth, WinHeight);
-    MulNX::Math::WorldToScreen(this->Lens[2], this->Lens2D[2], pMatrix, WinWidth, WinHeight);
-    MulNX::Math::WorldToScreen(this->Lens[3], this->Lens2D[3], pMatrix, WinWidth, WinHeight);
+    tks::Math::WorldToScreen(this->Lens[0], this->Lens2D[0], pMatrix, WinWidth, WinHeight);
+    tks::Math::WorldToScreen(this->Lens[1], this->Lens2D[1], pMatrix, WinWidth, WinHeight);
+    tks::Math::WorldToScreen(this->Lens[2], this->Lens2D[2], pMatrix, WinWidth, WinHeight);
+    tks::Math::WorldToScreen(this->Lens[3], this->Lens2D[3], pMatrix, WinWidth, WinHeight);
 
-    MulNX::Math::WorldToScreen(this->X, this->X2D, pMatrix, WinWidth, WinHeight);
-    MulNX::Math::WorldToScreen(this->Y, this->Y2D, pMatrix, WinWidth, WinHeight);
-    MulNX::Math::WorldToScreen(this->Z, this->Z2D, pMatrix, WinWidth, WinHeight);
+    tks::Math::WorldToScreen(this->X, this->X2D, pMatrix, WinWidth, WinHeight);
+    tks::Math::WorldToScreen(this->Y, this->Y2D, pMatrix, WinWidth, WinHeight);
+    tks::Math::WorldToScreen(this->Z, this->Z2D, pMatrix, WinWidth, WinHeight);
 }
 
 void CamDrawer::CameraModel::Draw(const char* Label) {
@@ -112,7 +112,7 @@ void CamDrawer::DrawCamera(DirectX::XMFLOAT3 Position, DirectX::XMFLOAT3 Rotatio
     this->CameraModel.DrawCamera(Position, Rotation, label, this->pMatrixPtr, this->WinWidth, this->WinHeight);
 }
 
-void CamDrawer::DrawViewCamera(const MulNX::Math::View& mathView, const char* label) {
+void CamDrawer::DrawViewCamera(const tks::Math::View& mathView, const char* label) {
     auto Rotation = mathView.rotation;
     auto Position = mathView.position;
     this->DrawCamera(Position, Rotation, label);

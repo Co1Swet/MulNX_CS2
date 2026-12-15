@@ -72,7 +72,7 @@ struct RTP_Msg {
 };
 
 void ThrowableTextFix::Menu() {
-    MulNX::UI::Checkbox("投掷物文字提示", this->enable);
+    tks::UI::Checkbox("投掷物文字提示", this->enable);
 }
 bool ThrowableTextFix::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
@@ -80,7 +80,7 @@ bool ThrowableTextFix::Init() {
             .FindRegion(CS2::Signatures::Hud::Chat::Func_EmitRadioMsgParams).Data();
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/weapon_fire/Pre", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/weapon_fire/Pre", [](tks::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         return ins->OnWeaponFire(pEvent);
         });
@@ -104,7 +104,7 @@ void ThrowableTextFix::OnWeaponFire(CS2::CGameEvent* pEvent) {
     auto pThrower = pEvent->GetPlayerController(userid);
     if (!pThrower)return;
     auto pOBing = this->CS2Entitys->TryGetObservingPawn();
-    if (pOBing && MulNX::MRead(pOBing->m_iTeamNum()) != MulNX::MRead(pThrower->m_iTeamNum()))return;
+    if (pOBing && tks::MRead(pOBing->m_iTeamNum()) != tks::MRead(pThrower->m_iTeamNum()))return;
     auto name = pThrower->GetPlayerName();
     auto pThrowerPawn = pEvent->GetPlayerPawn(userid);
     if (!pThrowerPawn)return;

@@ -57,9 +57,9 @@ public:
 
 class IFileListenModule {
 public:
-    virtual std::optional<MulNX::Hook::Then> OnCreateFileW(CreateFileWControl* pfc) { return std::nullopt; };
-    virtual std::optional<MulNX::Hook::Then> OnGetFileAttributesExW(GetFileAttributesExWControl* pac) { return std::nullopt; }
-    virtual std::optional<MulNX::Hook::Then> OnCreateDirectoryW(CreateDirectoryWControl* pdc) { return std::nullopt; }
+    virtual std::optional<tks::Hook::Then> OnCreateFileW(CreateFileWControl* pfc) { return std::nullopt; };
+    virtual std::optional<tks::Hook::Then> OnGetFileAttributesExW(GetFileAttributesExWControl* pac) { return std::nullopt; }
+    virtual std::optional<tks::Hook::Then> OnCreateDirectoryW(CreateDirectoryWControl* pdc) { return std::nullopt; }
 };
 
 template<typename T>

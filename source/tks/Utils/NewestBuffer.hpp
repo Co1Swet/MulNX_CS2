@@ -1,10 +1,10 @@
 #pragma once
-#include <tks/Core/Common/Type.hpp>
+#include <tks/Framework/Common/Type.hpp>
 #include <array>
 #include <atomic>
 
-namespace MulNX {
-    template <MulNX::Pod T>
+namespace tks {
+    template <tks::Pod T>
     class NewestBuffer {
         std::array<T, 3> slots{};
         std::atomic<int8_t> reading = 0;

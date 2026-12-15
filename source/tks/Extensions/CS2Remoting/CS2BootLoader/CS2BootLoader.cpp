@@ -1,13 +1,13 @@
 #include "CS2BootLoader.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
-#include <tks/Core/Base/CharUtility/CharUtility.hpp>
-#include <tks/Core/Base/yaml.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
+#include <tks/Framework/Base/CharUtility/CharUtility.hpp>
+#include <tks/Framework/Base/yaml.hpp>
 #include <tks/Extensions/CS2Remoting/CS2HelperController/CS2HelperController.hpp>
 #include <commdlg.h>
 #include <fstream>
 
-VOID CS2BootLoader::Window(MulNX::UICoordinator* uico) {
-    auto w = MulNX::UI::RAIIWindow("CS2 Boot Loader");
+VOID CS2BootLoader::Window(tks::UICoordinator* uico) {
+    auto w = tks::UI::RAIIWindow("CS2 Boot Loader");
     if (!w)return;
     uico->CallbackCall("CS2BootLoad"_hash, nullptr);
     if (!w.ShouldDraw())return;
@@ -27,8 +27,8 @@ VOID CS2BootLoader::Window(MulNX::UICoordinator* uico) {
         ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
 
         if (GetOpenFileNameW(&ofn)) {
-            auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CS2BootLoader/PathUpdate"_hash);
-            rp->str1 = MulNX::CharUtility::WToU8(filePath);
+            auto [msg, rp] = tks::Message::Create<tks::NetExt>("CS2BootLoader/PathUpdate"_hash);
+            rp->str1 = tks::CharUtility::WToU8(filePath);
             this->PublishAsync(std::move(msg));
         }
     }
@@ -81,14 +81,14 @@ bool CS2BootLoader::Init() {
     return true;
 }
 
-void CS2BootLoader::ProcessMsg(MulNX::Message& msg) {
+void CS2BootLoader::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "CS2BootLoader/Launch"_hash: {
         this->LaunchAndInject();
         break;
     }
     case "CS2BootLoader/PathUpdate"_hash: {
-        auto* pNetExt = msg.asp.get<MulNX::NetExt>();
+        auto* pNetExt = msg.asp.get<tks::NetExt>();
         this->gamePath = std::make_shared<std::string>(pNetExt->str1);
         break;
     }
@@ -102,7 +102,7 @@ bool CS2BootLoader::LaunchAndInject()const {
     {
         std::unique_lock lock(this->smutex);
         gamePath = fs::path(*this->gamePath.load());
-        launchOptions = MulNX::CharUtility::U8ToW(*this->launchOptions.load());
+        launchOptions = tks::CharUtility::U8ToW(*this->launchOptions.load());
     }
     
     if (gamePath.empty() || !fs::exists(gamePath)) {

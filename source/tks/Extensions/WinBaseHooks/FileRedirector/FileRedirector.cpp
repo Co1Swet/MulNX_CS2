@@ -2,18 +2,18 @@
 #include "FileListenMixin.hpp"
 
 bool FileRedirector::Init() {
-    this->hkCreateFileW = MulNX::Hook::Create((uint8_t*)&CreateFileW, [](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkCreateFileW = tks::Hook::Create((uint8_t*)&CreateFileW, [](tks::Hook* hk, RegContext* ctx) {
         LPCWSTR lpFileName = reinterpret_cast<LPCWSTR>(ctx->rcx);
-        if (!lpFileName)return MulNX::Hook::Then::Continue;
+        if (!lpFileName)return tks::Hook::Then::Continue;
 
         CreateFileWControl fc(lpFileName);
 
         return ins->OnCreateFileW(&fc, ctx);
         }) | value_or_throw;
 
-    this->hkGetFileAttributesExW = MulNX::Hook::Create((uint8_t*)&GetFileAttributesExW, [](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkGetFileAttributesExW = tks::Hook::Create((uint8_t*)&GetFileAttributesExW, [](tks::Hook* hk, RegContext* ctx) {
         LPCWSTR lpFileName = reinterpret_cast<LPCWSTR>(ctx->rcx);
-        if (!lpFileName)return MulNX::Hook::Then::Continue;
+        if (!lpFileName)return tks::Hook::Then::Continue;
 
         GetFileAttributesExWControl ac(lpFileName);
         ac.WrapGetFileAttributesExW = [&](LPCWSTR lpFileName)->BOOL {
@@ -26,9 +26,9 @@ bool FileRedirector::Init() {
         return ins->OnGetFileAttributesExW(&ac, ctx);
         }) | value_or_throw;
 
-    this->hkCreateDirectoryW = MulNX::Hook::Create((uint8_t*)&CreateDirectoryW, [](MulNX::Hook* hk, RegContext* ctx) {
+    this->hkCreateDirectoryW = tks::Hook::Create((uint8_t*)&CreateDirectoryW, [](tks::Hook* hk, RegContext* ctx) {
         LPCWSTR lpPathName = reinterpret_cast<LPCWSTR>(ctx->rcx);
-        if (!lpPathName)return MulNX::Hook::Then::Continue;
+        if (!lpPathName)return tks::Hook::Then::Continue;
 
         CreateDirectoryWControl pdc(lpPathName);
 
@@ -44,7 +44,7 @@ bool FileRedirector::Init() {
     return true;
 }
 
-MulNX::Hook::Then FileRedirector::OnCreateFileW(CreateFileWControl* pfc, RegContext* ctx) {
+tks::Hook::Then FileRedirector::OnCreateFileW(CreateFileWControl* pfc, RegContext* ctx) {
     for (auto* listener : this->listeners) {
         auto res = listener->OnCreateFileW(pfc);
         if (pfc->redirected.has_value()) {
@@ -63,10 +63,10 @@ MulNX::Hook::Then FileRedirector::OnCreateFileW(CreateFileWControl* pfc, RegCont
         }
         if (res.has_value())return res.value();
     }
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }
 
-MulNX::Hook::Then FileRedirector::OnGetFileAttributesExW(GetFileAttributesExWControl* pac, RegContext* ctx) {
+tks::Hook::Then FileRedirector::OnGetFileAttributesExW(GetFileAttributesExWControl* pac, RegContext* ctx) {
     for (auto* listener : this->listeners) {
         auto res = listener->OnGetFileAttributesExW(pac);
         if (pac->redirected.has_value()) {
@@ -85,10 +85,10 @@ MulNX::Hook::Then FileRedirector::OnGetFileAttributesExW(GetFileAttributesExWCon
         }
         if (res.has_value())return res.value();
     }
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }
 
-MulNX::Hook::Then FileRedirector::OnCreateDirectoryW(CreateDirectoryWControl* pdc, RegContext* ctx) {
+tks::Hook::Then FileRedirector::OnCreateDirectoryW(CreateDirectoryWControl* pdc, RegContext* ctx) {
     for (auto* listener : this->listeners) {
         auto res = listener->OnCreateDirectoryW(pdc);
         if (pdc->redirected.has_value()) {
@@ -107,5 +107,5 @@ MulNX::Hook::Then FileRedirector::OnCreateDirectoryW(CreateDirectoryWControl* pd
         }
         if (res.has_value())return res.value();
     }
-    return MulNX::Hook::Then::Continue;
+    return tks::Hook::Then::Continue;
 }

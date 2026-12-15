@@ -14,7 +14,7 @@
 #include <avcpp/audioresampler.h>
 #include <variant>
 
-namespace MulNX {
+namespace tks {
     class VFrameExInfo {
     public:
         // 记录在Present线程执行copy时，自然的挂钟时间，或高级录制下赋予Virtual Time
@@ -53,5 +53,5 @@ protected:
 };
 
 template <typename T>
-class MediaModule :public MulNX::Module<T>, public MediaModuleMixin<T> {};
+class MediaModule :public tks::Module<T>, public MediaModuleMixin<T> {};
 using Microsoft::WRL::ComPtr;

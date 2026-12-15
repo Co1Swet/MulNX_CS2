@@ -3,9 +3,9 @@
 bool AdTimeFix::Init() {
     this->pThis = this;
 
-    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/scenesystem.dll", [](tks::Message& msg) {
         auto slot = ins->CS2->scenesystem.FindIatSlot("tier0.dll", "Plat_FloatTime");
-        ins->hkScenesystem_Plat_FloatTime = MulNX::Memory::IatHook(slot, (void*)+[](void)->double {
+        ins->hkScenesystem_Plat_FloatTime = tks::Memory::IatHook(slot, (void*)+[](void)->double {
             return pThis->OnGetTime();
             });
         if (!ins->pRawPlat_FloatTime) {
@@ -16,7 +16,7 @@ bool AdTimeFix::Init() {
 
     this->SubscribeSync("Hook/LoadLibraryExW/panorama.dll", [](auto&&...) {
         auto slot = ins->CS2->panorama.FindIatSlot("tier0.dll", "Plat_FloatTime");
-        ins->hkPanorama_Plat_FloatTime = MulNX::Memory::IatHook(slot, (void*)+[](void)->double {
+        ins->hkPanorama_Plat_FloatTime = tks::Memory::IatHook(slot, (void*)+[](void)->double {
             return pThis->OnGetTime();
             });
         if (!ins->pRawPlat_FloatTime) {
@@ -63,10 +63,10 @@ double AdTimeFix::OnGetTime(void) {
         // 计算自上次基准以来的 raw 增量
         auto gv = this->CS2->CSGlobalVars;
         if (!gv)return Fail();
-        frame_count = MulNX::MRead(&gv->framecount);
-        frametime = MulNX::MRead(&gv->frametime);
+        frame_count = tks::MRead(&gv->framecount);
+        frametime = tks::MRead(&gv->frametime);
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogWarning(e);
         return Fail();
     }

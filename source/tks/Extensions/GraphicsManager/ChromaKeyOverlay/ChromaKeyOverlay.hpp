@@ -5,9 +5,9 @@
 #include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
 
-class ChromaKeyOverlay final :public MulNX::Module<ChromaKeyOverlay> {
-    MulNX::GraphicsManager* pGraphicsManager = nullptr;
-    MulNX::ShaderCompiler* pShaderCompiler = nullptr;
+class ChromaKeyOverlay final :public tks::Module<ChromaKeyOverlay> {
+    tks::GraphicsManager* pGraphicsManager = nullptr;
+    tks::ShaderCompiler* pShaderCompiler = nullptr;
 
     // 深度副本
     ComPtr<ID3D11Texture2D> pDepthCopyTex = nullptr;

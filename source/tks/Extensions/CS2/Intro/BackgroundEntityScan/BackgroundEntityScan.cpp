@@ -2,12 +2,12 @@
 #include "EntityIterationMixin.hpp"
 
 bool BackgroundEntityScan::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         ins->SendTask("Main", "CSControl", []() {
             try {
                 ins->Main();
             }
-            catch (MulNX::Exception& e) {
+            catch (tks::Exception& e) {
                 ins->LogError(e);
             }
             return true;
@@ -22,7 +22,7 @@ void BackgroundEntityScan::Main() {
     if (!pGameRules) return;
 
     static int32_t OldRoundStartCount = 0;
-    auto currentStartCount = MulNX::MRead(&pGameRules->m_nRoundStartCount);
+    auto currentStartCount = tks::MRead(&pGameRules->m_nRoundStartCount);
     if (OldRoundStartCount != currentStartCount) {
         this->PublishAsync("Game/NewRound"_hash);
         OldRoundStartCount = currentStartCount;
@@ -36,11 +36,11 @@ void BackgroundEntityScan::Main() {
         auto* controller = entity->As<CS2::CCSPlayerController>();
         if (!controller->IsPlayerController())continue;
 
-        auto hPawn = MulNX::MRead(controller->m_hPlayerPawn());
+        auto hPawn = tks::MRead(controller->m_hPlayerPawn());
         auto* pawn = this->CS2Entitys->GetBaseEntityFromHandle(hPawn)->As<CS2::C_CSPlayerPawn>();
         if (!pawn)continue;
 
-        auto team = MulNX::MRead(pawn->m_iTeamNum());
+        auto team = tks::MRead(pawn->m_iTeamNum());
         if (team != CS2::ui8TeamNum::T && team != CS2::ui8TeamNum::CT)continue;
         ++playerNum;
 
@@ -51,10 +51,10 @@ void BackgroundEntityScan::Main() {
         if (playerNum <= 10) {
             std::unique_lock lock(this->smutex);
             auto& CS2EBEntity = this->CS2EBGameData.Players[playerNum];
-            CS2EBEntity.Position = MulNX::MRead(pawn->m_vOldOrigin());
+            CS2EBEntity.Position = tks::MRead(pawn->m_vOldOrigin());
             CS2EBEntity.EyePosition = pawn->GetEyePos();
-            CS2EBEntity.Rotation = MulNX::MRead(pawn->m_angEyeAngles());
-            CS2EBEntity.HP = MulNX::MRead(pawn->m_iHealth());
+            CS2EBEntity.Rotation = tks::MRead(pawn->m_angEyeAngles());
+            CS2EBEntity.HP = tks::MRead(pawn->m_iHealth());
             CS2EBEntity.Team = static_cast<int>(team);
             CS2EBEntity.Alive = CS2EBEntity.HP > 0;
             CS2EBEntity.IndexInMap = playerNum;

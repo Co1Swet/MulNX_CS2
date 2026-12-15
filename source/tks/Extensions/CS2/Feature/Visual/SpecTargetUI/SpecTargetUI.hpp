@@ -3,10 +3,10 @@
 #include <tks/Extensions/TimeLiner/TimeMixin.hpp>
 
 class SpecTargetUI final :public CSModule<SpecTargetUI>, public TimeMixin<SpecTargetUI> {
-    MulNX::UICoordinator* pUico = nullptr;
+    tks::UICoordinator* pUico = nullptr;
     
-    void Window(MulNX::UICoordinator* uico);
-    void Menu(MulNX::UICoordinator* uico);
+    void Window(tks::UICoordinator* uico);
+    void Menu(tks::UICoordinator* uico);
     void TimeRend(const TimeLiner* timeline, ImDrawList* dl)override;
     bool Init()override;
 };

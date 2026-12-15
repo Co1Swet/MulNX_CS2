@@ -1,7 +1,7 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 
-class CS2BootLoader final : public MulNX::Module<CS2BootLoader> {
+class CS2BootLoader final : public tks::Module<CS2BootLoader> {
     class CS2HelperController* pHelperController = nullptr;
 
     MulReflStr(gamePath, "");
@@ -9,7 +9,7 @@ class CS2BootLoader final : public MulNX::Module<CS2BootLoader> {
 
     bool LaunchAndInject()const;
 
-    void Window(MulNX::UICoordinator* uico);
-    void ProcessMsg(MulNX::Message& msg);
+    void Window(tks::UICoordinator* uico);
+    void ProcessMsg(tks::Message& msg);
     bool Init()override;
 };

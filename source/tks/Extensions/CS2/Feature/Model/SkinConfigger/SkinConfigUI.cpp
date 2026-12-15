@@ -90,13 +90,13 @@ void SkinConfigger::Menu()const {
             ImGui::TextUnformatted("当前未观战任何玩家");
             return;
         }
-        auto pCtrl = this->CS2Entitys->GetBaseEntityFromHandle(MulNX::MRead(pPawn->m_hController()))->As<CS2::CCSPlayerController>();
+        auto pCtrl = this->CS2Entitys->GetBaseEntityFromHandle(tks::MRead(pPawn->m_hController()))->As<CS2::CCSPlayerController>();
         if (!pCtrl)return;
-        auto steamID = MulNX::MRead(pCtrl->m_steamID());
-        auto playerName = MulNX::Memory::ReadString(pCtrl->m_iszPlayerName()).value_or("读取失败");
-        auto pWeaponSv = MulNX::MRead(pPawn->m_pWeaponServices());
+        auto steamID = tks::MRead(pCtrl->m_steamID());
+        auto playerName = tks::Memory::ReadString(pCtrl->m_iszPlayerName()).value_or("读取失败");
+        auto pWeaponSv = tks::MRead(pPawn->m_pWeaponServices());
         if (!pWeaponSv)return;
-        auto hActive = MulNX::MRead(pWeaponSv->m_hActiveWeapon());
+        auto hActive = tks::MRead(pWeaponSv->m_hActiveWeapon());
         auto pWeapon = this->CS2Entitys->GetBaseEntityFromHandle(hActive)->As<CS2::C_CSWeaponBase>();
         if (!pWeapon)return;
         auto weaponName = pWeapon->GetName();
@@ -128,21 +128,21 @@ void SkinConfigger::Menu()const {
     ImGui::SliderFloat("磨损度", &wear, 0.0f, 1.0f);
 
     if (ImGui::Button("确认修改")) {
-        auto [mPaintKit, p1] = MulNX::Message::Create<MulNX::NetExt>("SkinChange/PaintKit/Set"_hash);
+        auto [mPaintKit, p1] = tks::Message::Create<tks::NetExt>("SkinChange/PaintKit/Set"_hash);
         auto&& [steamID1, iPaintKit] = mPaintKit.Access<Steam64UID, int>();
         p1->str1 = targetWeaponName;
         steamID1 = targetUID;
         iPaintKit = paintKit;
         this->PublishAsync(std::move(mPaintKit));
 
-        auto [mSeed, p2] = MulNX::Message::Create<MulNX::NetExt>("SkinChange/Seed/Set"_hash);
+        auto [mSeed, p2] = tks::Message::Create<tks::NetExt>("SkinChange/Seed/Set"_hash);
         auto&& [steamID2, iSeed] = mSeed.Access<Steam64UID, int>();
         p2->str1 = targetWeaponName;
         steamID2 = targetUID;
         iSeed = seed;
         this->PublishAsync(std::move(mSeed));
 
-        auto [mWear, p3] = MulNX::Message::Create<MulNX::NetExt>("SkinChange/Wear/Set"_hash);
+        auto [mWear, p3] = tks::Message::Create<tks::NetExt>("SkinChange/Wear/Set"_hash);
         auto&& [steamID3, fWear] = mWear.Access<Steam64UID, float>();
         p3->str1 = targetWeaponName;
         steamID3 = targetUID;

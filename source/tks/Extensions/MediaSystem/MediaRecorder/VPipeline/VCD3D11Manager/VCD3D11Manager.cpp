@@ -1,12 +1,12 @@
 #include "VCD3D11Manager.hpp"
 
 bool VCD3D11Manager::Init() {
-    this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
+    this->pGraphicsManager = this->FindModule<tks::GraphicsManager>();
 
     (*this)
-        .SubscribeSync("Hook/Present/First", [](MulNX::Message& msg) {ins->OnPresentFirst(msg);})
-        .SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [](MulNX::Message& msg) {ins->ReleaseTextures();})
-        .SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Post", [](MulNX::Message& msg) {ins->RefreshTextures();})
+        .SubscribeSync("Hook/Present/First", [](tks::Message& msg) {ins->OnPresentFirst(msg);})
+        .SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Pre", [](tks::Message& msg) {ins->ReleaseTextures();})
+        .SubscribeSync("Hook/IDXGISwapChain/ResizeBuffers/Post", [](tks::Message& msg) {ins->RefreshTextures();})
         ;
 
     return true;
@@ -25,7 +25,7 @@ av::PixelFormat VCD3D11Manager::DXGIFormatToAvPixelFormat(DXGI_FORMAT format) {
     }
 }
 
-void VCD3D11Manager::OnPresentFirst(MulNX::Message& msg) {
+void VCD3D11Manager::OnPresentFirst(tks::Message& msg) {
     // 从原设备反推参数，创建兼容录制设备
     D3D_FEATURE_LEVEL originalLevel = this->pGraphicsManager->pd3dDevice->GetFeatureLevel();
 
@@ -54,7 +54,7 @@ void VCD3D11Manager::OnPresentFirst(MulNX::Message& msg) {
         &this->pCaptureD3D11Device, nullptr, &this->pCaptureD3D11DeviceContext
     );
     if (FAILED(hr)) {
-        MulNX::ErrorTerminate("捕获用D3D11设备创建失败");
+        tks::ErrorTerminate("捕获用D3D11设备创建失败");
         return;
     }
 
@@ -100,7 +100,7 @@ void VCD3D11Manager::RefreshTextures() {
 
     for (auto& slot : this->ring) {
         if (!this->CreateSlot(sharedDesc, slot)) {
-            MulNX::ErrorTerminate("捕获用D3D11纹理槽位创建失败！");
+            tks::ErrorTerminate("捕获用D3D11纹理槽位创建失败！");
         }
     }
 

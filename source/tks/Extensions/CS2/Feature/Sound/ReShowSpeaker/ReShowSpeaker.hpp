@@ -8,7 +8,7 @@ class ReShowSpeaker final :public CSModule<ReShowSpeaker> {
     UpdateSpeakerStatus_t pFuncUpdateSpeakerStatus = nullptr;
     GetVoiceStatus_t pFuncGetVoiceStatus = nullptr;
 
-    std::unique_ptr<MulNX::Hook> hkPos_ifShowSpeaker = nullptr;
+    std::unique_ptr<tks::Hook> hkPos_ifShowSpeaker = nullptr;
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
 };

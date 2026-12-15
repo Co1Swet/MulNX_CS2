@@ -4,7 +4,7 @@
 
 using CLayoutFile_LoadFromFile_t = int(__fastcall*)(void*, const char*, unsigned char);
 
-void TeamIDColorController::HubTeam(MulNX::Message* umsg) {
+void TeamIDColorController::HubTeam(tks::Message* umsg) {
     std::shared_lock lock(this->smutex);
     auto&& [team] = umsg->Access<CS2::ui8TeamNum>();
 
@@ -23,7 +23,7 @@ void TeamIDColorController::HubTeam(MulNX::Message* umsg) {
         uint32_t newColorU32 = ((uint32_t)r << 24) | ((uint32_t)g << 16) | ((uint32_t)b << 8) | (uint32_t)a;
 
         auto msgType = (team == CS2::ui8TeamNum::T) ? "TeamIDColor/T/Set"_hash : "TeamIDColor/CT/Set"_hash;
-        MulNX::Message msg(msgType);
+        tks::Message msg(msgType);
         auto&& [newColorRef] = msg.Access<uint32_t>();
         newColorRef = newColorU32;
         this->PublishAsync(std::move(msg));
@@ -32,17 +32,17 @@ void TeamIDColorController::HubTeam(MulNX::Message* umsg) {
     ImGui::SameLine();
     if (ImGui::Button("重置头顶颜色")) {
         auto msgType = (team == CS2::ui8TeamNum::T) ? "TeamIDColor/T/Reset"_hash : "TeamIDColor/CT/Reset"_hash;
-        MulNX::Message msg(msgType);
+        tks::Message msg(msgType);
         this->PublishAsync(std::move(msg));
     }
 }
 
 bool TeamIDColorController::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/panorama.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/panorama.dll", [](tks::Message& msg) {
         // Hook CLayoutFile::LoadFromFile
         auto target = ins->CS2->panorama.GetTextRegion().FindRegion(CS2::Signatures::Hud::CLayoutFile_LoadFromFile).Data();
 
-        ins->hkLoadFromFile = MulNX::Hook::Create(target, [](MulNX::Hook* hk, RegContext* ctx) -> MulNX::Hook::Then {
+        ins->hkLoadFromFile = tks::Hook::Create(target, [](tks::Hook* hk, RegContext* ctx) -> tks::Hook::Then {
             // RCX=this, RDX=filePath, R8=unk
             const char* filePath = reinterpret_cast<const char*>(ctx->rdx);
             if (filePath && strstr(filePath, "hudreticle.xml")) {
@@ -50,9 +50,9 @@ bool TeamIDColorController::Init() {
                 auto result = reinterpret_cast<CLayoutFile_LoadFromFile_t>(hk->pMaybeRawFunc)((void*)ctx->rcx, filePath, ctx->r8);
                 *reinterpret_cast<int*>(&ctx->rax) = result;
                 ins->inHudReticle = false;
-                return MulNX::Hook::Then::Return;
+                return tks::Hook::Then::Return;
             }
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }
         ) | value_or_throw;
         ins->RegisterAttachHook(ins->hkLoadFromFile, "CLayoutFile::LoadFromFile");
@@ -70,8 +70,8 @@ bool TeamIDColorController::Init() {
         auto cloneFunc = (void(__fastcall*)(void*, void*))(vtable[1]);
 
         // Hook Parse
-        ins->hkWashColorParse = MulNX::Hook::Create((uint8_t*)parseFunc, [](MulNX::Hook* hk, RegContext* ctx) -> MulNX::Hook::Then {
-            if (!ins->inHudReticle) return MulNX::Hook::Then::Continue;
+        ins->hkWashColorParse = tks::Hook::Create((uint8_t*)parseFunc, [](tks::Hook* hk, RegContext* ctx) -> tks::Hook::Then {
+            if (!ins->inHudReticle) return tks::Hook::Then::Continue;
 
             const char* colorStr = reinterpret_cast<const char*>(ctx->r8);
             WashColor* objPtr = reinterpret_cast<WashColor*>(ctx->rcx);
@@ -82,21 +82,21 @@ bool TeamIDColorController::Init() {
             else if (colorStr && strcmp(colorStr, "rgb(150, 200, 250)") == 0) {
                 ins->ctWashColors.insert(objPtr);
             }
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }
         ) | value_or_throw;
         ins->RegisterAttachHook(ins->hkWashColorParse, "CStylePropertyWashColor::Parse");
 
         // Hook Clone
-        ins->hkWashColorClone = MulNX::Hook::Create((uint8_t*)cloneFunc, [](MulNX::Hook* hk, RegContext* ctx) -> MulNX::Hook::Then {
-            if (!ins->inHudReticle) return MulNX::Hook::Then::Continue;
+        ins->hkWashColorClone = tks::Hook::Create((uint8_t*)cloneFunc, [](tks::Hook* hk, RegContext* ctx) -> tks::Hook::Then {
+            if (!ins->inHudReticle) return tks::Hook::Then::Continue;
 
             WashColor* src = reinterpret_cast<WashColor*>(ctx->rcx);
             WashColor* dst = reinterpret_cast<WashColor*>(ctx->rdx);
 
             if (ins->tWashColors.count(src)) ins->tWashColors.insert(dst);
             if (ins->ctWashColors.count(src)) ins->ctWashColors.insert(dst);
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }
         ) | value_or_throw;
         ins->RegisterAttachHook(ins->hkWashColorClone, "CStylePropertyWashColor::Clone");
@@ -130,7 +130,7 @@ void TeamIDColorController::SetCTColor(uint8_t r, uint8_t g, uint8_t b, uint8_t 
     for (auto ptr : this->ctWashColors) ptr->color = rgba;
 }
 
-void TeamIDColorController::ProcessMsg(MulNX::Message& Msg) {
+void TeamIDColorController::ProcessMsg(tks::Message& Msg) {
     switch (Msg.type) {
     case "TeamIDColor/T/Set"_hash: {
         auto&& [rgba] = Msg.Access<uint32_t>();

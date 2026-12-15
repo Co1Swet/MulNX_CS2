@@ -3,17 +3,17 @@
 
 bool BufferCopier::Init() {
     this->pVCD3D11Manager = this->FindModule<VCD3D11Manager>();
-    this->pGraphicsManager = this->FindModule<MulNX::GraphicsManager>();
+    this->pGraphicsManager = this->FindModule<tks::GraphicsManager>();
 
-    this->SubscribeSync("MediaSync/PresentCallback", [](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/PresentCallback", [](tks::Message& msg) {
         ins->CopyTexture();
         });
 
-    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/SetOn", [](tks::Message& msg) {
         ins->shouldCopy.store(true);
         });
 
-    this->SubscribeSync("MediaSync/SetOff", [](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/SetOff", [](tks::Message& msg) {
         ins->shouldCopy.store(false);
         });
 
@@ -23,8 +23,8 @@ bool BufferCopier::Init() {
 void BufferCopier::CopyTexture() {
     if (!this->shouldCopy.load()) return;
 
-    MulNX::Message msgBeforeCopyBackbuffer("MediaSync/BeforeCopyBackbuffer"_hash);
-    auto&& [info] = msgBeforeCopyBackbuffer.Access<MulNX::VFrameExInfo>();
+    tks::Message msgBeforeCopyBackbuffer("MediaSync/BeforeCopyBackbuffer"_hash);
+    auto&& [info] = msgBeforeCopyBackbuffer.Access<tks::VFrameExInfo>();
     this->PublishSync(msgBeforeCopyBackbuffer);
     if (info.needDrop)return;
 
@@ -35,10 +35,10 @@ void BufferCopier::CopyTexture() {
     auto view = this->pVCD3D11Manager->GetSourceView();
 
     hr = view.pMutex->AcquireSync(0, INFINITE);
-    if (hr != S_OK)MulNX::ErrorTerminate("锁获取出错");
+    if (hr != S_OK)tks::ErrorTerminate("锁获取出错");
     auto rel = scope_exit([&]() {
         if (FAILED(view.pMutex->ReleaseSync(1))) {
-            MulNX::ErrorTerminate("ReleaseSync(1) 失败");
+            tks::ErrorTerminate("ReleaseSync(1) 失败");
         }});
 
     // 获取后备缓冲描述以确定是否 MSAA

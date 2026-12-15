@@ -6,9 +6,9 @@
 #include "MapManifest/MapManifest.hpp"
 #include "MapResource/MapResource.hpp"
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2MapRemapModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2MapRemapModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<MapState>
         | CreateModule<MapProto>

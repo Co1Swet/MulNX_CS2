@@ -4,7 +4,7 @@
 #include "Translate/Translate.hpp"
 #include "Draw/Draw.hpp"
 
-namespace MulNX::Math {
+namespace tks::Math {
     // 包含游戏提取视角信息
     class View {
     public:

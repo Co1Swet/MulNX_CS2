@@ -1,4 +1,4 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 
-MulNX::Core::ModuleManager& CreateCS2HUDModules(MulNX::Core::ModuleManager& manager);
+tks::Framework::ModuleManager& CreateCS2HUDModules(tks::Framework::ModuleManager& manager);

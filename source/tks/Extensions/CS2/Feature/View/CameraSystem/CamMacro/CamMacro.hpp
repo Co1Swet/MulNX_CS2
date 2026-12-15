@@ -1,5 +1,5 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 #include <CameraSystem/FreeCameraPath/FreeCameraPath.hpp>
 
 class WrapCampath {
@@ -12,7 +12,7 @@ class CamMacro final {
     std::string name{};
     std::vector<WrapCampath> wrapCampaths;
 
-    std::atomic<MulNX::KeyCheckPack> KCPack{};
+    std::atomic<tks::KeyCheckPack> KCPack{};
     mutable bool dirty = false;
 public:
     CamMacro(const std::string& name) :
@@ -32,6 +32,6 @@ public:
     const std::string& GetName()const;
     std::string GetMsg();
 
-    inline const std::atomic<MulNX::KeyCheckPack>& GetKeyCheckPack()const { return this->KCPack; }
-    void SetKeyCheckPack(const MulNX::KeyCheckPack& KCPack);
+    inline const std::atomic<tks::KeyCheckPack>& GetKeyCheckPack()const { return this->KCPack; }
+    void SetKeyCheckPack(const tks::KeyCheckPack& KCPack);
 };

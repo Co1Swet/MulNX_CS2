@@ -2,7 +2,7 @@
 #include "CFakeDamageRecordPool.hpp"
 
 void HookDamageReport::Menu() {
-    MulNX::UI::Checkbox("启用伤害报告增强", this->enable);
+    tks::UI::Checkbox("启用伤害报告增强", this->enable);
 }
 
 bool HookDamageReport::Init() {
@@ -12,48 +12,48 @@ bool HookDamageReport::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
         auto tPos_Check_m_nSendUpdate = ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::DamageReport::Pos_Check_m_nSendUpdate).Data();
-        ins->hkPos_Check_m_nSendUpdate = MulNX::Hook::Create(tPos_Check_m_nSendUpdate, [](MulNX::Hook* hk, RegContext* ctx) {
-            if (ins->enable.load(std::memory_order_acquire) == false)return MulNX::Hook::Then::Continue;
+        ins->hkPos_Check_m_nSendUpdate = tks::Hook::Create(tPos_Check_m_nSendUpdate, [](tks::Hook* hk, RegContext* ctx) {
+            if (ins->enable.load(std::memory_order_acquire) == false)return tks::Hook::Then::Continue;
             ins->needUpdate = true;
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_Check_m_nSendUpdate, "Pos_Check_m_nSendUpdate");
 
         auto tPos_GettedController = ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::DamageReport::Pos_GettedController).Data();
-        ins->hkPos_GettedController = MulNX::Hook::Create(tPos_GettedController, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkPos_GettedController = tks::Hook::Create(tPos_GettedController, [](tks::Hook* hk, RegContext* ctx) {
             CS2::C_CSPlayerPawn* pObservingPawn = ins->CS2Entitys->TryGetObservingPawn();
             if (!pObservingPawn)
-                return MulNX::Hook::Then::Continue;
+                return tks::Hook::Then::Continue;
 
             auto* pObservingController = ins->CS2Entitys
-                ->GetBaseEntityFromHandle(MulNX::MRead(pObservingPawn->m_hController()))
+                ->GetBaseEntityFromHandle(tks::MRead(pObservingPawn->m_hController()))
                 ->As<CS2::CCSPlayerController>();
 
             if (pObservingController) {
                 ctx->rax = reinterpret_cast<uint64_t>(pObservingController);
             }
-            return MulNX::Hook::Then::Continue;
+            return tks::Hook::Then::Continue;
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_GettedController, "Pos_GettedController");
 
         auto tFunc_UpdateDamageReport = ins->CS2->client.GetTextRegion()
             .FindRegion(CS2::Signatures::Hud::DamageReport::Func_UpdateDamageReport).Data();
         ins->pFunc_UpdateDamageReport = reinterpret_cast<UpdateDamageReport_t>(tFunc_UpdateDamageReport);
-        ins->hkFunc_UpdateDamageReport = MulNX::Hook::Create(tFunc_UpdateDamageReport, [](MulNX::Hook* hk, RegContext* ctx) {
+        ins->hkFunc_UpdateDamageReport = tks::Hook::Create(tFunc_UpdateDamageReport, [](tks::Hook* hk, RegContext* ctx) {
             auto* pObservingPawn = ins->CS2Entitys->TryGetObservingPawn();
-            if (!pObservingPawn)return MulNX::Hook::Then::Continue;
+            if (!pObservingPawn)return tks::Hook::Then::Continue;
 
             auto* pObservedController = ins->CS2Entitys
-                ->GetBaseEntityFromHandle(MulNX::MRead(pObservingPawn->m_hController()))
+                ->GetBaseEntityFromHandle(tks::MRead(pObservingPawn->m_hController()))
                 ->As<CS2::CCSPlayerController>();
-            if (!pObservedController)return MulNX::Hook::Then::Continue;
+            if (!pObservedController)return tks::Hook::Then::Continue;
 
-            auto* pDamageServices = MulNX::MRead(pObservedController->m_pDamageServices());
-            if (!pDamageServices)return MulNX::Hook::Then::Continue;
+            auto* pDamageServices = tks::MRead(pObservedController->m_pDamageServices());
+            if (!pDamageServices)return tks::Hook::Then::Continue;
 
             auto hObserved = ins->CS2Entitys->TryGetControllerHandle(pObservedController).value_or(CS2::CBaseHandle());
-            if (!hObserved.Valid())return MulNX::Hook::Then::Continue;
+            if (!hObserved.Valid())return tks::Hook::Then::Continue;
             // 替换
             auto origSize = pDamageServices->m_DamageList.m_nSize;
             auto origData = pDamageServices->m_DamageList.m_pData;
@@ -67,7 +67,7 @@ bool HookDamageReport::Init() {
             // 恢复
             pDamageServices->m_DamageList.m_nSize = origSize;
             pDamageServices->m_DamageList.m_pData = origData;
-            return MulNX::Hook::Then::Return;
+            return tks::Hook::Then::Return;
             }) | value_or_throw;
         ins->RegisterAttachHook(ins->hkFunc_UpdateDamageReport, "Func_UpdateDamageReport");
 
@@ -107,7 +107,7 @@ void HookDamageReport::UpdateDamageReport() {
         if (rule->IsGameActive())return;
         this->pFunc_UpdateDamageReport(pCCSGO_HudTeamCounter - 32);
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogError(e);
         return;
     }
@@ -118,7 +118,7 @@ void HookDamageReport::ClearDamageReport() {
         if (!pCCSGO_HudTeamCounter)return;
         this->pFunc_DispatchClearAllPostRoundDamageReportPanels(pCCSGO_HudTeamCounter - 32);
     }
-    catch (const MulNX::Exception& e) {
+    catch (const tks::Exception& e) {
         this->LogError(e);
         return;
     }
@@ -136,8 +136,8 @@ void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController
     auto& pool = CFakeDamageRecordPool::Get();
     pool.Clear();
 
-    auto observedTeam = MulNX::MRead(pObservedController->m_iTeamNum());
-    auto observedSteamId = MulNX::MRead(pObservedController->m_steamID());
+    auto observedTeam = tks::MRead(pObservedController->m_iTeamNum());
+    auto observedSteamId = tks::MRead(pObservedController->m_steamID());
     auto round = this->CS2->client.dwGameRules()->m_nRoundStartCount;
 
     auto gaveHits = this->pDamageRecorder->GetPlayerGiveDamageInfo(round, observedSteamId);
@@ -166,7 +166,7 @@ void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController
     for (const auto& [enemyId, agg] : gaveAgg) {
         auto* pEnemy = this->CS2Entitys->FindControllerBySteam64UID(enemyId);
         if (!pEnemy) continue;
-        if (MulNX::MRead(pEnemy->m_iTeamNum()) == observedTeam) continue;
+        if (tks::MRead(pEnemy->m_iTeamNum()) == observedTeam) continue;
         auto hEnemy = this->CS2Entitys->TryGetControllerHandle(pEnemy).value_or({});
         if (!hEnemy.Valid()) continue;
 
@@ -176,7 +176,7 @@ void HookDamageReport::RefreshPool(CS2::CCSPlayerController* pObservedController
     for (const auto& [enemyId, agg] : tookAgg) {
         auto* pEnemy = this->CS2Entitys->FindControllerBySteam64UID(enemyId);
         if (!pEnemy) continue;
-        if (MulNX::MRead(pEnemy->m_iTeamNum()) == observedTeam) continue;
+        if (tks::MRead(pEnemy->m_iTeamNum()) == observedTeam) continue;
         auto hEnemy = this->CS2Entitys->TryGetControllerHandle(pEnemy).value_or({});
         if (!hEnemy.Valid()) continue;
 

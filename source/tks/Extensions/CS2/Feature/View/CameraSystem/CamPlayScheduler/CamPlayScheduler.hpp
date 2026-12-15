@@ -20,13 +20,13 @@ class CamPlayScheduler final :public CamSysModule<CamPlayScheduler> {
     MulReflBool(camOverride, true);
 
     std::atomic<bool> needDrawCamera = false;
-    MulNX::NewestBuffer<MulNX::Math::View> drawCamera;
+    tks::NewestBuffer<tks::Math::View> drawCamera;
 
     void DrawPlayCamera();
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg);
+    void ProcessMsg(tks::Message& msg);
     
-    void OnCamPlayRequest(MulNX::Message& msg);
+    void OnCamPlayRequest(tks::Message& msg);
 public:
     void Menu();
     bool HandleUpdate(CameraSystemIO* IO);

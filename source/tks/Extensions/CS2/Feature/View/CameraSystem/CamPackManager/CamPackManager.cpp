@@ -4,7 +4,7 @@
 bool CamPackManager::Init() {
     this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->UI();});
 
-    this->Path()->CreateKey("kCurrentPack", {}, [](MulNX::PathManager* pathManager)->bool {
+    this->Path()->CreateKey("kCurrentPack", {}, [](tks::PathManager* pathManager)->bool {
         auto o = pathManager->PathGetFromKey("kCurrentPack");
         if (!o) {
             ins->LogError("无法从 kCurrentPack 解析到路径");
@@ -63,7 +63,7 @@ bool CamPackManager::Init() {
             ins->CamPackLoad(dirCamPacks / camPackName, camPackName);
         }
 
-        auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("CamPack/Apply"_hash);
+        auto [msg, rp] = tks::Message::Create<tks::NetExt>("CamPack/Apply"_hash);
         rp->str1 = "default";
         ins->PublishAsync(std::move(msg));
         });
@@ -96,7 +96,7 @@ void CamPackManager::HandleUpdate() {
     }
 }
 
-void CamPackManager::ProcessMsg(MulNX::Message& msg) {
+void CamPackManager::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Game/NewRound"_hash: {
         std::shared_lock lock(this->smutex);
@@ -107,7 +107,7 @@ void CamPackManager::ProcessMsg(MulNX::Message& msg) {
             break;
         }
         int idx = rand() % onNewRound.size();
-        auto [out, rp] = MulNX::Message::Create<MulNX::NetExt>("CamMacro/Play"_hash);
+        auto [out, rp] = tks::Message::Create<tks::NetExt>("CamMacro/Play"_hash);
         rp->str1 = onNewRound[idx];
         this->PublishAsync(std::move(out));
         break;
@@ -118,7 +118,7 @@ void CamPackManager::ProcessMsg(MulNX::Message& msg) {
 
     case "CamPack/Create"_hash: {
         std::unique_lock lock(this->smutex);
-        const auto* ext = msg.asp.get<MulNX::NetExt>();
+        const auto* ext = msg.asp.get<tks::NetExt>();
         if (ext->str1.empty()) break;
         if (this->camPacks.find(ext->str1) == this->camPacks.end()) {
             this->CamPackCreate(ext->str1);
@@ -129,7 +129,7 @@ void CamPackManager::ProcessMsg(MulNX::Message& msg) {
     }
     case "CamPack/Apply"_hash: {
         std::unique_lock lock(this->smutex);
-        const auto* ext = msg.asp.get<MulNX::NetExt>();
+        const auto* ext = msg.asp.get<tks::NetExt>();
         auto pack = this->FindCamPack(ext->str1);
         if (!pack) break;
         this->CamPackApply(pack);
@@ -139,7 +139,7 @@ void CamPackManager::ProcessMsg(MulNX::Message& msg) {
         std::shared_lock lock(this->smutex);
         nlohmann::json status;
         status["type"] = "CamPack/Status";
-        const auto* ext = msg.asp.get<MulNX::NetExt>();
+        const auto* ext = msg.asp.get<tks::NetExt>();
         status["requestId"] = ext ? ext->str1 : "";
         status["active"] = nullptr;
         if (this->pActiveCamPack) {
@@ -153,7 +153,7 @@ void CamPackManager::ProcessMsg(MulNX::Message& msg) {
     }
     case "CamPack/Delete"_hash: {
         std::unique_lock lock(this->smutex);
-        const auto* ext = msg.asp.get<MulNX::NetExt>();
+        const auto* ext = msg.asp.get<tks::NetExt>();
         this->CamPackDelete(ext->str1);
 
         if (this->pOperatingCamPack && this->pOperatingCamPack->GetName() == ext->str1) {
@@ -179,7 +179,7 @@ void CamPackManager::ProcessMsg(MulNX::Message& msg) {
     }
     case "CamPack/OpenDebug"_hash: {
         std::unique_lock lock(this->smutex);
-        const auto* ext = msg.asp.get<MulNX::NetExt>();
+        const auto* ext = msg.asp.get<tks::NetExt>();
         auto pack = this->FindCamPack(ext->str1);
         if (!pack) break;
         this->pOperatingCamPack = pack;
@@ -295,7 +295,7 @@ bool CamPackManager::CamPackLoad(const fs::path& dir, const std::string& yamlNam
             return false;
         }
         auto loadCamPack = std::make_shared<CamPack>(loadName);
-        loadCamPack->SetKeyCheckPack(root["KCP"].as<MulNX::KeyCheckPack>());
+        loadCamPack->SetKeyCheckPack(root["KCP"].as<tks::KeyCheckPack>());
         loadCamPack->OnNewRound = root["OnNewRound"].as<std::vector<std::string>>();
         if (root["OnRoundStart"]) loadCamPack->OnRoundStart = root["OnRoundStart"].as<std::vector<std::string>>();
         if (root["OnRoundEnd"]) loadCamPack->OnRoundEnd = root["OnRoundEnd"].as<std::vector<std::string>>();

@@ -8,15 +8,15 @@ using Microsoft::WRL::ComPtr;
 bool AudioCapturer::Init() {
     this->pAEncodeHelper = this->FindModule<AEncodeHelper>();
 
-    this->SubscribeSync("Hook/Present/First", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/Present/First", [](tks::Message& msg) {
         ins->SendTask("OnFirstPresent", "AudioCapturer", []() {
             ins->OnFirstPresent();
             return false;
             });
         });
 
-    this->SubscribeSync("MediaSync/SetOn", [](MulNX::Message& msg) {
-        auto&& [info] = msg.Access<MulNX::AVStartInfo>();
+    this->SubscribeSync("MediaSync/SetOn", [](tks::Message& msg) {
+        auto&& [info] = msg.Access<tks::AVStartInfo>();
         if (info.startAsAdvancedMode) {
             ins->LogInfo("高级录制模式，不开启音频捕获");
         }
@@ -27,7 +27,7 @@ bool AudioCapturer::Init() {
         }
         });
 
-    this->SubscribeSync("MediaSync/SetOff", [](MulNX::Message& msg) {
+    this->SubscribeSync("MediaSync/SetOff", [](tks::Message& msg) {
         ins->needCaptuer = false;
         });
 
@@ -43,46 +43,46 @@ bool AudioCapturer::Init() {
 void AudioCapturer::OnFirstPresent() {
     ComPtr<IMMDeviceEnumerator> enumerator;
     if (FAILED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, IID_PPV_ARGS(&enumerator)))) {
-        MulNX::ErrorTerminate("enumerator 创建失败");
+        tks::ErrorTerminate("enumerator 创建失败");
     }
 
     ComPtr<IMMDevice> device;
     if (FAILED(enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device))) {
-        MulNX::ErrorTerminate("IMMDevice 获取失败");
+        tks::ErrorTerminate("IMMDevice 获取失败");
     }
 
     if (FAILED(device->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr,
         reinterpret_cast<void**>(this->audioClient.GetAddressOf())))) {
-        MulNX::ErrorTerminate("Device 激活失败");
+        tks::ErrorTerminate("Device 激活失败");
     }
 
     HRESULT hr = S_OK;
     hr = this->audioClient->GetMixFormat(&this->wfx);
     if (FAILED(hr) || !this->wfx) {
-        MulNX::ErrorTerminate("GetMixFormat(&wfx) 失败");
+        tks::ErrorTerminate("GetMixFormat(&wfx) 失败");
     }
 
     // Use loopback capture on default render device with event-driven mode
     this->hEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     if (!this->hEvent) {
-        MulNX::ErrorTerminate("CreateEvent 失败");
+        tks::ErrorTerminate("CreateEvent 失败");
     }
 
     static GUID REFERENCE_GUID = GUID_NULL;
     hr = this->audioClient->Initialize(AUDCLNT_SHAREMODE_SHARED,
         AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_EVENTCALLBACK, 10000000, 0, this->wfx, &REFERENCE_GUID);
     if (FAILED(hr)) {
-        MulNX::ErrorTerminate("audioClient 初始化失败");
+        tks::ErrorTerminate("audioClient 初始化失败");
     }
 
     if (FAILED(this->audioClient->GetService(IID_PPV_ARGS(&this->captureClient)))) {
-        MulNX::ErrorTerminate("audioClient 服务获取失败");
+        tks::ErrorTerminate("audioClient 服务获取失败");
     }
 
     // Set the event handle for event-driven capture
     hr = this->audioClient->SetEventHandle(this->hEvent);
     if (FAILED(hr)) {
-        MulNX::ErrorTerminate("audioClient 句柄设置失败");
+        tks::ErrorTerminate("audioClient 句柄设置失败");
     }
 
     UINT32 bufferFrameCount = 0;
@@ -90,7 +90,7 @@ void AudioCapturer::OnFirstPresent() {
 
     hr = this->audioClient->Start();
     if (FAILED(hr)) {
-        MulNX::ErrorTerminate("audioClient 启动失败");
+        tks::ErrorTerminate("audioClient 启动失败");
     }
 
     this->LogInfo(std::format("音频捕获已启动，采样率={}，通道数={}，位深={}",

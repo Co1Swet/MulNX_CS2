@@ -1,7 +1,7 @@
 #include "DemoPlayerInfoRender.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
-void DemoPlayerInfoRender::Menu(MulNX::Message* umsg) {
+void DemoPlayerInfoRender::Menu(tks::Message* umsg) {
     auto&& [uid] = umsg->Access<Steam64UID>();
     this->Update();
     auto it = this->crosshairShareCodes.find(uid);
@@ -21,12 +21,12 @@ void DemoPlayerInfoRender::Menu(MulNX::Message* umsg) {
 
     auto pPawn = this->CS2Entitys->TryGetObservingPawn();
     if (!pPawn)return;
-    auto pCtrler = this->CS2Entitys->GetBaseEntityFromHandle(MulNX::MRead(pPawn->m_hController()))
+    auto pCtrler = this->CS2Entitys->GetBaseEntityFromHandle(tks::MRead(pPawn->m_hController()))
         ->As<CS2::CCSPlayerController>();
     if (!pCtrler)return;
-    auto Symbol = MulNX::MRead(pCtrler->m_szCrosshairCodes());
+    auto Symbol = tks::MRead(pCtrler->m_szCrosshairCodes());
 
-    auto str = MulNX::Memory::ReadString(Symbol.pStr).value_or("读取失败");
+    auto str = tks::Memory::ReadString(Symbol.pStr).value_or("读取失败");
 
     ImGui::InputText("内存准星", &str, ImGuiInputTextFlags_ReadOnly);
     ImGui::SameLine();
@@ -46,7 +46,7 @@ bool DemoPlayerInfoRender::Init() {
     return true;
 }
 // Update驱动在UI线程处理消息，不需要加锁
-void DemoPlayerInfoRender::ProcessMsg(MulNX::Message& msg) {
+void DemoPlayerInfoRender::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Demo/Info/Notify"_hash: {
         auto r = this->ParseDemoPath(msg);

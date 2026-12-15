@@ -16,7 +16,7 @@ class MediaProcesser final :public MediaModule<MediaProcesser> {
     std::unordered_map<std::string, ConcatInfo> infos{};
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     void AddConcat(const fs::path& concatTarget, const fs::path& add);
     void EndConcat(const fs::path& concatTarget);
 

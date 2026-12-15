@@ -1,11 +1,11 @@
 #pragma once
-#include <tks/Core/MulNX.hpp>
+#include <tks/Framework/Framework.hpp>
 #include <atomic>
 
 class CamPack {
     std::string name{};
     std::string description{};
-    std::atomic<MulNX::KeyCheckPack> KCPack{};
+    std::atomic<tks::KeyCheckPack> KCPack{};
 public:
     std::vector<std::string> OnNewRound{};
     std::vector<std::string> OnRoundStart{};
@@ -16,8 +16,8 @@ public:
     inline const std::string& GetName() const { return this->name; }
     inline const std::string& GetDescription() const { return this->description; }
 
-    inline const std::atomic<MulNX::KeyCheckPack>& GetKeyCheckPack() const { return this->KCPack; }
-    void SetKeyCheckPack(const MulNX::KeyCheckPack& kcp) {
+    inline const std::atomic<tks::KeyCheckPack>& GetKeyCheckPack() const { return this->KCPack; }
+    void SetKeyCheckPack(const tks::KeyCheckPack& kcp) {
         this->KCPack.store(kcp, std::memory_order_release);
     }
 

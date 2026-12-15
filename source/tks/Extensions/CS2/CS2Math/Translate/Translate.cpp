@@ -3,13 +3,13 @@
 #include <algorithm>
 #include <cmath>
 
-void MulNX::Math::CSEulerToQuat(const DirectX::XMFLOAT3& Euler, DirectX::XMFLOAT4& QuaT) {
+void tks::Math::CSEulerToQuat(const DirectX::XMFLOAT3& Euler, DirectX::XMFLOAT4& QuaT) {
     auto quatResult = CSEulerToQuatVec(Euler);
     DirectX::XMStoreFloat4(&QuaT, quatResult);
     return;
 }
 
-DirectX::XMVECTOR MulNX::Math::CSEulerToQuatVec(const DirectX::XMFLOAT3& Euler) {
+DirectX::XMVECTOR tks::Math::CSEulerToQuatVec(const DirectX::XMFLOAT3& Euler) {
     // 将角度转换为弧度
     float pitchRad = DirectX::XMConvertToRadians(Euler.x); // 俯仰角（绕Y轴）
     float yawRad = DirectX::XMConvertToRadians(Euler.y);   // 偏航角（绕Z轴）
@@ -32,7 +32,7 @@ DirectX::XMVECTOR MulNX::Math::CSEulerToQuatVec(const DirectX::XMFLOAT3& Euler) 
     return quatResult;
 }
 
-void MulNX::Math::CSQuatToEuler(const DirectX::XMFLOAT4& Quat, DirectX::XMFLOAT3& Euler) {
+void tks::Math::CSQuatToEuler(const DirectX::XMFLOAT4& Quat, DirectX::XMFLOAT3& Euler) {
     //提取四元数分量
     const float& x = Quat.x;
     const float& y = Quat.y;
@@ -75,7 +75,7 @@ void MulNX::Math::CSQuatToEuler(const DirectX::XMFLOAT4& Quat, DirectX::XMFLOAT3
     return;
 }
 
-void MulNX::Math::CSDirToEuler(const DirectX::XMFLOAT3& Dir, DirectX::XMFLOAT3& Euler) {
+void tks::Math::CSDirToEuler(const DirectX::XMFLOAT3& Dir, DirectX::XMFLOAT3& Euler) {
     Euler.x = std::atan2(-Dir.z, std::sqrt(Dir.x * Dir.x + Dir.y * Dir.y)) * (180.0 / DirectX::XM_PI);
     Euler.y = std::atan2(Dir.y, Dir.x) * (180.0 / DirectX::XM_PI);
 
@@ -85,7 +85,7 @@ void MulNX::Math::CSDirToEuler(const DirectX::XMFLOAT3& Dir, DirectX::XMFLOAT3& 
     while (Euler.y > 180.f)Euler.y -= 360.f;
     while (Euler.y < -180.f)Euler.y += 360.f;
 }
-DirectX::XMFLOAT3 MulNX::Math::CSEulerToDir(float pitchDegrees, float yawDegrees) {
+DirectX::XMFLOAT3 tks::Math::CSEulerToDir(float pitchDegrees, float yawDegrees) {
     float pitchRad = pitchDegrees * (DirectX::XM_PI / 180.0f);
     float yawRad = yawDegrees * (DirectX::XM_PI / 180.0f);
 
@@ -101,7 +101,7 @@ DirectX::XMFLOAT3 MulNX::Math::CSEulerToDir(float pitchDegrees, float yawDegrees
     );
 }
 
-bool MulNX::Math::WorldToScreen(const DirectX::XMFLOAT3& pWorldPos, DirectX::XMFLOAT2& pScreenPos, const float* pMatrixPtr, const float pWinWidth, const float pWinHeight) {
+bool tks::Math::WorldToScreen(const DirectX::XMFLOAT3& pWorldPos, DirectX::XMFLOAT2& pScreenPos, const float* pMatrixPtr, const float pWinWidth, const float pWinHeight) {
     if (!pMatrixPtr) return false;
 
     const float mX{ pWinWidth / 2 };
@@ -134,7 +134,7 @@ bool MulNX::Math::WorldToScreen(const DirectX::XMFLOAT3& pWorldPos, DirectX::XMF
     return true;
 }
 
-bool MulNX::Math::BuildLocalCoordinateSystem(
+bool tks::Math::BuildLocalCoordinateSystem(
     const DirectX::XMFLOAT3& origin,
     const DirectX::XMFLOAT3& forwardPoint,
     const DirectX::XMFLOAT3& upPoint,
@@ -178,7 +178,7 @@ bool MulNX::Math::BuildLocalCoordinateSystem(
     return true;
 }
 
-DirectX::XMFLOAT3 MulNX::Math::RotatePoint(
+DirectX::XMFLOAT3 tks::Math::RotatePoint(
     const DirectX::XMFLOAT3& inputPoint,
     float pitchDegrees,  // 绕Y轴旋转（俯仰）
     float yawDegrees,    // 绕Z轴旋转（偏航）
@@ -196,7 +196,7 @@ DirectX::XMFLOAT3 MulNX::Math::RotatePoint(
     return result;
 }
 
-bool MulNX::Math::MovePoint(DirectX::XMFLOAT3& SourcePoint, const DirectX::XMFLOAT3& TargetPoint) {
+bool tks::Math::MovePoint(DirectX::XMFLOAT3& SourcePoint, const DirectX::XMFLOAT3& TargetPoint) {
     SourcePoint += TargetPoint;
     return true;
 }

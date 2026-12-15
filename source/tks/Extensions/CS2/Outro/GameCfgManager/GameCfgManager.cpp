@@ -2,7 +2,7 @@
 #include <Intro/HookConsole/HookConsole.hpp>
 
 void GameCfgManager::Window() {
-    auto w = MulNX::UI::RAIIWindow("配置管理器", this->showWindow);
+    auto w = tks::UI::RAIIWindow("配置管理器", this->showWindow);
     if (!w || !w.ShouldDraw())return;
     //顶部工具栏
     if (ImGui::Button("刷新列表")) {
@@ -109,7 +109,7 @@ bool GameCfgManager::Init() {
     this->UpdateCfgList();
     this->SendUIRoot(this->GetName(), [](auto&&...) {return ins->Window();});
     this->UIRegisterCallback("UI.Advanced", [](auto&&...) {
-        MulNX::UI::Checkbox("游戏配置管理器", ins->showWindow);
+        tks::UI::Checkbox("游戏配置管理器", ins->showWindow);
         });
     
     return true;

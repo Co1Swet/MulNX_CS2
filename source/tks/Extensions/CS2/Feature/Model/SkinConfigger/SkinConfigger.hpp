@@ -21,7 +21,7 @@ class SkinConfigger final :public CSModule<SkinConfigger> {
     std::unordered_map<Steam64UID, std::unordered_map<std::string, PlayerWeaponCfg>>cfgs{};
 
     bool Init()override;
-    void ProcessMsg(MulNX::Message& msg)override;
+    void ProcessMsg(tks::Message& msg)override;
     std::optional<PlayerWeaponCfg> GetPlayerConfig(Steam64UID steamID, const char* weaponClassName)const;
 public:
     std::optional<PlayerWeaponCfg> GetWeaponConfig(std::optional<Steam64UID> oBuyerID, std::optional<Steam64UID> oOwner,

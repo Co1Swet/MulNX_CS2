@@ -1,8 +1,8 @@
 #include "MediaSystem.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 
-void MediaSystem::Window(MulNX::UICoordinator* uico) {
-    auto w = MulNX::UI::RAIIWindow("音视频");
+void MediaSystem::Window(tks::UICoordinator* uico) {
+    auto w = tks::UI::RAIIWindow("音视频");
     if (!w || !w.ShouldDraw())return;
 
     uico->CallbackCall("UI.MediaSys"_hash, nullptr);

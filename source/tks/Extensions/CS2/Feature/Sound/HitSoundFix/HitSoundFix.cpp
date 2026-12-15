@@ -4,28 +4,28 @@
 #include <Mirror/CS2Hash/CS2Hash.hpp>
 
 bool HitSoundFix::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         auto pFunc = ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Sound::PlayEntitySound);
-        if (!pFunc.IsValid())MulNX::ErrorTerminate("无法找到 PlayEntitySount 函数的签名！");
+        if (!pFunc.IsValid())tks::ErrorTerminate("无法找到 PlayEntitySount 函数的签名！");
         ins->pPlayEntitySound = std::bit_cast<CS2::PlayEntitySound_t>(pFunc.Data());
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_hurt/Pre", [](tks::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         try {
             ins->HandleOnPlayerHurt(pEvent);
         }
-        catch (MulNX::Exception& e) {
+        catch (tks::Exception& e) {
             ins->LogError(e);
         }
         });
 
-    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/FireEventClientSide/player_death/Pre", [](tks::Message& msg) {
         auto&& [pEvent] = msg.Access<CS2::CGameEvent*>();
         try {
             ins->HandleOnPlayerDeath(pEvent);
         }
-        catch (MulNX::Exception& e) {
+        catch (tks::Exception& e) {
             ins->LogError(e);
         }
         });
@@ -47,11 +47,11 @@ void HitSoundFix::HandleOnPlayerHurt(CS2::CGameEvent* event) {
     if (pOBingPawn != pAttackerPawn)return;
 
     auto pVictimPawn = event->GetPlayerPawn(userid);
-    auto pCCSPlayer_ItemServices = static_cast<CS2::CCSPlayer_ItemServices*>(MulNX::MRead(pVictimPawn->m_pItemServices()));
+    auto pCCSPlayer_ItemServices = static_cast<CS2::CCSPlayer_ItemServices*>(tks::MRead(pVictimPawn->m_pItemServices()));
 
     auto hitgroupValue = event->GetInt(hitgroup);
-    bool hasHelmet = MulNX::MRead(pVictimPawn->m_bPrevHelmet());
-    auto armorValue = MulNX::MRead(pVictimPawn->m_ArmorValue());
+    bool hasHelmet = tks::MRead(pVictimPawn->m_bPrevHelmet());
+    auto armorValue = tks::MRead(pVictimPawn->m_ArmorValue());
 
     if (event->GetInt(health) == 0)return;
     
@@ -95,11 +95,11 @@ void HitSoundFix::HandleOnPlayerDeath(CS2::CGameEvent* event) {
     if (pOBingPawn != pAttackerPawn)return;
 
     auto pVictimPawn = event->GetPlayerPawn(userid);
-    auto pCCSPlayer_ItemServices = static_cast<CS2::CCSPlayer_ItemServices*>(MulNX::MRead(pVictimPawn->m_pItemServices()));
+    auto pCCSPlayer_ItemServices = static_cast<CS2::CCSPlayer_ItemServices*>(tks::MRead(pVictimPawn->m_pItemServices()));
 
     auto hitgroupValue = event->GetInt(hitgroup);
-    bool hasHelmet = MulNX::MRead(pVictimPawn->m_bPrevHelmet());
-    auto armorValue = MulNX::MRead(pVictimPawn->m_ArmorValue());
+    bool hasHelmet = tks::MRead(pVictimPawn->m_bPrevHelmet());
+    auto armorValue = tks::MRead(pVictimPawn->m_ArmorValue());
 
     auto PraseSoundName = [&]()->const char* {
         if (hitgroupValue == 0)return nullptr;

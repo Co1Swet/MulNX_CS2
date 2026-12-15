@@ -1,6 +1,6 @@
 #pragma once
 #include <Game/BaseType.hpp>
-#include <tks/Core/Config/Config.hpp>
+#include <tks/Framework/Config/Config.hpp>
 #include <tks/ThirdParty/cs2_dumpers.hpp>
 
 namespace CS2 {
@@ -128,8 +128,8 @@ namespace CS2 {
     private:
         inline bool IsGameInactive() {
             try {
-                auto bIsFreeze = MulNX::MRead(&this->m_bFreezePeriod);
-                auto flRestartRoundTime = MulNX::MRead(&this->m_flRestartRoundTime);
+                auto bIsFreeze = tks::MRead(&this->m_bFreezePeriod);
+                auto flRestartRoundTime = tks::MRead(&this->m_flRestartRoundTime);
                 return bIsFreeze || flRestartRoundTime;
             }
             catch (...) {

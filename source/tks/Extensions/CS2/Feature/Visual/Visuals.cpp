@@ -12,9 +12,9 @@
 #include "WorldDraw/WorldDraw.hpp"
 #include "WeatherSystem/WeatherSystem.hpp"
 
-using MulNX::Core::CreateModule;
+using tks::Framework::CreateModule;
 
-MulNX::Core::ModuleManager& CreateCS2VisualModules(MulNX::Core::ModuleManager& manager) {
+tks::Framework::ModuleManager& CreateCS2VisualModules(tks::Framework::ModuleManager& manager) {
     manager
         | CreateModule<ESPBox>
         | CreateModule<ESPSkeleton>

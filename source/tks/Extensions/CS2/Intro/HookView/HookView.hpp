@@ -12,7 +12,7 @@ public:
 
 class ControlView {
 public:
-    MulNX::NewestBuffer<MulNX::Math::View> currentView{};
+    tks::NewestBuffer<tks::Math::View> currentView{};
     std::atomic<float> InputRoll = 0;
     std::atomic<int> WindowWidth = 1920;
     std::atomic<int> WindowHeight = 1080;
@@ -23,24 +23,24 @@ public:
 class ICSViewControlModule;
 class HookView final :public CSModule<HookView> {
     // 视角控制钩子
-    std::unique_ptr<MulNX::Hook> hkPosCallIsPlayingDemo{};
+    std::unique_ptr<tks::Hook> hkPosCallIsPlayingDemo{};
     std::atomic<bool> cameraLeavePlayer = false;
     ControlView controlView{};
     float* pfov_cs_debug = nullptr;
     void HandleOverrideView(CS2::CViewSetup* viewSetup);
 
-    void Window(MulNX::UICoordinator* uico);
+    void Window(tks::UICoordinator* uico);
     bool Init()override;
 public:
     std::vector<ICSViewControlModule*>viewControlModules{};
     float GetWinWidth()const;
     float GetWinHeight()const;
-    MulNX::Math::View GetView();
+    tks::Math::View GetView();
     float* GetViewMatrix();
     Dofs GetDofs();
 
     void spec_goto_ex(const DirectX::XMFLOAT3& pos, const DirectX::XMFLOAT3& rot);
-    void SetDOF(const MulNX::Math::DOFParam& dof);
+    void SetDOF(const tks::Math::DOFParam& dof);
     void SetFOV(const float fov);
 
     inline bool GetCameraLeavePlayerState()const { return this->cameraLeavePlayer.load(std::memory_order_acquire); }

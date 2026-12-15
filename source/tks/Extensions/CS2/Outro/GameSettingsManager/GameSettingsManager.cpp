@@ -59,8 +59,8 @@ bool GameSettingsManager::DofMenu() {
     DOFChange |= ImGui::SliderFloat("清晰半径", &this->CrispRadius, 0, 5000);
     DOFChange |= ImGui::SliderFloat("模糊距离", &this->BlurDistance, 0, 5000);
     if (DOFChange) {
-        MulNX::Math::DOFParam Param;
-        MulNX::Math::CalculateDOFParameters(this->FocusDistance, this->CrispRadius, this->BlurDistance, Param);
+        tks::Math::DOFParam Param;
+        tks::Math::CalculateDOFParameters(this->FocusDistance, this->CrispRadius, this->BlurDistance, Param);
 
         *this->r_dof_override_near_blurry = Param.NearBlurry;// 近模糊
         *this->r_dof_override_near_crisp = Param.NearCrisp;// 近清晰
@@ -105,13 +105,13 @@ void GameSettingsManager::UIRegister() {
         return ins->GameHudMenu();
         });
 
-    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+    this->UIRegisterCallback("UI.Vision", [](tks::UICoordinator* uico, auto&&...) {
         if (!ImGui::CollapsingHeader("x光大类"))return;
         ins->ConvarSliderInt<"spec_show_xray">("观战X光", 0, 10);
         uico->CallbackCall("UI.XRay"_hash, nullptr);
         });
 
-    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+    this->UIRegisterCallback("UI.Vision", [](tks::UICoordinator* uico, auto&&...) {
         if (!ImGui::CollapsingHeader("HUD雷达控制"))return;
         ins->ConvarSliderInt<"cl_drawhud_force_radar">("强制雷达渲染", -1, 1);
         ins->ConvarCheckbox<"cl_radar_square_when_spectating">("在观战时使用方形雷达");
@@ -119,24 +119,24 @@ void GameSettingsManager::UIRegister() {
         uico->CallbackCall("UI.HUDRadar"_hash, nullptr);
         });
 
-    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+    this->UIRegisterCallback("UI.Vision", [](tks::UICoordinator* uico, auto&&...) {
         if (!ImGui::CollapsingHeader("HUD下方控制（击杀奖励，观战目标等）"))return;
         uico->CallbackCall("UI.HUD.Down"_hash, nullptr);
         });
 
-    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+    this->UIRegisterCallback("UI.Vision", [](tks::UICoordinator* uico, auto&&...) {
         if (!ImGui::CollapsingHeader("HUD TeamCounter控制（最上方团队信息）"))return;
         uico->CallbackCall("UI.HUDTeamCounter"_hash, nullptr);
         });
 
-    this->UIRegisterCallback("UI.Vision", [](MulNX::UICoordinator* uico, auto&&...) {
+    this->UIRegisterCallback("UI.Vision", [](tks::UICoordinator* uico, auto&&...) {
         if (!ImGui::CollapsingHeader("天空控制"))return;
         uico->CallbackCall("UI.Sky"_hash, nullptr);
         });
 }
 
 bool GameSettingsManager::Init() {
-    this->SubscribeSync("Hook/Source2Client002::Inited", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/Source2Client002::Inited", [](tks::Message& msg) {
 
         ins->r_dof_override_near_blurry = ins->CS2Con->GetCVarByName("r_dof_override_near_blurry")->GetPtr<float>();
         ins->r_dof_override_near_crisp = ins->CS2Con->GetCVarByName("r_dof_override_near_crisp")->GetPtr<float>();

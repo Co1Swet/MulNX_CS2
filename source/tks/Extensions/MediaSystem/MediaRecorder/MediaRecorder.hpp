@@ -1,7 +1,7 @@
 #pragma once
 #include <tks/Extensions/MediaSystem/MediaModuleBase.hpp>
 
-using CtrlPacket = std::variant<av::Packet, MulNX::AVControl>;
+using CtrlPacket = std::variant<av::Packet, tks::AVControl>;
 
 class MediaRecorder final :public MediaModule<MediaRecorder> {
     class AEncodeHelper* pAEncodeHelper = nullptr;
@@ -21,7 +21,7 @@ class MediaRecorder final :public MediaModule<MediaRecorder> {
     bool StopRecording();
     void CaptureCallback();
     void Encode();
-    void ProcessMsg(MulNX::Message& msg);
+    void ProcessMsg(tks::Message& msg);
     void Main();
     void WritePacket();
 

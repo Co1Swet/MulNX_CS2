@@ -1,23 +1,23 @@
 #include "AdvancedViewController.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/HookView/HookView.hpp>
 #include <Support/TimeController/TimeController.hpp>
 
 bool AdvancedViewController::Menu() {
     if (ImGui::CollapsingHeader("高级视角控制")) {
-        MulNX::UI::Checkbox("启用高级视角控制", this->enable);
-        MulNX::UI::Checkbox("覆盖自视角", this->OverrideSelfView);
-        MulNX::UI::Checkbox("始终计算视角", this->AlwaysCaulate);
+        tks::UI::Checkbox("启用高级视角控制", this->enable);
+        tks::UI::Checkbox("覆盖自视角", this->OverrideSelfView);
+        tks::UI::Checkbox("始终计算视角", this->AlwaysCaulate);
 
-        MulNX::UI::Checkbox("使用本地Pawn", this->useLocalPawn);
-        MulNX::UI::Checkbox("强制头模式", this->forceHeadMode);
+        tks::UI::Checkbox("使用本地Pawn", this->useLocalPawn);
+        tks::UI::Checkbox("强制头模式", this->forceHeadMode);
         // 骨骼来源模式：武器 / 人体
-        MulNX::UI::Checkbox("人体骨骼模式", this->UseBodyBones);
+        tks::UI::Checkbox("人体骨骼模式", this->UseBodyBones);
 
         // 骨骼选择（三点定义坐标系）
-        MulNX::UI::SliderInt("骨骼起点 (原点)", this->boneIndex1, 0, 127);
-        MulNX::UI::SliderInt("骨骼终点 (前向)", this->boneIndex2, 0, 127);
-        MulNX::UI::SliderInt("骨骼辅助 (上向参考)", this->boneIndex3, 0, 127);
+        tks::UI::SliderInt("骨骼起点 (原点)", this->boneIndex1, 0, 127);
+        tks::UI::SliderInt("骨骼终点 (前向)", this->boneIndex2, 0, 127);
+        tks::UI::SliderInt("骨骼辅助 (上向参考)", this->boneIndex3, 0, 127);
 
         // 位置偏移（前, 左, 上） — 与输入系统约定对应：localPositionOffset (x=前, y=左, z=上)
         ImGui::Text("摄像机局部偏移 (前,左,上)");
@@ -32,25 +32,25 @@ bool AdvancedViewController::Menu() {
         ImGui::SliderFloat("滚转 (Roll)", &this->localRotationOffset.z, -180.0f, 180.0f);
 
         // 上向反转选项
-        MulNX::UI::Checkbox("反转上向", this->InvertUp);
+        tks::UI::Checkbox("反转上向", this->InvertUp);
         // 绘制选项：原始骨骼点与坐标轴
-        MulNX::UI::Checkbox("显示原始骨骼点", this->ShowOriginalBones);
-        MulNX::UI::Checkbox("显示坐标轴", this->ShowCoordinateAxes);
-        MulNX::UI::SliderFloat("坐标轴长度", this->AxisLength, 1.0f, 200.0f);
+        tks::UI::Checkbox("显示原始骨骼点", this->ShowOriginalBones);
+        tks::UI::Checkbox("显示坐标轴", this->ShowCoordinateAxes);
+        tks::UI::SliderFloat("坐标轴长度", this->AxisLength, 1.0f, 200.0f);
 
         // 绘制当前骨骼位置（调试用）
         if (this->hasAxisInfo.load(std::memory_order_acquire)) {
             auto read = this->currentAxisInfo.Read();
-            MulNX::TransInfo info;
+            tks::TransInfo info;
             info.pMatrix = this->CS2View->GetViewMatrix();
             info.windowHeight = this->CS2View->GetWinHeight();
             info.windowWidth = this->CS2View->GetWinWidth();
 
             // 分两部分绘制：原始骨骼点 与 坐标轴
             if (this->ShowOriginalBones.load(std::memory_order_acquire)) {
-                MulNX::UI::DrawWorldPoint(read->PosOrigin, info, "Origin");
-                MulNX::UI::DrawWorldPoint(read->PosForward, info, "Forward");
-                MulNX::UI::DrawWorldPoint(read->PosUp, info, "Up");
+                tks::UI::DrawWorldPoint(read->PosOrigin, info, "Origin");
+                tks::UI::DrawWorldPoint(read->PosForward, info, "Forward");
+                tks::UI::DrawWorldPoint(read->PosUp, info, "Up");
             }
 
             if (this->ShowCoordinateAxes.load(std::memory_order_acquire)) {
@@ -60,14 +60,14 @@ bool AdvancedViewController::Menu() {
                 DirectX::XMFLOAT3 u_end = (read->AxisUp * axisLen) + org;
                 DirectX::XMFLOAT3 r_end = (read->AxisLeft * axisLen) + org;
 
-                MulNX::UI::DrawWorldLine(org, f_end, info, ImColor(255, 0, 0), 2.0f);
-                MulNX::UI::DrawWorldLine(org, u_end, info, ImColor(0, 255, 0), 2.0f);
-                MulNX::UI::DrawWorldLine(org, r_end, info, ImColor(0, 0, 255), 2.0f);
+                tks::UI::DrawWorldLine(org, f_end, info, ImColor(255, 0, 0), 2.0f);
+                tks::UI::DrawWorldLine(org, u_end, info, ImColor(0, 255, 0), 2.0f);
+                tks::UI::DrawWorldLine(org, r_end, info, ImColor(0, 0, 255), 2.0f);
 
                 // 在轴端点绘制点与标签
-                MulNX::UI::DrawWorldPoint(f_end, info, "F");
-                MulNX::UI::DrawWorldPoint(u_end, info, "U");
-                MulNX::UI::DrawWorldPoint(r_end, info, "L");
+                tks::UI::DrawWorldPoint(f_end, info, "F");
+                tks::UI::DrawWorldPoint(u_end, info, "U");
+                tks::UI::DrawWorldPoint(r_end, info, "L");
             }
         }
     }
@@ -109,10 +109,10 @@ bool AdvancedViewController::HandleUpdateCSView(CS2::CViewSetup* viewSetup, cons
     return true;
 }
 
-std::expected<MulNX::Math::Point3, int> AdvancedViewController::GetPoint3(CS2::CViewSetup* viewSetup) {
+std::expected<tks::Math::Point3, int> AdvancedViewController::GetPoint3(CS2::CViewSetup* viewSetup) {
     // 如果是头模式，那么根据viewSetup的位置和角度计算出一个假想的头部位置，并且基于欧拉角，给出恰好的三点
     if (this->forceHeadMode.load(std::memory_order_acquire)) {
-        MulNX::Math::Point3 point3{};
+        tks::Math::Point3 point3{};
 
         // 使用 viewSetup 的位置和角度来构造一个假想的头部三点：
         // - origin: 摄像机位置（视点）
@@ -160,7 +160,7 @@ std::expected<MulNX::Math::Point3, int> AdvancedViewController::GetPoint3(CS2::C
         if (!target) return std::unexpected(3);
 
         // 根据模式选择骨骼来源（武器或人体），二选一（不回退）
-        MulNX::Math::Point3 point3{};
+        tks::Math::Point3 point3{};
         if (this->UseBodyBones.load(std::memory_order_acquire)) {
             // 从人体读取骨骼
             point3.origin = target->GetBonePos(this->boneIndex1.load());
@@ -191,7 +191,7 @@ CS2::C_CSPlayerPawn* AdvancedViewController::GetSelfViewTargetPawn() {
     return this->CS2Entitys->TryGetObservingPawn();
 }
 
-std::expected<MulNX::Math::View, int> AdvancedViewController::HandleSelfViewUpdate(CS2::CViewSetup* viewSetup) {
+std::expected<tks::Math::View, int> AdvancedViewController::HandleSelfViewUpdate(CS2::CViewSetup* viewSetup) {
     try {
         auto point3Result = this->GetPoint3(viewSetup);
         if (!point3Result.has_value()) {
@@ -201,7 +201,7 @@ std::expected<MulNX::Math::View, int> AdvancedViewController::HandleSelfViewUpda
 
         // ========== 构建局部坐标系 ==========
         DirectX::XMFLOAT3 forward, left, up;
-        if (!MulNX::Math::BuildLocalCoordinateSystem(point3.origin, point3.forward, point3.up,
+        if (!tks::Math::BuildLocalCoordinateSystem(point3.origin, point3.forward, point3.up,
             forward, left, up,
             this->InvertUp.load(std::memory_order_acquire))) {
             return std::unexpected(5);
@@ -273,13 +273,13 @@ std::expected<MulNX::Math::View, int> AdvancedViewController::HandleSelfViewUpda
 
         // 将四元数转换为欧拉角
         DirectX::XMFLOAT3 targetCameraAngle;
-        MulNX::Math::CSQuatToEuler(quatF, targetCameraAngle);
+        tks::Math::CSQuatToEuler(quatF, targetCameraAngle);
 
         // 规范化角度
         while (targetCameraAngle.y > 180.0f) targetCameraAngle.y -= 360.0f;
         while (targetCameraAngle.y < -180.0f) targetCameraAngle.y += 360.0f;
 
-        return std::expected<MulNX::Math::View, int>(MulNX::Math::View(targetCameraPos, targetCameraAngle, 90.0f));
+        return std::expected<tks::Math::View, int>(tks::Math::View(targetCameraPos, targetCameraAngle, 90.0f));
     }
     catch (...) {
         return std::unexpected(0xFFFF);

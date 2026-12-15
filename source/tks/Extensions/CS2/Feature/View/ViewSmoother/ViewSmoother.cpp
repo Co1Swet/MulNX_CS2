@@ -1,8 +1,8 @@
 #include "ViewSmoother.hpp"
-#include <tks/Core/Base/UI/UI.hpp>
+#include <tks/Framework/Base/UI/UI.hpp>
 #include <cmath>
 
-void ViewBuffer::Push(MulNX::Math::View&& newView) {
+void ViewBuffer::Push(tks::Math::View&& newView) {
     float factor = this->smooth_buffer.load();
 
     // 1. 验证平滑因子有效性：应为有限值且位于 [0, 1] 区间
@@ -53,9 +53,9 @@ void ViewBuffer::Push(MulNX::Math::View&& newView) {
 }
 
 void ViewSmoother::Menu() {
-    MulNX::UI::Checkbox("启用视角平滑", this->enable);
-    MulNX::UI::SliderFloat("指数平滑系数（越低越平滑）", this->buffer.smooth_buffer, 0.0f, 1.0f);
-    MulNX::UI::SliderFloat("FOV指数平滑系数", this->fov_smooth_buffer, 0.0f, 1.0f);
+    tks::UI::Checkbox("启用视角平滑", this->enable);
+    tks::UI::SliderFloat("指数平滑系数（越低越平滑）", this->buffer.smooth_buffer, 0.0f, 1.0f);
+    tks::UI::SliderFloat("FOV指数平滑系数", this->fov_smooth_buffer, 0.0f, 1.0f);
     ImGui::TextUnformatted("FOV系数：0 表示冻结历史FOV，1 表示直接跟随输入");
 }
 
@@ -71,7 +71,7 @@ bool ViewSmoother::HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num
         return false;
     }
 
-    MulNX::Math::View view;
+    tks::Math::View view;
     view.position = *viewSetup->pViewOrigin();
     view.rotation = *viewSetup->pViewAngles();
 

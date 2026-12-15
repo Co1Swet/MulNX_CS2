@@ -1,14 +1,14 @@
 #include "RecordingScheduler.hpp"
 #include <Support/TimeController/TimeController.hpp>
 
-MulNX::CoTask RecordingScheduler::CoSetOBTarget(bool& ok, Steam64UID target)const {
+tks::CoTask RecordingScheduler::CoSetOBTarget(bool& ok, Steam64UID target)const {
     ok = false;
     // 设置观战目标
     for (int i = 0;i < 3;++i) {
         auto obUID = this->CS2Entitys->TryGetObservingSteam64UID();
         if (!obUID || *obUID != target) {
             // 发送设置观察目标消息
-            MulNX::Message specMsg("Observe/SpecSteam64UID"_hash);
+            tks::Message specMsg("Observe/SpecSteam64UID"_hash);
             auto&& [uidRef] = specMsg.Access<Steam64UID>();
             uidRef = target;
             this->PublishAsync(std::move(specMsg));
@@ -23,7 +23,7 @@ MulNX::CoTask RecordingScheduler::CoSetOBTarget(bool& ok, Steam64UID target)cons
     }
 }
 
-MulNX::CoTask RecordingScheduler::RecordPOVUnit(const RecordUnit& unit, bool& recordSucc)const {
+tks::CoTask RecordingScheduler::RecordPOVUnit(const RecordUnit& unit, bool& recordSucc)const {
     bool ok = false;
     co_await this->BasePrepare(unit, ok);
     if (!ok) {
@@ -41,7 +41,7 @@ MulNX::CoTask RecordingScheduler::RecordPOVUnit(const RecordUnit& unit, bool& re
         this->LogError(std::format("录制预开始失败，丢弃片段：{}", unit.fileNameNoExt));
         co_return;
     }
-    auto [msg, rp] = MulNX::Message::Create<MulNX::NetExt>("Media/Record/Start"_hash);
+    auto [msg, rp] = tks::Message::Create<tks::NetExt>("Media/Record/Start"_hash);
     rp->str1 = (unit.outputDir / (unit.fileNameNoExt + *this->pMediaState->fileSuffix.load(std::memory_order_acquire))).string();
     this->PublishAsync(std::move(msg));
     auto StopRecord = scope_exit([&]() {

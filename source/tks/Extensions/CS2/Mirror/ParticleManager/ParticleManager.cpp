@@ -1,7 +1,7 @@
 #include "ParticleManager.hpp"
 
 bool ParticleManager::Init() {
-    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](MulNX::Message& msg) {
+    this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](tks::Message& msg) {
         ins->pFuncGet = (GetParticleManager_t)ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_ParticleManager_Get).Data();
         ins->pFuncCreateParticle = (CreateParticle_t)ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_ParticleManager_CreateParticle).Data();
         ins->pFuncUpdateParticle = (UpdateParticle_t)ins->CS2->client.GetTextRegion().FindRegion(CS2::Signatures::Particle::Func_ParticleManager_UpdateParticle).Data();

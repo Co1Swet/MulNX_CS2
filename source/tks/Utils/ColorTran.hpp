@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <algorithm>
 
-namespace MulNX {
+namespace tks {
 
     class ColorTran {
         // 内部统一存储为 0xRRGGBBAA (R 在高位，A 在低位)
@@ -113,10 +113,10 @@ namespace MulNX {
 
         // 大小端转换
         static uint32_t U255RGBA_ABGR_Swap(uint32_t rgba) {
-            MulNX::ColorTran ct;
+            tks::ColorTran ct;
             ct.PraseU255RGBA(rgba);
             return ct.ToU255ABGR();
         }
     };
 
-} // namespace MulNX
+} // namespace tks

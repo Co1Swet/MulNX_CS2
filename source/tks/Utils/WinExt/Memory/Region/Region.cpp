@@ -1,7 +1,7 @@
 #include "Region.hpp"
-#include <tks/Core/Config/Config.hpp>
+#include <tks/Framework/Config/Config.hpp>
 
-MulNX::Memory::Region::Region(uintptr_t Base, size_t Size) :
+tks::Memory::Region::Region(uintptr_t Base, size_t Size) :
     Base(Base), Size(Size),
     RawSize(Size) {
     this->Protection = 0;
@@ -15,7 +15,7 @@ MulNX::Memory::Region::Region(uintptr_t Base, size_t Size) :
     this->Protection = mbi.Protect;
 }
 
-std::optional<uint8_t*> MulNX::Memory::Region::FindHead(const uint8_t* Begin, const uint8_t Byte)const {
+std::optional<uint8_t*> tks::Memory::Region::FindHead(const uint8_t* Begin, const uint8_t Byte)const {
     for (const uint8_t* Current = Begin; Current < this->End(); ++Current) {
         if (*Current == Byte) {
             return const_cast<uint8_t*>(Current);
@@ -24,7 +24,7 @@ std::optional<uint8_t*> MulNX::Memory::Region::FindHead(const uint8_t* Begin, co
     return std::nullopt;
 }
 
-bool MulNX::Memory::Region::MatchPattern(const uint8_t* Address, const Pattern& Pattern)const {
+bool tks::Memory::Region::MatchPattern(const uint8_t* Address, const Pattern& Pattern)const {
     for (size_t i = 0; i < Pattern.size(); ++i) {
         if (Pattern[i].has_value() && Address[i] != Pattern[i].value()) {
             return false;//当前字节不匹配
@@ -33,7 +33,7 @@ bool MulNX::Memory::Region::MatchPattern(const uint8_t* Address, const Pattern& 
     return true;//完全匹配
 }
 
-bool MulNX::Memory::Region::TryResize(size_t NewSize) {
+bool tks::Memory::Region::TryResize(size_t NewSize) {
     if (this->Size < NewSize) {
         // 不能扩大
         return false;
@@ -42,7 +42,7 @@ bool MulNX::Memory::Region::TryResize(size_t NewSize) {
     return true;
 }
 
-MulNX::Memory::Region MulNX::Memory::Region::FindRegion(const Pattern& pattern, std::source_location loc) const {
+tks::Memory::Region tks::Memory::Region::FindRegion(const Pattern& pattern, std::source_location loc) const {
     for (const uint8_t* Current = this->Begin(); Current < this->End();) {
         auto FoundHead = this->FindHead(Current, *pattern.First());
         if (!FoundHead.has_value()) {
@@ -53,18 +53,18 @@ MulNX::Memory::Region MulNX::Memory::Region::FindRegion(const Pattern& pattern, 
         }
         if (this->MatchPattern(FoundHead.value(), pattern)) {
             //找到匹配，返回对应内存区域
-            return MulNX::Memory::Region(reinterpret_cast<uintptr_t>(FoundHead.value()), pattern.size());
+            return tks::Memory::Region(reinterpret_cast<uintptr_t>(FoundHead.value()), pattern.size());
         }
         //继续寻找下一个匹配头
         Current = FoundHead.value() + 1;
     }
 #ifdef MULNX_STRICT
-    MulNX::ErrorTerminate("找不到地址", loc);
+    tks::ErrorTerminate("找不到地址", loc);
 #endif
     return Region::InValid();//未找到匹配
 }
 
-MulNX::Memory::Region MulNX::Memory::Region::FindFuncStart() {
+tks::Memory::Region tks::Memory::Region::FindFuncStart() {
     // 只有有效区域才能搜索函数头
     if (!this->IsValid())
         return Region::InValid();
@@ -90,7 +90,7 @@ MulNX::Memory::Region MulNX::Memory::Region::FindFuncStart() {
     return Region::InValid();
 }
 
-uint8_t* MulNX::Memory::Region::TryGetCallTarget() {
+uint8_t* tks::Memory::Region::TryGetCallTarget() {
     if (!this->IsValid()) return nullptr;
     if (this->Size < 5) return nullptr;
     const uint8_t* p = this->Begin();
@@ -100,7 +100,7 @@ uint8_t* MulNX::Memory::Region::TryGetCallTarget() {
     return reinterpret_cast<uint8_t*>(
         static_cast<int64_t>(this->Base) + 5 + rel);
 }
-uint8_t* MulNX::Memory::Region::TryGetLeaTarget()const {
+uint8_t* tks::Memory::Region::TryGetLeaTarget()const {
     if (!this->IsValid()) return nullptr;
     if (this->Size < 6) return nullptr;
     const uint8_t* p = this->Begin();
@@ -116,7 +116,7 @@ uint8_t* MulNX::Memory::Region::TryGetLeaTarget()const {
     const uint8_t* next = p + dispOff + 4;
     return const_cast<uint8_t*>(next + rel);
 }
-uint8_t* MulNX::Memory::Region::TryGetMovRipTarget()const {
+uint8_t* tks::Memory::Region::TryGetMovRipTarget()const {
     if (!this->IsValid()) return nullptr;
 
     const uint8_t* p = this->Begin();
