@@ -7,10 +7,10 @@
 tks::IModule* tks::ModuleBase::FindModule(const std::string& name)const {
     return this->Core->ModuleManager().FindModuleFromString(name);
 }
-MulNXHandle tks::ModuleBase::GetHandle()const {
+TKSHandle tks::ModuleBase::GetHandle()const {
     return this->hModule;
 }
-void tks::ModuleBase::SetHandle(MulNXHandle handle) {
+void tks::ModuleBase::SetHandle(TKSHandle handle) {
     this->hModule = handle;
 }
 

@@ -1,6 +1,6 @@
 #pragma once
 #include <tks/Framework/Config/Config.hpp>
-#include <tks/Framework/Common/MulNXHandle.hpp>
+#include <tks/Framework/Common/Handle.hpp>
 #include <tks/Framework/Common/Message.hpp>
 
 namespace tks {
@@ -27,8 +27,8 @@ namespace tks {
         virtual bool EntryInit() = 0;
         virtual bool EntryDeinit() = 0;
 
-        virtual MulNXHandle GetHandle()const = 0;
-        virtual void SetHandle(MulNXHandle handle) = 0;
+        virtual TKSHandle GetHandle()const = 0;
+        virtual void SetHandle(TKSHandle handle) = 0;
 
         virtual void Update() = 0;
 

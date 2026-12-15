@@ -31,14 +31,14 @@ bool tks::MessageManager::AddMsgMeta(const std::string& type, size_t hashed, con
 }
 
 // 创建私有消息队列（但是生命周期仍然委托给消息管理器）
-MulNXHandle tks::MessageManager::CreateMessageChannel() {
+TKSHandle tks::MessageManager::CreateMessageChannel() {
     std::unique_ptr<MessageChannel> Channel = std::make_unique<MessageChannel>(this);
-    MulNXHandle hChannel = MulNXHandle::CreateHandle();
+    TKSHandle hChannel = TKSHandle::CreateHandle();
     Channel->hChannel = hChannel;
     this->asyncChannels[hChannel] = std::move(Channel);
     return hChannel;
 }
-tks::MessageChannel* tks::MessageManager::GetMessageChannel(const MulNXHandle& hChannel)const {
+tks::MessageChannel* tks::MessageManager::GetMessageChannel(const TKSHandle& hChannel)const {
     auto it = this->asyncChannels.find(hChannel);
     if (it == this->asyncChannels.end())return nullptr;
     return it->second.get();

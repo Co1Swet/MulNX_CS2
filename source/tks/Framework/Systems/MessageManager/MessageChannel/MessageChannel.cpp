@@ -18,6 +18,6 @@ bool tks::MessageChannel::HasMessage()const {
     return this->Messages.size_approx();
 }
 
-MulNXHandle tks::MessageChannel::GetHandle()const {
+TKSHandle tks::MessageChannel::GetHandle()const {
 	return this->hChannel;
 }

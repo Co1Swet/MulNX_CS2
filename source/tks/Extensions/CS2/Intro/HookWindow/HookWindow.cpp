@@ -61,7 +61,7 @@ tks::Hook::Then HookWindow::HandleWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, L
     if (tks::Win32::IsKeyboardMessage(uMsg)) {
         if (this->pUISystem->WantTextInput.load(std::memory_order_acquire) ||
             this->pInputSystem->IsKeyPressed(VK_MENU)) {
-            return tks::Hook::Then::Return; // 当alt按下时进行拦截，此时属于 MulNX 按键通道判定快捷键的时刻
+            return tks::Hook::Then::Return; // 当alt按下时进行拦截
         }
     }
     if (wParam == VK_TAB) {

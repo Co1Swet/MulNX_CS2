@@ -33,7 +33,7 @@ void tks::Framework::ModuleManager::ProcessMsg(tks::Message& msg) {
 
 bool tks::Framework::ModuleManager::RegisteModule(tks::GlobalModuleOwner module) {
     std::unique_lock lock(this->smutex);
-    MulNXHandle hModule = MulNXHandle::CreateHandle();
+    TKSHandle hModule = TKSHandle::CreateHandle();
     module->SetHandle(hModule);
     auto name = module->GetNameView();
     auto [moduleIt, inserted] = this->modules.emplace(hModule, std::move(module));
@@ -74,7 +74,7 @@ tks::IModule* tks::Framework::ModuleManager::FindModuleFromString(const std::str
         tks::ErrorTerminate(std::format("查找模块错误 : {}", name));
         return nullptr;
     }
-    MulNXHandle HModule = it->second;
+    TKSHandle HModule = it->second;
     auto it2 = this->modules.find(HModule);
     if (it2 == this->modules.end()) {
         tks::ErrorTerminate(std::format("查找模块错误 : {}", name));

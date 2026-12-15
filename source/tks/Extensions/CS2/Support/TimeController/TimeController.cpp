@@ -36,7 +36,7 @@ void TimeController::TimeRend(TimeLiner* timeline, ImDrawList* dl) {
 
     ImGui::SameLine();
     if (ImGui::Button("◀ 上一回合")) {
-        this->AsyncCommand("MulNX/Demo/PrevRound");
+        this->AsyncCommand("TKS/Demo/PrevRound");
     }
 
     ImGui::SameLine();
@@ -44,7 +44,7 @@ void TimeController::TimeRend(TimeLiner* timeline, ImDrawList* dl) {
 
     ImGui::SameLine();
     if (ImGui::Button("下一回合 ▶")) {
-        this->AsyncCommand("MulNX/Demo/NextRound");
+        this->AsyncCommand("TKS/Demo/NextRound");
     }
 
     ImGui::SameLine();

@@ -8,7 +8,7 @@ namespace tks {
 
     class ModuleBase :public ModuleCoroutine {
         std::queue<tks::Message> bufferMsgs{};
-        MulNXHandle hModule;
+        TKSHandle hModule;
     protected:
         mutable std::shared_mutex smutex;
     public:
@@ -16,8 +16,8 @@ namespace tks {
 
     private:
         tks::IModule* FindModule(const std::string& name)const;
-        MulNXHandle GetHandle()const override final;
-        void SetHandle(MulNXHandle handle)override final;
+        TKSHandle GetHandle()const override final;
+        void SetHandle(TKSHandle handle)override final;
     protected:
         void Update()override final;
     public:

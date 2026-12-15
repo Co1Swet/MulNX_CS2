@@ -25,7 +25,7 @@ protected:
     }
 
     void AsyncCommand(std::string&& cmd)const {
-        This()->LogInfo(std::format("推入MulNX缓冲队列：{}", cmd));
+        This()->LogInfo(std::format("推入TKS缓冲队列：{}", cmd));
         This()->CS2Con->bufferGameCmds.enqueue(std::move(cmd));
     }
     void AsyncCommandNoReport(std::string&& cmd)const {

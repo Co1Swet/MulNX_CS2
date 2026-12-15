@@ -13,13 +13,13 @@ class HookConsole final :public CSModule<HookConsole> {
     using TrySetConVarValueFromString_t = bool(*)(ConVarRef* ref, int slot, const char* value);
     TrySetConVarValueFromString_t pTrySetConVarValueFromString = nullptr;
 
-    class MulNXCmd {
+    class TKSCmd {
     public:
         std::string name;
         std::string help;
-        MulNXCS2CmdCallback callback;
+        TKSCS2CmdCallback callback;
     };
-    std::vector<MulNXCmd> CS2Cmds{};
+    std::vector<TKSCmd> CS2Cmds{};
 
     std::unique_ptr<tks::Hook>hkVEngineCvar007_RegisterConCommand = nullptr;
     

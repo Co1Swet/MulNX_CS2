@@ -8,8 +8,8 @@ namespace tks {
         std::string name{};
         using UICB = void(*)(UICoordinator*, tks::Message* msg);
         UICB Render = nullptr;
-        MulNXHandle hSelf{};
-        MulNXHandle HModule{};
+        TKSHandle hSelf{};
+        TKSHandle HModule{};
         static tks::UINode Create(tks::IModule* pModule);
     };
 }

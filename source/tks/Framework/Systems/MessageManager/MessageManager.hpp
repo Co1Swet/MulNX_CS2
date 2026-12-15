@@ -22,7 +22,7 @@ namespace tks {
         std::unordered_map<tks::MsgType, MsgMeta> msgInfo{};
 
         std::unordered_map<tks::MsgType, std::vector<MessageChannel*>> asyncMap{};
-        std::unordered_map<MulNXHandle, std::unique_ptr<MessageChannel>> asyncChannels;
+        std::unordered_map<TKSHandle, std::unique_ptr<MessageChannel>> asyncChannels;
         mutable moodycamel::BlockingConcurrentQueue<tks::Message> asyncMsgBuffer;
         std::unordered_map<tks::MsgType, std::vector<MSCB>> syncMap{};
 
@@ -33,8 +33,8 @@ namespace tks {
         std::atomic<bool> dispatchEnable = false;
 
         // 创建私有消息队列（但是生命周期仍然委托给消息管理器）
-        MulNXHandle CreateMessageChannel();
-        MessageChannel* GetMessageChannel(const MulNXHandle& hChannel)const;
+        TKSHandle CreateMessageChannel();
+        MessageChannel* GetMessageChannel(const TKSHandle& hChannel)const;
         bool SubscribeAsync(MessageChannel* const pChannel, const std::string& type,
             std::function<void(tks::Message&, std::string_view)>&& makingHandler = nullptr);
         bool PublishAsync(Message&& msg)const;

@@ -40,9 +40,9 @@ bool HookConsole::Init() {
                 ins->PublishAsync(std::move(msg));
                 };
 
-            MulNXCS2CmdCallback CmdCallback(std::move(callbackCCommand));
-            auto full = "MulNX/" + meta.RawString;
-            MulNXCmd cmd(std::move(full), "one MulNX Cmd", std::move(CmdCallback));
+            auto CmdCallback = TKSCS2CmdCallback(std::move(callbackCCommand));
+            auto full = "TKS/" + meta.RawString;
+            auto cmd = TKSCmd(std::move(full), "one TKS Cmd", std::move(CmdCallback));
             ins->CS2Cmds.push_back(std::move(cmd));
         }
         });
@@ -57,8 +57,8 @@ bool HookConsole::Init() {
 
 HookConsole& HookConsole::RegisterCmd(std::string&& name, std::move_only_function<void(CS2::Console::CCommand*)> callback) {
     this->LogInfo(std::format("请求了指令创建: {}", name));
-    MulNXCS2CmdCallback CmdCallback(std::move(callback));
-    MulNXCmd cmd(std::move(name), "one MulNX Cmd", std::move(CmdCallback));
+    auto CmdCallback = TKSCS2CmdCallback(std::move(callback));
+    auto cmd = TKSCmd(std::move(name), "one TKS Cmd", std::move(CmdCallback));
     this->CS2Cmds.push_back(std::move(cmd));
     return *this;
 }
@@ -79,7 +79,7 @@ void HookConsole::OnTier0Load(tks::Message& msg) {
         hk->ResetCallback([](tks::Hook* hk, RegContext* ctx) {return ins->HandleOnRegisterConCommand(hk, ctx);});
         ins->HandleOnRegisterConCommand(hk, ctx);
 
-        ins->LogInfo("开始注册MulNX的控制台指令");
+        ins->LogInfo("开始注册TKS的控制台指令");
         for (auto& cmd : ins->CS2Cmds) {
             CS2::Console::ConCommand conCommand(
                 cmd.name.c_str(),
@@ -161,7 +161,7 @@ void HookConsole::ProcessMsg(tks::Message& msg) {
     switch (msg.type) {
     case "Game/Command"_hash: {
         auto cmd = msg.asp.get<tks::NetExt>()->str1;
-        this->LogInfo(std::format("推入MulNX缓冲队列：{}", cmd));
+        this->LogInfo(std::format("推入缓冲队列：{}", cmd));
         this->bufferGameCmds.enqueue(std::move(cmd));
         break;
     }

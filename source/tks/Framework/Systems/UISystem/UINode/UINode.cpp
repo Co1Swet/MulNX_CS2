@@ -4,7 +4,7 @@
 
 tks::UINode tks::UINode::Create(tks::IModule* pModule) {
     tks::UINode node;
-    node.hSelf = MulNXHandle::CreateHandle();
+    node.hSelf = TKSHandle::CreateHandle();
     node.HModule = pModule->GetHandle();
     return node;
 }

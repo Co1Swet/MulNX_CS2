@@ -53,7 +53,7 @@ void SkyController::Menu() {
     auto pName = this->wantedSkyName.load();
     ImGui::TextUnformatted(std::format("目标天空：{}", pName ? pName->c_str() : "无").c_str());
     if (ImGui::Button("刷新天空")) {
-        this->AsyncCommand("MulNX/Sky/UpdateOnMainThread");
+        this->AsyncCommand("TKS/Sky/UpdateOnMainThread");
     }
     ImGui::SameLine();
     if (ImGui::Button("恢复天空")) {
@@ -104,7 +104,7 @@ bool SkyController::Init() {
         .SubscribeAsync("Sky/materials/ReportNew")
         ;
 
-    this->CS2Con->RegisterCmd("MulNX/Sky/UpdateOnMainThread", [](auto&&...) {
+    this->CS2Con->RegisterCmd("TKS/Sky/UpdateOnMainThread", [](auto&&...) {
         ins->HandleOnCmd();
         });
 
@@ -144,7 +144,7 @@ void SkyController::ProcessMsg(tks::Message& msg) {
     }
     case "Sky/materials/Reset"_hash: {
         this->wantedSkyName.store(nullptr);
-        this->AsyncCommand("MulNX/Sky/UpdateOnMainThread");
+        this->AsyncCommand("TKS/Sky/UpdateOnMainThread");
         break;
     }
     case "Sky/materials/ReportNew"_hash: {
@@ -168,7 +168,7 @@ void SkyController::OnMsgSetMaterial(tks::Message& msg) {
     }
     this->LogSucc(std::format("目标天空设置为：{}", p->str1));
     this->wantedSkyName.store(std::make_shared<const std::string>(p->str1));
-    this->AsyncCommand("MulNX/Sky/UpdateOnMainThread");
+    this->AsyncCommand("TKS/Sky/UpdateOnMainThread");
 }
 
 void SkyController::OnMsgReportNew(tks::Message& msg) {
@@ -270,7 +270,7 @@ tks::Hook::Then SkyController::HandleForceUpdateSkybox(CS2::C_EnvSky* pEnvSky) {
     if (std::string(name) == "materials/error.vmat") {
         if(this->needReUpdateSky.load(std::memory_order_acquire))return tks::Hook::Then::Continue;
         this->needReUpdateSky.store(true, std::memory_order_release);
-        this->AsyncCommand("MulNX/Sky/UpdateOnMainThread");
+        this->AsyncCommand("TKS/Sky/UpdateOnMainThread");
         return tks::Hook::Then::Continue;
     }
 

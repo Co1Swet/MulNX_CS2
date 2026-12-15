@@ -4,11 +4,11 @@
 
 void AutoAim::Menu() {
     if (ImGui::Button("启动自瞄")) {
-        this->AsyncCommand("MulNX/AutoAim/Enable");
+        this->AsyncCommand("TKS/AutoAim/Enable");
     }
     ImGui::SameLine();
     if (ImGui::Button("关闭自瞄")) {
-        this->AsyncCommand("MulNX/AutoAim/Disable");
+        this->AsyncCommand("TKS/AutoAim/Disable");
     }
 }
 

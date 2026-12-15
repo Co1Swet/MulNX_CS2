@@ -147,11 +147,11 @@ namespace CS2::Console {
 }
 
 // 将自由函数转为 ICommandCallback 的适配器
-class MulNXCS2CmdCallback : public CS2::Console::ConCommand::IConCommandCallback {
+class TKSCS2CmdCallback : public CS2::Console::ConCommand::IConCommandCallback {
     std::move_only_function<void(CS2::Console::CCommand*)> callback;
     void ConCommandCallback(void*, CS2::Console::CCommand* args)override {
         this->callback(args);
     }
 public:
-    MulNXCS2CmdCallback(std::move_only_function<void(CS2::Console::CCommand*)> f) : callback(std::move(f)) {}
+    TKSCS2CmdCallback(std::move_only_function<void(CS2::Console::CCommand*)> f) : callback(std::move(f)) {}
 };

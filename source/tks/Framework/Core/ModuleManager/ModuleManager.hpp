@@ -4,13 +4,13 @@
 
 class ModuleInfo {
 public:
-    std::vector<std::pair<std::string_view, MulNXHandle>> Info;
+    std::vector<std::pair<std::string_view, TKSHandle>> Info;
 };
 
 namespace tks::Framework {
     class ModuleManager final :public tks::Module<ModuleManager> {
-        std::unordered_map<std::string_view, MulNXHandle> nameToHandleMap{};
-        std::map<MulNXHandle, tks::GlobalModuleOwner> modules{};
+        std::unordered_map<std::string_view, TKSHandle> nameToHandleMap{};
+        std::map<TKSHandle, tks::GlobalModuleOwner> modules{};
 
         bool Init()override;
         bool Deinit()override;
