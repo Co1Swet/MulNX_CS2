@@ -1,0 +1,25 @@
+#include "UIDocker.hpp"
+#include <tks/Core/Base/UI/UI.hpp>
+
+bool UIDocker::Init() {
+    this->SendUIRoot("MainDraw", [](auto uico, auto&&...) {ins->MainDraw(uico);});
+    return true;
+}
+
+void UIDocker::MainDraw(MulNX::UICoordinator* uico) {
+    ImGui::Begin(I18n("ui.main").c_str());
+    ImGui::TextUnformatted(I18n("homepage").c_str());
+    ImGui::End();
+
+    ImGui::Begin(I18n("声音控制").c_str());
+    uico->CallbackCall("UI.Sound"_hash, nullptr);
+    ImGui::End();
+
+    ImGui::Begin(I18n("视觉").c_str());
+    uico->CallbackCall("UI.Vision"_hash, nullptr);
+    ImGui::End();
+
+    ImGui::Begin(I18n("高级功能").c_str());
+    uico->CallbackCall("UI.Advanced"_hash, nullptr);
+    ImGui::End();
+}

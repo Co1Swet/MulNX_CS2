@@ -1,0 +1,125 @@
+#include "CameraSystem.hpp"
+#include "CamSysExt.hpp"
+#include <tks/Core/Base/UI/UI.hpp>
+#include <Intro/HookView/HookView.hpp>
+
+void CameraSystem::Window(MulNX::UICoordinator* uico) {
+    auto w = MulNX::UI::RAIIWindow(I18n("ui.camera_system").c_str());
+    if (!w || !w.ShouldDraw())return;
+    std::shared_lock lock(this->smutex);
+
+    // 进入工作区，显示工作区内容
+    static int selectedTab = 0;
+    // 左侧导航栏
+    {
+        auto c = MulNX::UI::RAIIChild("导航", ImVec2(150, 0), ImGuiChildFlags_Borders);
+        if (ImGui::Selectable("运镜包管理", selectedTab == 0))
+            selectedTab = 0;
+        if (ImGui::Selectable("运镜宏管理", selectedTab == 1))
+            selectedTab = 1;
+        if (ImGui::Selectable("运镜轨道管理", selectedTab == 2))
+            selectedTab = 2;
+    }
+    ImGui::SameLine();
+    {
+        auto right = MulNX::UI::RAIIChild("右侧");
+        {
+            float topH = (ImGui::GetContentRegionAvail().y - ImGui::GetStyle().ItemSpacing.y) * 2.0f / 3.0f;
+            auto c = MulNX::UI::RAIIChild("内容", ImVec2(0, topH), ImGuiChildFlags_Borders);
+            auto hasActiveCamPack = this->pCamPackManager->Title();
+            
+            ImGui::Separator();
+            switch (selectedTab) {
+            case 0:
+                this->pCamPackManager->Menu();
+                break;
+            case 1:
+                if (!hasActiveCamPack)break;
+                this->pCamMacroManager->Menu();
+                break;
+            case 2:
+                if (!hasActiveCamPack)break;
+                this->pCampathManager->Menu();
+                break;
+            }
+        }
+        ImGui::Separator();
+        {
+            auto c = MulNX::UI::RAIIChild("控制", ImVec2(0, 0), ImGuiChildFlags_Borders);
+            this->pCamPlayScheduler->Menu();
+        }
+    }
+}
+
+bool CameraSystem::Init() {
+    this->pCamDrawer = this->FindModule<CamDrawer>();
+    this->pCampathManager = this->FindModule<CampathManager>();
+    this->pCamMacroManager = this->FindModule<CamMacroManager>();
+    this->pCamPackManager = this->FindModule<CamPackManager>();
+    this->pCamPlayScheduler = this->FindModule<CamPlayScheduler>();
+
+    this->Path()->CreateKey("kCamPacks", {}, [](MulNX::PathManager* PathManager)->bool {
+        return true;
+        });
+    auto dirCameraSystem = this->PathGet("CamPacks").parent_path();
+    this->Path()->KeyBindStatic("kCamPacks", dirCameraSystem);
+    this->SendUIRoot(this->GetName(), [](auto uico, auto&&...) {return ins->Window(uico);});
+
+    (*this)
+        .SubscribeAsync("Global/Save")
+        .SubscribeAsync("Global/Save/Strong")
+        .SubscribeAsync("Command/SpecPlayer")
+        ;
+
+    this->SubscribeSync("System/Init/End", [](auto&&...) {
+        auto* PathManager = ins->Path();
+        PathManager->KeySetCurrent("kCurrentPack", {});
+        PathManager->KeySetCurrent("kCamPacks", "CamPacks");
+        });
+
+    return true;
+}
+
+void CameraSystem::ProcessMsg(MulNX::Message& msg) {
+    switch (msg.type) {
+    case "Global/Save"_hash: {
+        this->PublishSync("CamSync/SaveAll"_hash);
+        this->LogSucc("摄像机系统保存成功");
+        break;
+    }
+    case "Command/SpecPlayer"_hash: {
+        this->LogInfo("因为操作停止播放");
+        this->PublishAsync("CamPlay/Clear"_hash);
+        break;
+    }
+    default:break;
+    }
+}
+
+bool CameraSystem::HandleUpdateCSView(CS2::CViewSetup* viewSetup, const int& num, bool& camLeavePlayer) {
+    this->Update();
+    this->pCamDrawer->Update(this->CS2View->GetViewMatrix(), this->CS2View->GetWinWidth(), this->CS2View->GetWinHeight());
+    this->pCampathManager->HandleUpdate();
+    this->pCamMacroManager->HandleUpdate();
+    this->pCamPackManager->HandleUpdate();
+
+    CameraSystemIO IO;
+    if (!this->pCamPlayScheduler->HandleUpdate(&IO))return false;
+    camLeavePlayer = true;
+
+    const auto& pos = IO.view.position;
+    const auto& fov = IO.view.FOV;
+    const auto& rot = IO.view.rotation;
+    const auto& dof = IO.view.dof;
+
+    *viewSetup->pViewOrigin() = pos;
+    *viewSetup->pViewAngles() = rot;
+
+    if (fov > 0.01f) {
+        *viewSetup->pFov() = fov;
+    }
+
+    this->CS2View->SetDOF(dof);
+
+    return true;
+}

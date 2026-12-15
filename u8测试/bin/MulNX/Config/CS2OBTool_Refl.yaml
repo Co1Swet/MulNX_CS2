@@ -98,6 +98,7 @@ TeamIDColorController.showWindow: false
 TeamIDRenderController.showWindow: false
 TeamIDRenderController.hideEnemyTeamID: true
 WeatherSystem.showWindow: false
+WeatherSystem.enable: false
 WeatherSystem.positionX: 0
 WeatherSystem.positionY: 0
 WeatherSystem.positionZ: 0

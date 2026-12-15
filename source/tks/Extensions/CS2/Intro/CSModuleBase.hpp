@@ -1,0 +1,67 @@
+#pragma once
+#include <Intro/CSController/CSController.hpp>
+#include <Intro/ClientEntitySystem/ClientEntitySystem.hpp>
+#include <tks/Utils/WinExt/HookMixin.hpp>
+#include <Intro/HookConsole/CSConMixin.hpp>
+
+class PlayerHub;
+class HookView;
+class TimeController;
+class HookConsole;
+class CS2Hash;
+
+template <typename T>
+class CSModuleMixin :public HookMixin<T>, public CSConMixin<T> {
+    class CS2Paths {
+    public:
+        // Counter-Strike Global Offensive
+        fs::path root{};
+        fs::path exe{};
+        fs::path config{};
+        fs::path demo{};
+
+        CS2Paths() {
+            // 获取 cs2.exe 的完整路径（进程主模块）
+            WCHAR cs2Path[MAX_PATH] = { 0 };
+            GetModuleFileNameW(nullptr, cs2Path, MAX_PATH);// 注意这里不传句柄，拿CS2的exe的位置
+            this->exe = fs::path(cs2Path);
+            this->root = this->exe.parent_path().parent_path().parent_path().parent_path();
+            this->demo = this->root / "game" / "csgo";
+            this->config = this->root / "game" / "csgo" / "cfg";
+        }
+        static CS2Paths* Get() {
+            static CS2Paths CS2Paths{};
+            return &CS2Paths;
+        }
+    };
+    T* This() { return static_cast<T*>(this); }
+    const T* This() const { return static_cast<const T*>(this); }
+public:
+    CSController* CS2 = nullptr;
+    HookView* CS2View = nullptr;
+    TimeController* CS2Time = nullptr;
+    PlayerHub* Hub = nullptr;
+    HookConsole* CS2Con = nullptr;
+    CS2Paths* CS2Paths = nullptr;
+    CS2Hash* CS2Hashs = nullptr;
+    ClientEntitySystem* CS2Entitys = nullptr;
+protected:
+    CSModuleMixin() {
+        This()->preInits.push_back([this]() -> bool {
+            this->CS2 = This()->FindModule<CSController>();
+            this->CS2View = This()->FindModule<HookView>();
+            this->CS2Time = This()->FindModule<TimeController>();
+            this->Hub = This()->FindModule<PlayerHub>();
+            this->CS2Con = This()->FindModule<HookConsole>();
+            this->CS2Hashs = This()->FindModule<CS2Hash>();
+            this->CS2Entitys = This()->FindModule<ClientEntitySystem>();
+
+            this->CS2Paths = CS2Paths::Get();
+
+            return true;
+            });
+    }
+};
+
+template<typename T>
+class CSModule :public MulNX::Module<T>, public CSModuleMixin<T> {};
