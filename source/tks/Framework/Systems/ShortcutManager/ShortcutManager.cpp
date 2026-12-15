@@ -29,7 +29,7 @@ bool tks::ShortcutManager::Init() {
         this->binds.push_back(std::move(bind));
     }
 
-    this->SendTask("Check", "MulNXMain", []() {
+    this->SendTask("Check", "TKSMain", []() {
         ins->Check();
         return true;
         });

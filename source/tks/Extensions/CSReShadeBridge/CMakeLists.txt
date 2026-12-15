@@ -4,7 +4,7 @@ add_library(CSReShadeBridge SHARED
 )
 
 target_link_libraries(CSReShadeBridge PUBLIC
-    MulNX
+    TakeSense
 )
 
 set_target_properties(CSReShadeBridge PROPERTIES

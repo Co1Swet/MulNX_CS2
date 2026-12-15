@@ -3,5 +3,5 @@ add_library(Win32Starter
 )
 
 target_link_libraries(Win32Starter PUBLIC
-    MulNX
+    TakeSense
 )

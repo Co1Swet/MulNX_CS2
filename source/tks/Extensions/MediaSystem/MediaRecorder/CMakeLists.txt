@@ -14,5 +14,5 @@ add_library(MediaRecorder STATIC
     VPipeline/VEncodeController/VEncodeController.cpp
 )
 target_link_libraries(MediaRecorder PUBLIC
-    MulNX
+    TakeSense
 )

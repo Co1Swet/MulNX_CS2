@@ -101,7 +101,7 @@ void Win32Starter::Run() {
     }
     this->LogWarning(I18n("sys.shutdown_warning"));
     this->PublishAsync("System/Stop"_hash);
-    this->SendTask("Stop", "MulNXMain", []() {
+    this->SendTask("Stop", "TKSMain", []() {
         ins->pUISystem->HandleUpdate();
         return true;
         });

@@ -11,7 +11,7 @@ bool VirtualUser::Init() {
         tks::UI::Checkbox("启用自动化增强（Alt+O可快速切换）", ins->enabled);
         return true;
         });
-    this->SendTask("Main", "MulNXMain", []()->bool {
+    this->SendTask("Main", "TKSMain", []()->bool {
         ins->Main();
         return true;
         });

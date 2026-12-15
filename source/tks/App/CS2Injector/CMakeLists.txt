@@ -4,7 +4,7 @@ add_executable(CS2Injector
 )
 
 target_link_libraries(CS2Injector PUBLIC
-    MulNXExtensions
+    TakeSenseExtensions
 )
 
 add_dependencies(CS2Injector CS2OBTool)

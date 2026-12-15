@@ -4,5 +4,5 @@ add_library(WinBaseHooks STATIC
 )
 
 target_link_libraries(WinBaseHooks PUBLIC
-    MulNX
+    TakeSense
 )

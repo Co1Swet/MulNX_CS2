@@ -1,4 +1,4 @@
-add_library(MulNXCS2Ext STATIC
+add_library(TakeSenseCS2Ext STATIC
     CS2s.cpp
 )
 
@@ -10,6 +10,6 @@ add_subdirectory("Support")
 add_subdirectory("Feature")
 add_subdirectory("Outro")
 
-target_link_libraries(MulNXCS2Ext
+target_link_libraries(TakeSenseCS2Ext
     CS2Outro
 )

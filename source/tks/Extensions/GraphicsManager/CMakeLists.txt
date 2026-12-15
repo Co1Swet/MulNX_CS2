@@ -5,5 +5,5 @@ add_library(GraphicsManager
 )
 
 target_link_libraries(GraphicsManager PUBLIC
-    MulNX
+    TakeSense
 )

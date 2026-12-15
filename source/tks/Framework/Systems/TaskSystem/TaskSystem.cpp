@@ -57,7 +57,7 @@ bool tks::TaskSystem::Init() {
 
     this->pMessageManager = this->FindModule<MessageManager>();
 
-    this->ImCreateTask("Update", "MulNXMain", []() {
+    this->ImCreateTask("Update", "TKSMain", []() {
         ins->Update();
         return true;
         });

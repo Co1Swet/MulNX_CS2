@@ -1,4 +1,4 @@
-add_library(MulNX
+add_library(TakeSense
     Base/CharUtility/CharUtility.cpp
 
     Base/UI/UI.cpp
@@ -31,9 +31,9 @@ add_library(MulNX
     Systems/UISystem/UICoordinator/UICoordinator.cpp
     Systems/UISystem/UICoordinator/UIPack/UIPack.cpp
 )
-target_link_libraries(MulNX PUBLIC
-    MulNXThirdParty
+target_link_libraries(TakeSense PUBLIC
+    TakeSenseThirdParty
 )
-target_precompile_headers(MulNX PUBLIC
+target_precompile_headers(TakeSense PUBLIC
     <tks/Framework/Framework.hpp>
 )

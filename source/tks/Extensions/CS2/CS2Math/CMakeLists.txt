@@ -7,6 +7,6 @@ add_library(CS2Math STATIC
 )
 target_include_directories(CS2Math PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_link_libraries(CS2Math PUBLIC 
-    MulNX
+    TakeSense
     MemInsights
 )

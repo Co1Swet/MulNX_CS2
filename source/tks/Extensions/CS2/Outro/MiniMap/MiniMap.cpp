@@ -112,7 +112,7 @@ bool MiniMap::Init() {
         tks::UI::Checkbox("小地图", ins->showWindow);
         });
 
-    this->SendTask("Main", "MulNXMain", []()->bool {
+    this->SendTask("Main", "TKSMain", []()->bool {
         ins->Main();
         return true;
         });

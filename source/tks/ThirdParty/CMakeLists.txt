@@ -1,4 +1,4 @@
-add_library(MulNXThirdParty
+add_library(TakeSenseThirdParty
     imgui/imgui.cpp
     imgui/imgui_draw.cpp
     imgui/imgui_tables.cpp
@@ -53,7 +53,7 @@ set(AV_BUILD_EXAMPLES OFF CACHE BOOL "Disable AvCpp examples" FORCE)
 set(AVCPP_ENABLE_TESTS OFF CACHE BOOL "Disable AvCpp tests" FORCE)
 add_subdirectory("avcpp-3.2.1")
 
-target_link_libraries(MulNXThirdParty PUBLIC
+target_link_libraries(TakeSenseThirdParty PUBLIC
     magic_enum::magic_enum
     nlohmann_json::nlohmann_json
     yaml-cpp::yaml-cpp
@@ -62,7 +62,7 @@ target_link_libraries(MulNXThirdParty PUBLIC
     miniz::miniz
 )
 
-target_include_directories(MulNXThirdParty PUBLIC
+target_include_directories(TakeSenseThirdParty PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/asio/include
     ${CMAKE_CURRENT_SOURCE_DIR}/websocketpp
 )

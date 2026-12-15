@@ -71,7 +71,7 @@ bool CS2BootLoader::Init() {
         this->PublishAsync("CS2BootLoader/Launch"_hash);
     }
     
-    this->SendTask("Update", "MulNXMain", []()->bool {
+    this->SendTask("Update", "TKSMain", []()->bool {
         ins->Update();
         return true;
         });

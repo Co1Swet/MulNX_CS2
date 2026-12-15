@@ -41,7 +41,7 @@ bool WebSocketManager::Init() {
             ins->trans[type] = meta.makingHandler;
         }
 
-        ins->SendTask("Update", "MulNXMain", []() {
+        ins->SendTask("Update", "TKSMain", []() {
             ins->Update();
             return true;
             });

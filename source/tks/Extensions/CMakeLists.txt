@@ -1,4 +1,4 @@
-add_library(MulNXExtensions INTERFACE
+add_library(TakeSenseExtensions INTERFACE
 )
 
 add_subdirectory("CS2")
@@ -12,10 +12,10 @@ add_subdirectory("CSReShadeBridge")
 
 add_subdirectory("CS2Remoting")
 
-target_link_libraries(MulNXExtensions INTERFACE
-    MulNX
+target_link_libraries(TakeSenseExtensions INTERFACE
+    TakeSense
     WinExt
-    MulNXCS2Ext
+    TakeSenseCS2Ext
     CameraSystem
     GraphicsManager
     MediaSystem
@@ -26,4 +26,4 @@ target_link_libraries(MulNXExtensions INTERFACE
     CS2Remoting
 )
 
-add_dependencies(MulNXExtensions CSReShadeBridge)
+add_dependencies(TakeSenseExtensions CSReShadeBridge)

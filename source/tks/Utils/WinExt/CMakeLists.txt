@@ -25,7 +25,7 @@ add_library(WinExt STATIC
     Memory/Assembler/do/movups.cpp
 )
 target_link_libraries(WinExt PUBLIC
-    MulNXThirdParty
+    TakeSenseThirdParty
 )
 target_precompile_headers(WinExt PUBLIC
     <tks/Utils/WinExt/WinExt.hpp>

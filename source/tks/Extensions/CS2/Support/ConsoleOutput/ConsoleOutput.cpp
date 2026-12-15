@@ -11,7 +11,7 @@ bool ConsoleOutput::Init() {
         .SubscribeAsync("Log/Error")
         ;
 
-    this->SendTask("ConsoleOutput", "MulNXMain", []() {
+    this->SendTask("ConsoleOutput", "TKSMain", []() {
         ins->Update();
         return true;
         });

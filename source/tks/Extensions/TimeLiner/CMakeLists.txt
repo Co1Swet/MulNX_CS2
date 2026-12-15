@@ -5,5 +5,5 @@ add_library(TimeLiner
 )
 
 target_link_libraries(TimeLiner PUBLIC
-    MulNX
+    TakeSense
 )
