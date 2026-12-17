@@ -1,5 +1,5 @@
 // Generated using https://github.com/a2x/cs2-dumper
-// 2026-11-24 03:54:26.639472 UTC
+// 2026-12-17 04:54:28.936607600 UTC
 
 #pragma once
 
@@ -98,11 +98,11 @@ namespace cs2_dumper {
         }
         // Module: materialsystem2.dll
         namespace materialsystem2_dll {
-            constexpr std::ptrdiff_t FontManager_001 = 0x1638E0;
-            constexpr std::ptrdiff_t MaterialUtils_001 = 0x14BD30;
-            constexpr std::ptrdiff_t PostProcessingSystem_001 = 0x14BC60;
-            constexpr std::ptrdiff_t TextLayout_001 = 0x14BCC0;
-            constexpr std::ptrdiff_t VMaterialSystem2_001 = 0x163530;
+            constexpr std::ptrdiff_t FontManager_001 = 0x183910;
+            constexpr std::ptrdiff_t MaterialUtils_001 = 0x16BD30;
+            constexpr std::ptrdiff_t PostProcessingSystem_001 = 0x16BC60;
+            constexpr std::ptrdiff_t TextLayout_001 = 0x16BCC0;
+            constexpr std::ptrdiff_t VMaterialSystem2_001 = 0x183560;
         }
         // Module: meshsystem.dll
         namespace meshsystem_dll {
@@ -129,11 +129,11 @@ namespace cs2_dumper {
         }
         // Module: panoramauiclient.dll
         namespace panoramauiclient_dll {
-            constexpr std::ptrdiff_t PanoramaUIClient001 = 0x270710;
+            constexpr std::ptrdiff_t PanoramaUIClient001 = 0x26F710;
         }
         // Module: particles.dll
         namespace particles_dll {
-            constexpr std::ptrdiff_t ParticleSystemMgr003 = 0x65AEE0;
+            constexpr std::ptrdiff_t ParticleSystemMgr003 = 0x65AEC0;
         }
         // Module: pulse_system.dll
         namespace pulse_system_dll {
@@ -147,7 +147,7 @@ namespace cs2_dumper {
         }
         // Module: resourcesystem.dll
         namespace resourcesystem_dll {
-            constexpr std::ptrdiff_t ResourceSystem013 = 0x89230;
+            constexpr std::ptrdiff_t ResourceSystem013 = 0x89240;
         }
         // Module: scenefilecache.dll
         namespace scenefilecache_dll {
@@ -156,9 +156,9 @@ namespace cs2_dumper {
         }
         // Module: scenesystem.dll
         namespace scenesystem_dll {
-            constexpr std::ptrdiff_t RenderingPipelines_001 = 0x675A00;
-            constexpr std::ptrdiff_t SceneSystem_002 = 0x91FB20;
-            constexpr std::ptrdiff_t SceneUtils_001 = 0x676760;
+            constexpr std::ptrdiff_t RenderingPipelines_001 = 0x6759E0;
+            constexpr std::ptrdiff_t SceneSystem_002 = 0x91FAE0;
+            constexpr std::ptrdiff_t SceneUtils_001 = 0x676740;
         }
         // Module: schemasystem.dll
         namespace schemasystem_dll {
@@ -179,10 +179,10 @@ namespace cs2_dumper {
         }
         // Module: soundsystem.dll
         namespace soundsystem_dll {
-            constexpr std::ptrdiff_t SoundBugBugService001_Client = 0x532C90;
-            constexpr std::ptrdiff_t SoundOpSystem001 = 0x532B70;
-            constexpr std::ptrdiff_t SoundOpSystemEdit001 = 0x532A80;
-            constexpr std::ptrdiff_t SoundSystem001 = 0x532470;
+            constexpr std::ptrdiff_t SoundBugBugService001_Client = 0x532C60;
+            constexpr std::ptrdiff_t SoundOpSystem001 = 0x532B40;
+            constexpr std::ptrdiff_t SoundOpSystemEdit001 = 0x532A50;
+            constexpr std::ptrdiff_t SoundSystem001 = 0x532440;
             constexpr std::ptrdiff_t VMixEditTool001 = 0x5941BBF;
         }
         // Module: steamaudio.dll
@@ -191,10 +191,10 @@ namespace cs2_dumper {
         }
         // Module: tier0.dll
         namespace tier0_dll {
-            constexpr std::ptrdiff_t TestScriptMgr001 = 0x3A1960;
-            constexpr std::ptrdiff_t VEngineCvar007 = 0x3AC670;
-            constexpr std::ptrdiff_t VProcessUtils002 = 0x3A1820;
-            constexpr std::ptrdiff_t VStringTokenSystem001 = 0x3D3300;
+            constexpr std::ptrdiff_t TestScriptMgr001 = 0x4B89A0;
+            constexpr std::ptrdiff_t VEngineCvar007 = 0x4C7270;
+            constexpr std::ptrdiff_t VProcessUtils002 = 0x4B8860;
+            constexpr std::ptrdiff_t VStringTokenSystem001 = 0x4EDF00;
         }
         // Module: v8system.dll
         namespace v8system_dll {
@@ -214,7 +214,7 @@ namespace cs2_dumper {
         }
         // Module: worldrenderer.dll
         namespace worldrenderer_dll {
-            constexpr std::ptrdiff_t WorldRendererMgr001 = 0x236D40;
+            constexpr std::ptrdiff_t WorldRendererMgr001 = 0x236D60;
         }
     }
 }

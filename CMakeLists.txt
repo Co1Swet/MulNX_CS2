@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.32)
 project("TakeSense")
 
 # 版本定义
-add_compile_definitions(TKSVersion="Beta2.6.1")
+add_compile_definitions(TKSVersion="Beta2.6.2")
 
 # 启用 LTO（仅 Release 配置）
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
