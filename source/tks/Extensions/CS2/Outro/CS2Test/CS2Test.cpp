@@ -36,7 +36,7 @@ bool CS2Test::Init() {
     (*this)
         .SubscribeAsync("Core/Tick30min");
 
-    //this->AsyncCommand("playdemo 111");
+    this->AsyncCommand("playdemo 111");
     this->AsyncCommand("tv_listen_voice_indices -1");
 
     this->SendUIRoot("MyCS2Test", [](auto&&...) {
@@ -124,8 +124,6 @@ bool CS2Test::Init() {
         });
 
     auto k1 = CS2::FindWeapon("weapon_ak47")->damageType;
-
-    
 
     return true;
 }

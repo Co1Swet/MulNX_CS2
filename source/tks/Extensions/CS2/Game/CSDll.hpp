@@ -1,6 +1,7 @@
 #pragma once
 #include <tks/Framework/Config/Config.hpp>
 #include <tks/Utils/WinExt/WinExt.hpp>
+#include <tks/ThirdParty/cs2_dumper/offsets.hpp>
 #include <Game/tree/tree.hpp>
 #include "C_CSGameRules.hpp"
 

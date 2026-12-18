@@ -1,4 +1,5 @@
 #include "VFileSystem.hpp"
+#include <tks/ThirdParty/cs2_dumper/interfaces.hpp>
 
 bool VFileSystem::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/filesystem_stdio.dll", [](auto&&...) {

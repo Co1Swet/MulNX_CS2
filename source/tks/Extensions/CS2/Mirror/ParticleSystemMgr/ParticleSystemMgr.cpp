@@ -1,4 +1,5 @@
 #include "ParticleSystemMgr.hpp"
+#include <tks/ThirdParty/cs2_dumper/interfaces.hpp>
 
 bool ParticleSystemMgr::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/particles.dll", [](auto&&...) {

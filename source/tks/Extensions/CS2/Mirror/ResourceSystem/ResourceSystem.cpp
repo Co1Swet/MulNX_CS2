@@ -1,4 +1,5 @@
 #include "ResourceSystem.hpp"
+#include <tks/ThirdParty/cs2_dumper/interfaces.hpp>
 #include <CS2Math/MurmurHash/MurmurHash.hpp>
 
 bool ResourceSystem::Init() {

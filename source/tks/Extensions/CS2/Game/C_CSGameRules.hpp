@@ -1,7 +1,7 @@
 #pragma once
 #include <Game/BaseType.hpp>
 #include <tks/Framework/Config/Config.hpp>
-#include <tks/ThirdParty/cs2_dumpers.hpp>
+#include <tks/ThirdParty/cs2_dumper/client_dll.hpp>
 
 namespace CS2 {
 #pragma pack(push, 1)

@@ -1,7 +1,7 @@
 #pragma once 
 #include <Game/BaseType.hpp>
 #include <tks/Utils/WinExt/vtable/vtable.hpp>
-#include <tks/ThirdParty/cs2_dumpers.hpp>
+#include <tks/ThirdParty/cs2_dumper/client_dll.hpp>
 #include <Game/CSUtils/CSUtils.hpp>
 #include "CHandle.hpp"
 #include "CSkeletonInstance.hpp"

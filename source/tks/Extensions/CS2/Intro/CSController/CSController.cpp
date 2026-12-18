@@ -1,7 +1,6 @@
 #include "CSController.hpp"
 #include <tks/Framework/Base/UI/UI.hpp>
 #include <Intro/Intros.hpp>
-#include <tks/ThirdParty/cs2_dumpers.hpp>
 
 void CSController::Window() {
     auto w = tks::UI::RAIIWindow("实验性功能");

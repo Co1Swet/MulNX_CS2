@@ -11,6 +11,7 @@ add_library(CS2Visual STATIC
     WorldDraw/WorldDraw.cpp
     WeatherSystem/WeatherSystem.cpp
     Visuals.cpp
+    WeatherSystem/PPOGTransform/PPOGTransform.cpp
 )
 
 target_link_libraries(CS2Visual PUBLIC

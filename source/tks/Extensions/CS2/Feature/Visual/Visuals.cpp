@@ -11,6 +11,7 @@
 #include "SpecTargetUI/SpecTargetUI.hpp"
 #include "WorldDraw/WorldDraw.hpp"
 #include "WeatherSystem/WeatherSystem.hpp"
+#include "WeatherSystem/PPOGTransform/PPOGTransform.hpp"
 
 using tks::Framework::CreateModule;
 
@@ -28,6 +29,7 @@ tks::Framework::ModuleManager& CreateCS2VisualModules(tks::Framework::ModuleMana
         | CreateModule<TeamIDColorController>
         | CreateModule<TeamIDRenderController>
         | CreateModule<WeatherSystem>
+        | CreateModule<PPOGTransform>
         //| CreateModule<WorldDraw>
         ;
 

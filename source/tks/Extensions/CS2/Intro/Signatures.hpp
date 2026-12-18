@@ -124,6 +124,7 @@ namespace CS2::Signatures {
         inline constexpr tks::Memory::Pattern Func_ParticleManager_UpdateParticle("48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? F3 0F 10 1D ?? ?? ?? ?? 41 8B F8 8B DA 4C 8D 05");
         inline constexpr tks::Memory::Pattern Func_ParticleManager_DestroyParticle("83 FA ?? 0F 84 ?? ?? ?? ?? 41 54");
         inline constexpr tks::Memory::Pattern Func_BindTrail("40 56 48 83 EC 20 41 8B F0 49 8B C1");
+        inline constexpr tks::Memory::Pattern Pos_PPOG_Load("48 83 BB 40 01 00 00 00 74 0E 33 D2 48 8B CB E8 ?? ?? ?? ?? 84 C0 74 3C 48 8D 05 ?? ?? ?? ?? C7 44 24 30 B2 FD 11 47 4C 8D 8E B0 0B 00 00");
     }
     namespace Sky {
         inline constexpr tks::Memory::Pattern Pos_C_EnvSky_VF10_Call_ForceUpdateSkybox("33 DB 48 8D 05 ?? ?? ?? ?? 48 8B CF 48 89 44 24 ??");

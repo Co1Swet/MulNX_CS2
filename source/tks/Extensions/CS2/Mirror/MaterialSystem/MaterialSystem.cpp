@@ -1,4 +1,5 @@
 #include "MaterialSystem.hpp"
+#include <tks/ThirdParty/cs2_dumper/interfaces.hpp>
 
 bool MaterialSystem::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/materialsystem2.dll", [](tks::Message& msg) {
