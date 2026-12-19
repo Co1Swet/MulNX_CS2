@@ -2,8 +2,8 @@
 #include <Mirror/SceneSystem/SceneSystem.hpp>
 
 class CloudController final :public CSModule<CloudController> {
-    MulReflBool(hideCloud, false);
-    MulReflBool(hideSun, false);
+    TKSRelfBool(hideCloud, false);
+    TKSRelfBool(hideSun, false);
 
     void Menu();
     bool Init()override;

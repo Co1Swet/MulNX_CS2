@@ -168,22 +168,22 @@ namespace tks {
     };
 }
 
-#define MulReflInt(name, defaultValue) \
+#define TKSRelfInt(name, defaultValue) \
     std::atomic<int> name{defaultValue}; \
-    tks::RegisterVar<#name> _mulrefl_##name##_register{this, &this->name};
+    tks::RegisterVar<#name> _TKSRelf_##name##_register{this, &this->name};
 
-#define MulReflBool(name, defaultValue) \
+#define TKSRelfBool(name, defaultValue) \
     std::atomic<bool> name{defaultValue}; \
-    tks::RegisterVar<#name> _mulrefl_##name##_register{this, &this->name};
+    tks::RegisterVar<#name> _TKSRelf_##name##_register{this, &this->name};
 
-#define MulReflFloat(name, defaultValue) \
+#define TKSRelfFloat(name, defaultValue) \
     std::atomic<float> name{defaultValue}; \
-    tks::RegisterVar<#name> _mulrefl_##name##_register{this, &this->name};
+    tks::RegisterVar<#name> _TKSRelf_##name##_register{this, &this->name};
 
-#define MulReflEnum(name, defaultValue) \
+#define TKSRelfEnum(name, defaultValue) \
     std::atomic<decltype(defaultValue)> name{defaultValue}; \
-    tks::RegisterVar<#name> _mulrefl_##name##_register{this, &this->name};
+    tks::RegisterVar<#name> _TKSRelf_##name##_register{this, &this->name};
 
-#define MulReflStr(name, defaultValue) \
+#define TKSRelfStr(name, defaultValue) \
     std::atomic<std::shared_ptr<std::string>> name{std::make_shared<std::string>(defaultValue)}; \
-    tks::RegisterVar<#name> _mulrefl_##name##_register{this, &this->name};
+    tks::RegisterVar<#name> _TKSRelf_##name##_register{this, &this->name};

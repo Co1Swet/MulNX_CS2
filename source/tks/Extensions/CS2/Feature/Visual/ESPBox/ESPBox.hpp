@@ -2,7 +2,7 @@
 #include <Intro/Intros.hpp>
 
 class ESPBox final :public CSModule<ESPBox> {
-    MulReflBool(enable, false);
+    TKSRelfBool(enable, false);
     void Draw();
     bool Init()override;
 };

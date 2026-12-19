@@ -21,7 +21,8 @@ namespace tks {
         public UIMixin<T>, public PathMixin<T>, public InputMixin<T>,
         public GlobalVarMixin<T>, public ShortcutMixin<T>, public VarReflMixin<T> {
     protected:
-        mutable MulReflBool(showWindow, false);
+        mutable TKSRelfBool(showWindow, false);
+        inline static constinit GlobalModuleStorage<T>::Accessor ins{};
     private:
         static consteval std::string_view ParseLeafName() {
             constexpr std::string_view sig = __FUNCSIG__;
@@ -64,10 +65,11 @@ namespace tks {
         inline static GlobalModuleOwner StartLifetime(Args&&... args) {
             return GlobalModuleStorage<T>::StartLifetime(std::forward<Args>(args)...);
         }
-        inline static constinit GlobalModuleStorage<T>::Accessor ins{};
-
+        
         inline const char* GetName()const override { return kLeafName.c_str(); }
         inline const std::string_view& GetNameView()const override { return kLeafNameView; }
+
+        inline static auto& GetInstance() { return *ins; }
 
         Module() {
             this->postInits.push_back([this]() {

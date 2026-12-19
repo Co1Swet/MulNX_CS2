@@ -8,8 +8,8 @@ namespace tks {
         UICoordinator* pCoordinator = nullptr;        
         std::string strImguiIniPath;
 
-        MulReflBool(rendEnable, false);
-        MulReflBool(ifDrawMid, true);
+        TKSRelfBool(rendEnable, false);
+        TKSRelfBool(ifDrawMid, true);
 
         void LoadFont();
         void LoadStyle();

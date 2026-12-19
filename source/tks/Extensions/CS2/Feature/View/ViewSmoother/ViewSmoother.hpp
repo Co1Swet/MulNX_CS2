@@ -12,7 +12,7 @@ public:
 };
 
 class ViewSmoother final :public CSModule<ViewSmoother>, public CSViewControlMixin<ViewSmoother> {
-    MulReflBool(enable, false);
+    TKSRelfBool(enable, false);
     ViewBuffer buffer;
     std::atomic<float> fov_smooth_buffer{ 1.0f };
     // FOV 历史及初始化状态仅在视图回调线程中访问。

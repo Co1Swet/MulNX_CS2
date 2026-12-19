@@ -227,7 +227,6 @@ GameSettingsManager.showWindow: false
 HSI.showWindow: false
 AutoCfgLoad.showWindow: false
 EntityListScanner.showWindow: false
-CS2Test.showWindow: false
 MediaSystem.showWindow: false
 MediaRunningState.showWindow: false
 MediaRunningState.nextStartUseAdvancedMode: false

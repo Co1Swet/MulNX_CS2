@@ -11,7 +11,7 @@ tks::Framework::Core::Core(std::string&& name) {
 
     this->bootstraps.push_back([]() {
         ins->LogInfo("核心引导中");
-        return tks::Framework::Driver::ins->DrainBootstraps(std::addressof(*ins));
+        return ins->driverOwner->DrainBootstraps(std::addressof(*ins));
         });
     this->preInits.push_back([]() {
         ins->LogSucc("核心就绪");
@@ -25,10 +25,10 @@ tks::GlobalModuleOwner tks::Framework::Core::Create(std::string&& coreName) {
     return tks::Framework::Core::StartLifetime(std::move(coreName));
 }
 tks::Framework::Driver& tks::Framework::Core::Driver() {
-    return tks::Framework::Driver::ins;
+    return static_cast<tks::Framework::Driver&>(*this->driverOwner.get());
 }
 tks::Framework::ModuleManager& tks::Framework::Core::ModuleManager() {
-    return tks::Framework::ModuleManager::ins;
+    return static_cast<tks::Framework::ModuleManager&>(*this->moduleManagerOwner.get());
 }
 // 专用初始化函数
 bool tks::Framework::Core::Init() {

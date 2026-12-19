@@ -15,8 +15,8 @@ void StartImpl(HMODULE& hModule) {
     using tks::Framework::CreateModule;
 
     hModule = GetModuleHandleW(L"CS2OBTool.dll");
-    [[maybe_unused]] auto coreOwner = tks::Framework::Core::Create("CS2OBTool");
-    auto& core = *tks::Framework::Core::ins;
+    auto coreOwner = tks::Framework::Core::Create("CS2OBTool");
+    auto& core = static_cast<tks::Framework::Core&>(*coreOwner);
     core.hMyOriginModule = hModule;
     core.ModuleManager()
         .CreateSystemModules()

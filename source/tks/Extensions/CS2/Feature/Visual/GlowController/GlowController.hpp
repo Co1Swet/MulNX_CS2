@@ -9,7 +9,7 @@ class GlowController final :public CSModule<GlowController> {
 
     static_assert(std::atomic<std::optional<uint32_t>>::is_always_lock_free, "This type is not always lock-free");
 
-    MulReflBool(disableGlow, true);
+    TKSRelfBool(disableGlow, true);
     
     bool Init()override;
     void ProcessMsg(tks::Message& Msg)override;

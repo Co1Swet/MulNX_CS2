@@ -4,8 +4,8 @@
 class CS2BootLoader final : public tks::Module<CS2BootLoader> {
     class CS2HelperController* pHelperController = nullptr;
 
-    MulReflStr(gamePath, "");
-    MulReflStr(launchOptions, "-insecure -novid -allow_third_party_software -worldwide");
+    TKSRelfStr(gamePath, "");
+    TKSRelfStr(launchOptions, "-insecure -novid -allow_third_party_software -worldwide");
 
     bool LaunchAndInject()const;
 

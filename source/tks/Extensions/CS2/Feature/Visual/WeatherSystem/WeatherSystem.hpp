@@ -5,32 +5,32 @@
 
 class WeatherSystem final :public CSModule<WeatherSystem> {
     ParticleManager::HandleParticle hParticle{};
-    MulReflBool(enable, false);
+    TKSRelfBool(enable, false);
 
-    MulReflFloat(positionX, 0.0f);
-    MulReflFloat(positionY, 0.0f);
-    MulReflFloat(positionZ, 0.0f);
+    TKSRelfFloat(positionX, 0.0f);
+    TKSRelfFloat(positionY, 0.0f);
+    TKSRelfFloat(positionZ, 0.0f);
 
-    MulReflFloat(boundsMinX, -2500.0f);
-    MulReflFloat(boundsMinY, -2500.0f);
-    MulReflFloat(boundsMinZ, 1000.0f);
-    MulReflFloat(boundsMaxX, 2500.0f);
-    MulReflFloat(boundsMaxY, 2500.0f);
-    MulReflFloat(boundsMaxZ, 1500.0f);
+    TKSRelfFloat(boundsMinX, -2500.0f);
+    TKSRelfFloat(boundsMinY, -2500.0f);
+    TKSRelfFloat(boundsMinZ, 1000.0f);
+    TKSRelfFloat(boundsMaxX, 2500.0f);
+    TKSRelfFloat(boundsMaxY, 2500.0f);
+    TKSRelfFloat(boundsMaxZ, 1500.0f);
 
-    MulReflFloat(emitRate, 500.0f);
-    MulReflFloat(curlStrength, 0.0f);
-    MulReflFloat(colorR, 1.0f);
-    MulReflFloat(colorG, 1.0f);
-    MulReflFloat(colorB, 1.0f);
-    MulReflFloat(size, 0.1f);
-    MulReflFloat(opacity, 0.2f);
-    MulReflFloat(glowIntensity, 0.15f);
-    MulReflFloat(glowOpacity, 0.1f);
-    MulReflFloat(gravityZ, -1000.0f);
-    MulReflFloat(cullSpeed, 12.0f);
-    MulReflFloat(cullTime, 3.0f);
-    MulReflFloat(visibilityGate, 1.0f);
+    TKSRelfFloat(emitRate, 500.0f);
+    TKSRelfFloat(curlStrength, 0.0f);
+    TKSRelfFloat(colorR, 1.0f);
+    TKSRelfFloat(colorG, 1.0f);
+    TKSRelfFloat(colorB, 1.0f);
+    TKSRelfFloat(size, 0.1f);
+    TKSRelfFloat(opacity, 0.2f);
+    TKSRelfFloat(glowIntensity, 0.15f);
+    TKSRelfFloat(glowOpacity, 0.1f);
+    TKSRelfFloat(gravityZ, -1000.0f);
+    TKSRelfFloat(cullSpeed, 12.0f);
+    TKSRelfFloat(cullTime, 3.0f);
+    TKSRelfFloat(visibilityGate, 1.0f);
 
     bool Init()override;
     void ProcessMsg(tks::Message& msg)override;

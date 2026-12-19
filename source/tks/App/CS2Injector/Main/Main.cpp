@@ -6,8 +6,8 @@
 int main(int, char**) {
     try {
         // 创建核心
-        [[maybe_unused]] auto coreOwner = tks::Framework::Core::Create("CS2Injector");
-        auto& core = *tks::Framework::Core::ins;
+        auto coreOwner = tks::Framework::Core::Create("CS2Injector");
+        auto& core = static_cast<tks::Framework::Core&>(*coreOwner);
         // 将模块句柄传递给核心，以便后续使用
         core.hMyOriginModule = GetModuleHandleW(NULL);
         // 注册所有模块

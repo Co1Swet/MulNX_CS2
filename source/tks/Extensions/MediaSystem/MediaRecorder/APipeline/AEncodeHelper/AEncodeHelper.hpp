@@ -2,7 +2,7 @@
 #include <tks/Extensions/MediaSystem/MediaModuleBase.hpp>
 
 class AEncodeHelper final : public MediaModule<AEncodeHelper> {
-    MulReflInt(bitRate, 320000);
+    TKSRelfInt(bitRate, 320000);
 
     av::Stream astream;
     av::AudioEncoderContext aencoder;

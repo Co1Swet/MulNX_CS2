@@ -5,8 +5,8 @@
 class AdvancedRecord final :public CSModule<AdvancedRecord>, public MediaModuleMixin<AdvancedRecord> {
     fs::path dirVideos;
 
-    MulReflBool(useTimeStamp, true);
-    MulReflStr(outputFile, "record");
+    TKSRelfBool(useTimeStamp, true);
+    TKSRelfStr(outputFile, "record");
 
     std::atomic<bool> startAsAdvanced = false;
     std::atomic<std::chrono::steady_clock::time_point> recordStartTime;    // 基于时间槽的帧率限制状态

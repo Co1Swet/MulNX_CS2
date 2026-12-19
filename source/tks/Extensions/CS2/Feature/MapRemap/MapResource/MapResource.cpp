@@ -17,7 +17,7 @@ bool MapResource::Init() {
                 // 检验请求是否是我们想控制的
                 if (type != kVmdlTypeId)return tks::Hook::Then::Continue;
                 // 检验 hash 是否可达
-                auto reachable = ResourceSystem::ins->IsResourceReachable(hash);
+                auto reachable = ResourceSystem::GetInstance().IsResourceReachable(hash);
                 if (reachable)return tks::Hook::Then::Continue;
                 ctx->rax = 0;
                 return tks::Hook::Then::Return;

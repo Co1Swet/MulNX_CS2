@@ -84,10 +84,10 @@ void WeatherSystem::OnStage() {
         if (name.value().contains("<empty>"))return;
         if (tks::MRead(&CS2Global->curtime) < 5.0f)return;
 
-        if (!ResourceSystem::ins->IsResourceReachable(path)) {
+        if (!ResourceSystem::GetInstance().IsResourceReachable(path)) {
             ins->FindModule<ResourceSystem>()->PreCache(path);
         }
-        this->hParticle = ParticleManager::ins->CreateParticleHandle(path, 2, 0ll, 0ll, 0ll, 0);
+        this->hParticle = ParticleManager::GetInstance().CreateParticleHandle(path, 2, 0ll, 0ll, 0ll, 0);
     }
     if (!this->hParticle.Valid())return;
 

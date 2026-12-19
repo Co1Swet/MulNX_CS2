@@ -9,7 +9,7 @@ class ThrowableVoiceFix final :public CSModule<ThrowableVoiceFix> {
     ResponseSystemMgr* pResponseSystemMgr = nullptr;
     CS2::PlayEntitySound_t pPlayEntitySound = nullptr;
 
-    MulReflBool(enable, true);
+    TKSRelfBool(enable, true);
 
     void Menu();
     bool Init()override;

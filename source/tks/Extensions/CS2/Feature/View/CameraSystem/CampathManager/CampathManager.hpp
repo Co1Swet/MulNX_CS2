@@ -7,7 +7,7 @@
 class CampathManager final : public CamSysModule<CampathManager>, public DemModuleMixin<CampathManager> {
     class CamDrawer* pCamDrawer = nullptr;
     SpatialProbeService* pSpatialProbeService = nullptr;
-    mutable MulReflBool(drawTargetCam, true);
+    mutable TKSRelfBool(drawTargetCam, true);
 
     std::unordered_map<std::string, std::shared_ptr<FreeCameraPath>> campaths;
     std::atomic<std::shared_ptr<FreeCameraPath>> pOperatingCampath = nullptr;

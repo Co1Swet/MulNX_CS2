@@ -6,7 +6,7 @@ class CamMacroManager final :public CamSysModule<CamMacroManager> {
     std::unordered_map<std::string, std::unique_ptr<CamMacro>> camMacros{};
     CamMacro* pOperatingMacro = nullptr;
 
-    MulReflBool(shortcutEnable, true);
+    TKSRelfBool(shortcutEnable, true);
 
     mutable std::atomic<tks::KeyCheckPack> bufKCPack{};
     mutable std::atomic<bool> bKCPWindow = false;

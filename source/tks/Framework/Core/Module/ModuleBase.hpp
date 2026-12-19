@@ -27,7 +27,10 @@ namespace tks {
         
         template<typename T>
         inline T* FindModule()const {
-            return static_cast<T*>(this->FindModule(std::string(T::GetLeafName())));
+            auto finded = static_cast<T*>(this->FindModule(std::string(T::GetLeafName())));
+            auto pStatic = &T::GetInstance();
+            if (finded != pStatic)return nullptr;
+            return pStatic;
         }
     };
 }

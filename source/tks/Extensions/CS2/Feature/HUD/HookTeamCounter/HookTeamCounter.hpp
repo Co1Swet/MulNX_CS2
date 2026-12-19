@@ -8,13 +8,13 @@ class HookTeamCounter final :public CSModule<HookTeamCounter> {
     std::unique_ptr<tks::Hook> hkPos_UpdatePanoramaNameVisible2 = nullptr;
     std::unique_ptr<tks::Hook> hkPos_UpdatePanoramaSpecTargetVisible = nullptr;
 
-    MulReflBool(hideEnemyHP, true);
-    MulReflBool(hideEnemyDefuseOrKit, true);
-    MulReflBool(showEquipmentInfo, true);
-    MulReflBool(hideEnemyEquipmentInfo, true);
-    MulReflBool(hideEquipmentInfoWhenActive, true);
-    MulReflBool(showName, true);
-    MulReflBool(hideNameWhenActive, true);
+    TKSRelfBool(hideEnemyHP, true);
+    TKSRelfBool(hideEnemyDefuseOrKit, true);
+    TKSRelfBool(showEquipmentInfo, true);
+    TKSRelfBool(hideEnemyEquipmentInfo, true);
+    TKSRelfBool(hideEquipmentInfoWhenActive, true);
+    TKSRelfBool(showName, true);
+    TKSRelfBool(hideNameWhenActive, true);
 
     void Menu();
     bool Init()override;

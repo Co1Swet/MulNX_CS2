@@ -12,7 +12,7 @@ class DemRecordPassManager final :public DemModule<DemRecordPassManager> {
 
     std::unordered_map<std::string, std::vector<Demo::Record::Task>> bufferTasks{};
 
-    MulReflBool(autoConcat, false);
+    TKSRelfBool(autoConcat, false);
 
     void Window();
     bool Init()override;

@@ -19,7 +19,11 @@ namespace tks {
     using GlobalModuleOwner = std::unique_ptr<IModule, GlobalModuleDeleter>;
 
     template<typename T>
+    class GlobalModuleStorage;
+
+    template<typename T>
     class GlobalModuleStorageImpl final {
+        friend GlobalModuleStorage<T>;
         union Storage {
             T object;
 
@@ -31,7 +35,6 @@ namespace tks {
             static_cast<T*>(module)->~T();
         }
 
-    public:
         template<typename... Args>
         static GlobalModuleOwner StartLifetime(Args&&... args) {
             ::new (static_cast<void*>(&storage.object)) T(std::forward<Args>(args)...);
@@ -39,10 +42,9 @@ namespace tks {
                 std::addressof(storage.object),
                 GlobalModuleDeleter{ &Destroy });
         }
-
         static T& ins() noexcept {
             return storage.object;
-        }
+        }        
     };
 
     template<typename T>

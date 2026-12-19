@@ -9,16 +9,16 @@ class RecordTaskConfiger final :public DemModule<RecordTaskConfiger> {
     // 所有设置为秒
 
     // 击杀者视角
-    MulReflFloat(preRecordSeconds, 3.5f);
-    MulReflFloat(postRecordSeconds, 2.75f);
+    TKSRelfFloat(preRecordSeconds, 3.5f);
+    TKSRelfFloat(postRecordSeconds, 2.75f);
     // 邻近拼合阈值
-    MulReflFloat(mergeThresholdSeconds, 12.0f);
+    TKSRelfFloat(mergeThresholdSeconds, 12.0f);
     // 被击杀者视角
-    MulReflFloat(preBekilledSeconds, 1.8f);
-    MulReflFloat(postBekilledSeconds, 1.8f);
+    TKSRelfFloat(preBekilledSeconds, 1.8f);
+    TKSRelfFloat(postBekilledSeconds, 1.8f);
     // 回合后保留秒数
-    MulReflFloat(preRoundBeginSeconds, 3.0f);
-    MulReflFloat(postRoundEndSeconds, 1.0f);
+    TKSRelfFloat(preRoundBeginSeconds, 3.0f);
+    TKSRelfFloat(postRoundEndSeconds, 1.0f);
 public:
     inline int GetPreRecordTicks()const {
         auto t = this->preRecordSeconds.load(std::memory_order_acquire);

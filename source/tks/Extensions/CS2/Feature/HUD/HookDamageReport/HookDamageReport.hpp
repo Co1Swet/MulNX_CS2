@@ -48,7 +48,7 @@ class HookDamageReport final :public CSModule<HookDamageReport> {
     using DispatchClearAllPostRoundDamageReportPanels_t = void(*)(uint64_t);
     DispatchClearAllPostRoundDamageReportPanels_t pFunc_DispatchClearAllPostRoundDamageReportPanels = nullptr;
 
-    MulReflBool(enable, true);
+    TKSRelfBool(enable, true);
 
     void Menu();
     bool Init()override;

@@ -86,7 +86,7 @@ bool tks::Framework::ModuleManager::BootstrapSystems() {
     std::shared_lock lock(this->smutex);
     this->LogInfo("正在执行系统引导");
     for (auto& [hModule, pModule] : this->modules) {
-        if (!pModule->DrainBootstraps(&*tks::Framework::Core::ins)) {
+        if (!pModule->DrainBootstraps(this->Core)) {
             tks::ErrorTerminate(std::format("在模块引导时出现错误，模块名：{}", pModule->GetNameView()));
             return false;
         }

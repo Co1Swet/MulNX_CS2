@@ -4,12 +4,12 @@
 
 class H264Nvenc final : public MediaModule<H264Nvenc>, public VEncoderMixin<H264Nvenc> {
     StringCombo rcCombo{ { "cbr", "vbr", "constqp" } };
-    MulReflStr(rc, "constqp");
-    MulReflInt(preset, 3);
-    MulReflInt(qp, 20);
-    MulReflInt(qmax, 25);
-    MulReflInt(lookahead, 0);
-    MulReflInt(surfaces, 4);
+    TKSRelfStr(rc, "constqp");
+    TKSRelfInt(preset, 3);
+    TKSRelfInt(qp, 20);
+    TKSRelfInt(qmax, 25);
+    TKSRelfInt(lookahead, 0);
+    TKSRelfInt(surfaces, 4);
     av::Codec codec{};
     std::atomic<bool> ok = false;
 

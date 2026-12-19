@@ -16,8 +16,8 @@ class CamPlayScheduler final :public CamSysModule<CamPlayScheduler> {
     CampathManager* pCampathManager = nullptr;
     CamDrawer* pCamDrawer = nullptr;
 
-    MulReflBool(drawCam, false);
-    MulReflBool(camOverride, true);
+    TKSRelfBool(drawCam, false);
+    TKSRelfBool(camOverride, true);
 
     std::atomic<bool> needDrawCamera = false;
     tks::NewestBuffer<tks::Math::View> drawCamera;

@@ -18,9 +18,9 @@ public:
     std::atomic<RecordState> recordState = RecordState::Free;
     std::atomic<std::shared_ptr<fs::path>> pCurrentOutputDir{};
     std::atomic<bool> encodingOverload = false;
-    MulReflBool(nextStartUseAdvancedMode, false);
+    TKSRelfBool(nextStartUseAdvancedMode, false);
     // 文件后缀
-    MulReflStr(fileSuffix, ".mp4");
+    TKSRelfStr(fileSuffix, ".mp4");
 
     bool IsBusy()const;
 };
