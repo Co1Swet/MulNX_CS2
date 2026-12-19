@@ -36,6 +36,7 @@ namespace CS2::Signatures {
     }
     namespace Physics {
         inline constexpr tks::Memory::Pattern Pos_PhysicsCreated("48 8B 4C 24 30 48 85 C9 0F 84 ?? ?? ?? ?? 48 8B 01");
+        inline constexpr tks::Memory::Pattern CGameTrace_InitForParticle("40 55 41 55 41 57 48 83 EC 30 4C 8B 3D");
     }
     namespace View {
         inline constexpr tks::Memory::Pattern Pos_ClientModeCSNormal_CallIsPlayingDemo("48 8B 0D ?? ?? ?? ?? 48 8B 01 FF 90 ?? ?? ?? ?? 0F 57 FF 84 C0 74 5E");

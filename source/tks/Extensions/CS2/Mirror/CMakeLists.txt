@@ -11,5 +11,6 @@ add_library(CS2Mirror STATIC
     CSInventoryManager/CSInventoryManager.cpp
     ResponseSystemMgr/ResponseSystemMgr.cpp
     Mirrors.cpp
+    Physics/Physics.cpp
 )
 target_link_libraries(CS2Mirror PUBLIC CS2Intro)

@@ -8,7 +8,7 @@ MessageManager.showWindow: false
 UICoordinator.showWindow: false
 UISystem.showWindow: false
 UISystem.rendEnable: false
-UISystem.ifDrawMid: true
+UISystem.ifDrawMid: false
 TaskSystem.showWindow: false
 Logger.showWindow: false
 Debugger.showWindow: false
@@ -52,6 +52,7 @@ CSDemoController.showWindow: false
 CCStrike15ItemSystem.showWindow: false
 CSInventoryManager.showWindow: false
 ResponseSystemMgr.showWindow: false
+Physics.showWindow: false
 ClientPanorama.showWindow: false
 DamageRecorder.showWindow: false
 ImGuiBinder.showWindow: false
@@ -98,7 +99,7 @@ TeamIDColorController.showWindow: false
 TeamIDRenderController.showWindow: false
 TeamIDRenderController.hideEnemyTeamID: true
 WeatherSystem.showWindow: false
-WeatherSystem.enable: false
+WeatherSystem.enable: true
 WeatherSystem.positionX: 0
 WeatherSystem.positionY: 0
 WeatherSystem.positionZ: 0
@@ -121,6 +122,7 @@ WeatherSystem.gravityZ: -1000
 WeatherSystem.cullSpeed: 12
 WeatherSystem.cullTime: 3
 WeatherSystem.visibilityGate: 1
+PPOGTransform.showWindow: false
 DeathMsgController.showWindow: false
 DeathMsgController.fLifeTimeOverride: 5
 DeathMsgController.bOverrideLifeTime: false

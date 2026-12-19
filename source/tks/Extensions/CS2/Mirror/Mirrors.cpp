@@ -11,6 +11,7 @@
 #include "CCStrike15ItemSystem/CCStrike15ItemSystem.hpp"
 #include "CSInventoryManager/CSInventoryManager.hpp"
 #include "ResponseSystemMgr/ResponseSystemMgr.hpp"
+#include "Physics/Physics.hpp"
 
 using tks::Framework::CreateModule;
 
@@ -27,6 +28,7 @@ tks::Framework::ModuleManager& CreateCS2MirrorModules(tks::Framework::ModuleMana
         | CreateModule<CCStrike15ItemSystem>
         | CreateModule<CSInventoryManager>
         | CreateModule<ResponseSystemMgr>
+        | CreateModule<Physics>
         ;
     return manager;
 }

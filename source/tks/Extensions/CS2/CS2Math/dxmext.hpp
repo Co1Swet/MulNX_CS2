@@ -1,11 +1,9 @@
 #pragma once
-
 #include <string>
 #include <DirectXMath.h>
 
-// 扩展 DirectX 命名空间
 namespace DirectX {
-    // 自由函数扩展
+
     inline float Dot(const XMFLOAT3& a, const XMFLOAT3& b) {
         return a.x * b.x + a.y * b.y + a.z * b.z;
     }
@@ -88,18 +86,23 @@ namespace DirectX {
         v.z /= scalar;
         return v;
     }
+    inline bool operator==(const XMFLOAT3& a, const XMFLOAT3& b) {
+        if (a.x != b.x)return false;
+        if (a.y != b.y)return false;
+        if (a.z != b.z)return false;
+        return true;
+    }
 
     // 实用函数
+
     inline float Distance(const XMFLOAT3& a, const XMFLOAT3& b) {
         XMFLOAT3 diff = a - b;
         return Length(diff);
     }
-
     inline XMFLOAT3 Lerp(const XMFLOAT3& a, const XMFLOAT3& b, float t) {
         t = (t < 0.0f) ? 0.0f : (t > 1.0f) ? 1.0f : t;
         return a + (b - a) * t;
     }
-
     inline std::string to_string(const XMFLOAT3& v) {
         return "X: " + std::to_string(v.x) + "  Y: " + std::to_string(v.y) + "  Z: " + std::to_string(v.z);
     }

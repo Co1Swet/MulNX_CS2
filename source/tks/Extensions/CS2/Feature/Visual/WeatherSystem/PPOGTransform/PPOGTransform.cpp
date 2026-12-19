@@ -7,9 +7,6 @@ static void* bufferVtable[38]{};// -1 + 0~36
 static void** pVtable = &bufferVtable[1];
 static CS2::PPOG::InitializeNewParticles_t rawInitializeNewParticles = nullptr;
 
-static_assert(cs2_dumper::schemas::particles_dll::C_INIT_PositionPlaceOnGround::m_nIgnoreCP == 0xC60,
-    "C_INIT_PositionPlaceOnGround outdated");
-
 bool PPOGTransform::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/particles.dll", [](auto&&...) {
         auto particles_dll = tks::Memory::DllModule(L"particles.dll");
@@ -19,7 +16,7 @@ bool PPOGTransform::Init() {
             ".?AVC_INIT_PositionPlaceOnGround@@", 0, 0);
         std::memcpy(&bufferVtable[0], rawVtable - 1, 38 * sizeof(void*));
         rawInitializeNewParticles = (CS2::PPOG::InitializeNewParticles_t)rawVtable[34];
-        pVtable[34] = (void*)OnInitializeNewParticles;
+        pVtable[34] = (void*)&ins->OnInitializeNewParticles;
 
         ins->hkPos_PPOG_Load = tks::Hook::Create(target, [](tks::Hook* hk, RegContext* ctx) {
             return ins->OnPos_PPOG_Load(hk, ctx);
@@ -30,55 +27,54 @@ bool PPOGTransform::Init() {
 }
 tks::Hook::Then PPOGTransform::OnPos_PPOG_Load(tks::Hook* hk, RegContext* ctx) {
     char* pINIT = reinterpret_cast<char*>(ctx->rsi);
-    
+
     auto* lit = reinterpret_cast<DirectX::XMFLOAT3*>(pINIT +
         cs2_dumper::schemas::particles_dll::C_INIT_PositionPlaceOnGround::m_vecTraceDir +
         cs2_dumper::schemas::animationsystem_dll::CParticleVecInput::m_vLiteralValue);
     if (std::abs(lit->z - 11.4514f) > 0.001f) return tks::Hook::Then::Continue;
-    lit->z = 1.0f;
 
     *reinterpret_cast<void***>(pINIT) = pVtable;
 
     return tks::Hook::Then::Continue;
 }
 
-void PPOGTransform::OnInitializeNewParticles(__int64* self, __int64  attrBlock,
-    int first, int count, int attributeMask, DWORD* flags) {
+void PPOGTransform::OnInitializeNewParticles(CS2::ParticleInitPlaceOnGround* pINIT_PositionPlaceOnGround,
+    CS2::ParticleCollection* pCollection, int first, int count, int attributeMask, int* pFlags) {
 
-    constexpr uint64_t OFF_BASE = 0x2E0;   // a2[46].m128_u64[0]，-1.0f 槽基址
-    constexpr uint64_t OFF_STRD = 0x461;   // a2[70].m128_u8[1]，行跨度
-    constexpr uint32_t KILLV = 0xBF800000u; // -1.0f
+    using Vec3 = DirectX::XMFLOAT3;
 
-    const char* pa = reinterpret_cast<const char*>(attrBlock);
-    const uint64_t kb = *reinterpret_cast<const uint64_t*>(pa + OFF_BASE);
-    const int stride = *reinterpret_cast<const unsigned char*>(pa + OFF_STRD);
+    if (!pCollection) return; // 别的不查了，v社要是传nullptr认了
 
-    auto slot_of = [&](int i) -> uint32_t* {
-        const int v7 = first + i;
-        const uint64_t idx = static_cast<uint64_t>(v7 / 4) * stride + (v7 & 3);  // 先转 64 位再乘
-        return reinterpret_cast<uint32_t*>(kb + 4ull * idx);
-    };
+    const auto nIgnoreCP = pINIT_PositionPlaceOnGround->m_nIgnoreCP;
+    const auto pRuntimeCtx = pINIT_PositionPlaceOnGround->m_pRuntimeCtx;
+    const auto bSetNormal = pINIT_PositionPlaceOnGround->m_bSetNormal;
 
-    uint32_t* snap = nullptr;
-    std::unique_ptr<uint32_t[]> heap;
-    if (count <= 4096) {
-        snap = static_cast<uint32_t*>(_alloca(static_cast<size_t>(count) * sizeof(uint32_t)));
+    uint32_t osm;
+    switch (pINIT_PositionPlaceOnGround->m_nTraceSet) {
+    case CS2::ParticleTraceSet_t::PARTICLE_TRACE_SET_STATIC: osm = 0b0001;break;
+    case CS2::ParticleTraceSet_t::PARTICLE_TRACE_SET_STATIC_AND_KEYFRAMED: osm = 0b0011;break;
+    case CS2::ParticleTraceSet_t::PARTICLE_TRACE_SET_DYNAMIC: osm = 0b0110;break;
+    default: osm = 0b1111;break;
     }
-    else {
-        heap.reset(new (std::nothrow) uint32_t[count]); // 不零初始化
-        if (!heap) {
-            // 我觉得这里不会分配失败
-            ins->LogError(std::format("内存分配失败！"));
-            return rawInitializeNewParticles(self, attrBlock, first, count, attributeMask, flags);
+
+    const auto attr = pCollection->Attr(pINIT_PositionPlaceOnGround->m_nAttribute.m_Value);
+    const auto queryCtx = pCollection->iface->MakeQuery(pCollection, nIgnoreCP);
+
+    for (int idx = first; idx < first + count; ++idx) {
+        Vec3 start = attr.Vec3At(idx);
+        Vec3 end{ start.x, start.y, start.z + 3800.0f }; // 我觉得没有哪一张地图会导致3800都不够用 
+
+        CS2::CGameTrace tr; // 实际上做了一些特别的初始化
+
+        pCollection->iface->Trace(&end, &start, queryCtx, pRuntimeCtx, *pFlags, osm, &tr, bSetNormal);
+        if (tr.fraction != 1.0f) {
+            pCollection->Attr(1).MarkKill(idx);
+            continue;
         }
-        snap = heap.get();
-    }
-
-    for (int i = 0; i < count; ++i) snap[i] = *slot_of(i);
-    rawInitializeNewParticles(self, attrBlock, first, count, attributeMask, flags);
-    for (int i = 0; i < count; ++i) {
-        uint32_t* s = slot_of(i);
-        const uint32_t now = *s;
-        *reinterpret_cast<LONG*>(s) = static_cast<LONG>(now == KILLV ? snap[i] : KILLV);
+        pCollection->iface->Trace(&start, &end, queryCtx, pRuntimeCtx, *pFlags, osm, &tr, bSetNormal);
+        if (tr.fraction != 1.0f) {
+            pCollection->Attr(1).MarkKill(idx);
+            continue;
+        }
     }
 }
