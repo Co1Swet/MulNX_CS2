@@ -51,20 +51,13 @@ bool CS2Test::Init() {
 
     this->SubscribeSync("Hook/LoadLibraryExW/client.dll", [](auto&&...) {
         auto t = ins->CS2->client.GetBaseAddress() + 0xEC0DC0;
-        static auto hook = tks::Hook::Create((uint8_t*)t, [](tks::Hook* hk, RegContext* ctx) {
-            const char* p = (const char*)(ctx->rdx);
-            p += 3;
-            auto s = tks::Memory::ReadString(p);
-            return tks::Hook::Then::Return;
-            }) | value_or_throw;
+        // static auto hook = tks::Hook::Create((uint8_t*)t, [](tks::Hook* hk, RegContext* ctx) {
+        //     const char* p = (const char*)(ctx->rdx);
+        //     p += 3;
+        //     auto s = tks::Memory::ReadString(p);
+        //     return tks::Hook::Then::Return;
+        //     }) | value_or_throw;
         //hook->Attach();
-
-        auto tr = ins->CS2->client.GetBaseAddress() + 0x11AA290;
-        static auto hookr = tks::Hook::Create((uint8_t*)tr, [](tks::Hook* hk, RegContext* ctx) {
-            
-            return tks::Hook::Then::Continue;
-            }) | value_or_throw;
-        hookr->Attach();
 
         // auto t2 = this->CS2->client.GetBaseAddress() + 0xBE47D0;
         // static auto hook2 = tks::Hook::Create((uint8_t*)t2, [this](tks::Hook* hk, RegContext* ctx) {

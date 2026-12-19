@@ -141,6 +141,10 @@ namespace CS2::Signatures {
         inline constexpr tks::Memory::Pattern Pos_CallGetPawnMaybeOtherAsyncSoundEnque("48 3B F8 0F 85 ?? ?? ?? ?? 0F 28 DE 40");
 
         inline constexpr tks::Memory::Pattern Func_ProcessVoiceBan("48 63 F8 85 F6 75");
+        inline constexpr tks::Memory::Pattern Pos_MovSoundOpSystem001("48 8B 0D ?? ?? ?? ?? 48 83 C1 08 48 8B 01 FF 90 88 00 00 00");
+        
+        inline constexpr tks::Memory::Pattern Pos_OnCMsgSosStartSoundEvent_AcquiredLock("48 8B 47 ?? 48 83 E0 FC F2 0F 11 74 24 50");
+        inline constexpr tks::Memory::Pattern Pos_OnCMsgSosStartSoundEvent_Clean("E8 ?? ?? ?? ?? B8 FF FF 00 00 66 01 45 ?? 75 20 C7 45 ?? 00 00 00 00 B8 FD FF FF FF F0 0F C1 45 ?? 83 C0 FD 74 0A 48 8D 4D");
     }
     namespace GSI {
         inline constexpr tks::Memory::Pattern Pos_GSI_ID_ForSpecTarget_call_GetOBingPawn("48 8B F0 48 85 C0 0F 84 ?? ?? 00 00 8B 90 ?? ?? 00 00");
