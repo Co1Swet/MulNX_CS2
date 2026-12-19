@@ -166,9 +166,10 @@ void CCSReShadeBridge::OnFinishEffects(reshade::api::effect_runtime* runtime,
     reshade::api::resource_view rtv,
     reshade::api::resource_view rtv_srgb) {
 
-    runtime->set_effects_state(true);
+    runtime->set_effects_state(false);
 }
 
 void CCSReShadeBridge::OnPresent(reshade::api::effect_runtime* runtime) {
     this->pRuntime = runtime;
+    runtime->set_effects_state(false);
 }

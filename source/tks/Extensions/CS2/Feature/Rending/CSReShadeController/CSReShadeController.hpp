@@ -34,31 +34,20 @@ class CSReShadeController final :public CSModule<CSReShadeController> {
     void BeforeRendPanorama(ID3D11DeviceContext* pD3D11Ctx);
 
     class AT2RT_SetPending final :public CS2::IRenderThreadCallback {
-        CSReShadeController* pThis;
-        void OnCallback(void)override { pThis->RT_ePanoramaRend = PanoramaRend::Pending; }
-    public:
-        AT2RT_SetPending(CSReShadeController* pThis) :pThis(pThis) {}
+        void OnCallback(void)override { ins->RT_ePanoramaRend = PanoramaRend::Pending; }
     };
-
     class AT2RT_SetIdle final :public CS2::IRenderThreadCallback {
-        CSReShadeController* pThis;
-        void OnCallback(void)override { pThis->RT_ePanoramaRend = PanoramaRend::Idle; }
-    public:
-        AT2RT_SetIdle(CSReShadeController* pThis) :pThis(pThis) {}
+        void OnCallback(void)override { ins->RT_ePanoramaRend = PanoramaRend::Idle; }
     };
-
     class AT2RT_SetWaitDSV final :public CS2::IRenderThreadCallback {
-        CSReShadeController* pThis;
-        void OnCallback(void)override { pThis->RT_bWaitForMainPassDSV = true; }
-    public:
-        AT2RT_SetWaitDSV(CSReShadeController* pThis) :pThis(pThis) {}
+        void OnCallback(void)override { ins->RT_bWaitForMainPassDSV = true; }
     };
 public:
     inline bool IsConnnect()const {
         return this->pCSReShadeBridge.load(std::memory_order_acquire) != nullptr;
     }
     
-    AT2RT_SetPending AT2RT_setPending{ this };
-    AT2RT_SetIdle AT2RT_setIdle{ this };
-    AT2RT_SetWaitDSV AT2RT_setWaitDSV{ this };
+    AT2RT_SetPending AT2RT_setPending{};
+    AT2RT_SetIdle AT2RT_setIdle{};
+    AT2RT_SetWaitDSV AT2RT_setWaitDSV{};
 };

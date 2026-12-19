@@ -33,33 +33,21 @@ class RendCtrlAPI final :public CSModule<RendCtrlAPI> {
     bool Init()override;
 
     class AT2RT_BlockColor final :public CS2::IRenderThreadCallback {
-        RendCtrlAPI* pThis;
-        void OnCallback(void)override { pThis->RT_BlockColor(); }
-    public:
-        AT2RT_BlockColor(RendCtrlAPI* pThis) :pThis(pThis) {}
+        void OnCallback(void)override { ins->RT_BlockColor(); }
     };
     class AT2RT_UnblockColor final :public CS2::IRenderThreadCallback {
-        RendCtrlAPI* pThis;
-        void OnCallback(void)override { pThis->RT_UnblockColor(); }
-    public:
-        AT2RT_UnblockColor(RendCtrlAPI* pThis) :pThis(pThis) {}
+        void OnCallback(void)override { ins->RT_UnblockColor(); }
     };
     class AT2RT_BlockDepth final :public CS2::IRenderThreadCallback {
-        RendCtrlAPI* pThis;
-        void OnCallback(void)override { pThis->RT_BlockDepth(); }
-    public:
-        AT2RT_BlockDepth(RendCtrlAPI* pThis) :pThis(pThis) {}
+        void OnCallback(void)override { ins->RT_BlockDepth(); }
     };
     class AT2RT_UnblockDepth final :public CS2::IRenderThreadCallback {
-        RendCtrlAPI* pThis;
-        void OnCallback(void)override { pThis->RT_UnblockDepth(); }
-    public:
-        AT2RT_UnblockDepth(RendCtrlAPI* pThis) :pThis(pThis) {}
+        void OnCallback(void)override { ins->RT_UnblockDepth(); }
     };
 public:
-    AT2RT_BlockColor AT2RT_blockColor{ this };
-    AT2RT_UnblockColor AT2RT_unblockColor{ this };
+    AT2RT_BlockColor AT2RT_blockColor{};
+    AT2RT_UnblockColor AT2RT_unblockColor{};
     
-    AT2RT_BlockDepth AT2RT_blockDepth{ this };
-    AT2RT_UnblockDepth AT2RT_unblockDepth{ this };
+    AT2RT_BlockDepth AT2RT_blockDepth{};
+    AT2RT_UnblockDepth AT2RT_unblockDepth{};
 };

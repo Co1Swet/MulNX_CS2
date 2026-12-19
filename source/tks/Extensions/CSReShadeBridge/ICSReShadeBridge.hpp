@@ -1,6 +1,6 @@
 #pragma once
 #include <d3d11.h>
-#define CSReShadeBridgeVersion "CSReshadeBridge003"
+#define CSReShadeBridgeVersion "CSReshadeBridge004"
 
 class ICSReShadeBridge {
 public:
