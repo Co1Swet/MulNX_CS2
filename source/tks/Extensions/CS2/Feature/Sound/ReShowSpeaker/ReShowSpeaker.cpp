@@ -19,7 +19,7 @@ bool ReShowSpeaker::Init() {
         // }
         });
 
-    this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [](auto&&...) {
+    this->SubscribeSync("Hook/MainLoop/TickSkipped", [](auto&&...) {
         auto voiceStatus = ins->pFuncGetVoiceStatus();
         if (!voiceStatus) return;
         for (uint32_t i = 0; i < 64; ++i) {

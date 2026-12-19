@@ -2,6 +2,8 @@
 #include <Intro/HookConsole/HookConsole.hpp>
 #include <Support/TimeController/TimeController.hpp>
 
+static uint32_t schema = 0;
+
 bool HookMainLoop::Init() {
     this->SubscribeSync("Hook/LoadLibraryExW/engine2.dll", [](tks::Message& msg) {
         auto Pos_Call_CInputService_ProcessCommands = ins->CS2->engine2.GetTextRegion().FindRegion(CS2::Signatures::Engine::Pos_Call_CInputService_ProcessCommands);
@@ -12,8 +14,9 @@ bool HookMainLoop::Init() {
         ins->RegisterAttachHook(ins->hkPos_Call_CInputService_ProcessCommands, "Pos_Call_CInputService_ProcessCommands");
 
         auto Pos_DemoSkipFinish = ins->CS2->engine2.GetTextRegion().FindRegion(CS2::Signatures::Engine::Pos_DemoSkipFinish).Data();
+        schema = *(uint32_t*)(Pos_DemoSkipFinish + 13);
         ins->hkPos_DemoSkipFinish = tks::Hook::Create(Pos_DemoSkipFinish, [](tks::Hook* hk, RegContext* ctx) {
-            ins->jmp = true;
+            ins->OnJmp(ctx);
             return tks::Hook::Then::Continue;
             }, true) | value_or_throw;
         ins->RegisterAttachHook(ins->hkPos_DemoSkipFinish, "Pos_DemoSkipFinish");
@@ -55,14 +58,25 @@ bool HookMainLoop::Init() {
 
     return true;
 }
-
+void HookMainLoop::OnJmp(RegContext* ctx) {
+    auto target = *(int*)(ctx->rdi + schema);
+    this->skipped = target;
+}
 void HookMainLoop::OnMainLoop() {
     if (!this->pGlobalVars->SystemReady.load(std::memory_order_relaxed))return;
     this->PublishSync("Hook/CSMainLoop"_hash);
-    if (!this->jmp)return;
-    this->jmp = false;
-    this->PublishSync("Hook/MainLoop/TickJumpDetected"_hash);
+    if (!this->skipped)return;
+    
+    this->PublishSync("Hook/MainLoop/TickSkipped"_hash);
     this->PublishSync("Hook/ClearForSee"_hash);
+
+    auto msg = tks::Message("Demo/GotoTick/Complete"_hash);
+    auto&& [tick] = msg.Access<int>();
+    tick = *this->skipped;
+    this->LogInfo(std::format("跳转到tick: {}", tick));
+    this->PublishAsync(std::move(msg));
+
+    this->skipped = std::nullopt;
 }
 tks::Hook::Then HookMainLoop::OnFrameStage(tks::Hook* hk, RegContext* ctx) {
     using Raw = __int64(*)(__int64 pSource2Client, int a2);

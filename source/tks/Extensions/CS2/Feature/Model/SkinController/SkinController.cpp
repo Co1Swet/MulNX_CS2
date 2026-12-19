@@ -9,7 +9,7 @@ void SkinController::Window() {
 bool SkinController::Init() {
     this->pSkinConfigger = this->FindModule<SkinConfigger>();
 
-    this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [](auto&&...) {
+    this->SubscribeSync("Hook/MainLoop/TickSkipped", [](auto&&...) {
         //this->AsyncCommand("regenerate_weapon_skins");
         });
 

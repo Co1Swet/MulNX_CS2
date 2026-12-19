@@ -12,9 +12,6 @@ bool HookDemo::Init() {
             ) | value_or_throw;
             ins->RegisterAttachHook(ins->hkPlaydemo, "PlayDemo");
         }
-        if (name == "demo_gototick") {
-            ins->HookDemoGotoTick(pCmd);
-        }
         if (name == "demo_timescale") {
             ins->hkDemeTimescale = tks::Hook::Create((uint8_t*)pCmd->pConCmdCallback, [](tks::Hook* hk, RegContext* ctx) {
                 auto cmd = (CS2::Console::CCommand*)ctx->rdx;
@@ -48,21 +45,6 @@ tks::Hook::Then HookDemo::OnCmdPlayDemo(tks::Hook* hk, RegContext* ctx) {
     raw = raw.substr(raw.find(' ') + 1);
     this->BeforePlay(raw);
     return tks::Hook::Then::Return;
-}
-void HookDemo::HookDemoGotoTick(CS2::Console::ConCommand* pCmd) {
-    auto pf = pCmd->pConCmdCallback;
-    this->hkDemoGotoTick = tks::Hook::Create((uint8_t*)pf, [](tks::Hook* hk, RegContext* ctx) {
-        using DemoGotoTick_t = uint64_t(*)(uint64_t a1, CS2::Console::CCommand* a2);
-        auto cmd = (CS2::Console::CCommand*)ctx->rdx;
-        hk->CallMaybeAs<DemoGotoTick_t>(ctx->rcx, cmd);
-        auto msg = tks::Message("Demo/GotoTick/Complete"_hash);
-        auto&& [jumpTick] = msg.Access<int>();
-        sscanf_s(cmd->pRawString, "demo_gototick %d", &jumpTick);
-        ins->LogInfo(std::format("跳转到tick: {}", jumpTick));
-        ins->PublishAsync(std::move(msg));
-        return tks::Hook::Then::Return;
-        }) | value_or_throw;
-    this->RegisterAttachHook(this->hkDemoGotoTick, "DemoGotoTick");
 }
 void HookDemo::BeforePlay(std::string_view rawArg) {
     // ---------- 1. 去首尾空白 ----------

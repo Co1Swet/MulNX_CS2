@@ -7,7 +7,8 @@ class HookMainLoop final :public CSModule<HookMainLoop> {
     std::unique_ptr<tks::Hook> hkPos_DemoSkipFinish = nullptr;
     std::unique_ptr<tks::Hook> hkPos_PhysicsCreated = nullptr;
     std::unique_ptr<tks::Hook> hkQuit = nullptr;
-    bool jmp = false;
+    std::optional<int> skipped = std::nullopt;
+    void OnJmp(RegContext* ctx);
     void OnMainLoop();
     tks::Hook::Then OnFrameStage(tks::Hook* hk, RegContext* ctx);
 

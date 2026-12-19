@@ -83,7 +83,7 @@ bool HookDamageReport::Init() {
         ins->UpdateDamageReport();
         });
 
-    this->SubscribeSync("Hook/MainLoop/TickJumpDetected", [](auto&&...) {
+    this->SubscribeSync("Hook/MainLoop/TickSkipped", [](auto&&...) {
         ins->ClearDamageReport();
         });
 
